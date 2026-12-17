@@ -1526,6 +1526,12 @@ body.in-battle .layout{display:grid}
    <div id="prepPanel">
     <div class="prepquick"><button type="button" data-nav="team">👥 編隊</button><button type="button" id="prepMapBtn">🗺 關卡地圖</button><button type="button" id="prepGradeBtn">🎓 年級設定</button></div>
     <div class="lvinfo" id="levelInfo"></div>
+    <div class="sect"><h3>🏺 本場遺物（三選一・只限下一場）</h3>
+     <div id="relicRow" style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="cbtn" onclick="chooseRelic('atk')">⚔ 力量遺物<br><small>全隊攻擊 +8%</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('hp')">❤ 生命遺物<br><small>全隊生命 +10%</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('energy')">⚡ 聚氣遺物<br><small>聚氣 +15%</small></button>
+     </div><div id="relicNote" style="font-size:13px;font-weight:900;margin-top:4px"></div></div>
     <div id="guideCard"></div>
     <div class="diffbar" id="diffBar"></div>
     <div id="coopCard"></div>
@@ -7114,7 +7120,7 @@ var dragInfo=null,hoverCell=null,globalT=0;
 var ISO={ox:482,oy:54,hw:46,hh:23};
 /* 畫布填滿容器：1240×700 設計座標等比縮放置中，地板地形延伸到整個畫面 */
 var view={w:1240,h:700,s:1,ox:0,oy:0,dpr:1};
-var focusCam=null,hitstopT=0; /* 大招鏡頭聚焦＋打擊頓幀 */
+var focusCam=null,hitstopT=0,battleRelic=null; /* 大招鏡頭聚焦＋打擊頓幀 */
 function fitCanvas(){
  var w=cv.clientWidth,h=cv.clientHeight;
  if(w<10||h<10)return;
@@ -8588,12 +8594,12 @@ function makeUnits(){
   var wDef=(regionNow.subj==="math"&&h.subj==="math")?3:0;
   var wEnergy=(regionNow.subj==="eng"&&h.subj==="eng")?0.10:0;
   var hb=(progress.heroBuffs&&progress.heroBuffs[h.id])||{};
-  var maxHp=Math.round(st.hp*(1+0.03*(hb.hp|0))*(1+passiveVal(h.id,"hp"))*(1+bd.hp)*(1+wHp)*(petNow.id==="soc2"?1.07:1)); /* 驛驛遠行體魄 */
+  var maxHp=Math.round(st.hp*(battleRelic==="hp"?1.10:1)*(1+0.03*(hb.hp|0))*(1+passiveVal(h.id,"hp"))*(1+bd.hp)*(1+wHp)*(petNow.id==="soc2"?1.07:1)); /* 驛驛遠行體魄 */
   units.push({side:"hero",hero:h,subj:h.subj,name:h.name,gx:pos[0],gy:pos[1],
-   hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(1+0.03*(hb.atk|0))*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef, /* 卷卷詩心鼓舞 */
+   hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(battleRelic==="atk"?1.08:1)*(1+0.03*(hb.atk|0))*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef, /* 卷卷詩心鼓舞 */
    bond:bd,range:h.range,speed:h.speed*0.88,
    cd:h.cd*(1-passiveVal(h.id,"haste"))*(petNow.id==="math2"?1/1.08:1),cdT:0.4+i*0.15, /* 八算八手快算 */
-   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(1+0.04*(hb.energy|0))*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
+   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(battleRelic==="energy"?1.15:1)*(1+0.04*(hb.energy|0))*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
     *(petNow.id==="cn"?1.08:1)*(1+wEnergy),fullNotified:false,castCount:0,
    atkBuffT:0,atkBuffMul:1,weakenT:0,vulnT:0,
    face:1,atkDirX:0.89,atkDirY:0.45,hx:1,hy:0,moving:false,walkPhase:Math.random()*6,atkAnim:0,hurtT:0,chantT:0,stunT:0,
@@ -9581,7 +9587,7 @@ function learnWeekHTML(){
  return "📅 本週學習 "+out+"・累計 "+total+" 天";
 }
 function grantRewards(win){
- markLearnDay();
+ markLearnDay();battleRelic=null;
  if(rewardsGranted)return;
  rewardsGranted=true;
  lastBattleDurationSec=battleStartedAt
@@ -9719,6 +9725,12 @@ function processLevelFx(rawDt){
   addFloater(u.gx,u.gy-0.5,"生命+"+up.hp+" 攻擊+"+up.atk+" 防禦+"+up.def,"#ffffff",21);
  }
  renderRoster();
+}
+function chooseRelic(kind){
+ battleRelic=kind;sfx("stamp");
+ var names={atk:"⚔ 力量遺物（全隊攻擊 +8%）",hp:"❤ 生命遺物（全隊生命 +10%）",energy:"⚡ 聚氣遺物（聚氣 +15%）"};
+ var el=$("relicNote");if(el)el.textContent="已選："+names[kind]+"，下一場生效";
+ toast("🏺 "+names[kind]);
 }
 function chooseLevelBuff(kind){
  if(!lastRewards||!lastRewards.levelUps||!lastRewards.levelUps.length||lastRewards.buffChosen)return;
