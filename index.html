@@ -2771,7 +2771,7 @@ cn:[
  XQ("tf","是非題：「不入虎穴，焉得虎子」比喻不冒險就難以成功。",TF_OPTS,0,"想想進老虎洞抓小老虎的勇氣。","不入虎穴，焉得虎子比喻不冒險難以成功，所以正確。","成語",3),
  XQ("fill","填空選詞：他做事＿＿，從來不馬虎。",["一絲不苟","三心二意","粗心大意","半途而廢"],0,"不馬虎就是很仔細。","一絲不苟形容做事仔細認真。","成語運用",3),
  XQ("order","排序題：請依序點選故事「起承轉合」的順序。",["起（開頭）","承（發展）","轉（轉折）","合（結尾）"],null,"轉折出現在結尾之前。","起→承→轉→合是故事的基本結構。","寫作結構",2),
- XQ("match","配對題：把人物和他的身分配成一對。",[["李白","唐朝詩人"],["蔡文姬","宋朝文人"],["孔子","春秋思想家"]],null,"想想他們生活的朝代。","李白是唐朝詩人、蔡文姬是宋朝文人、孔子是春秋思想家。","文學常識",3),
+ XQ("match","配對題：把人物和他的身分配成一對。",[["李白","唐朝詩人"],["李清照","宋朝詞人"],["孔子","春秋思想家"]],null,"想想他們生活的朝代。","李白是唐朝詩人、李清照是宋朝詞人、孔子是春秋思想家。","文學常識",3),
  XQ("scene","看圖情境：老師說「書中自有黃金屋」，鼓勵大家多讀書。這句話的意思是什麼？",["讀書能增長知識、帶來機會","書裡真的藏著金子","買書可以賺錢","書本很貴重"],0,"黃金屋是比喻，不是真的金子。","書中自有黃金屋比喻讀書能增長知識、帶來機會。","閱讀理解",2,"📖💡　👩‍🏫")
 ],
 math:[
@@ -4853,11 +4853,21 @@ function cardFamCount(level){
 }
 /* 答對隨機掉卡：第一次答對 50%、第二次 30%，優先給該科未收集的卡；
    該科集滿改給其他科未收集；全部集滿則重複卡（收藏數+1）。 */
-function dropKnowledgeCard(subj,firstTry){
+function dropKnowledgeCard(subj,firstTry,qctx){
  if(Math.random()>=(firstTry?0.5:0.3))return null;
  var c=cardsState();
  var pool=KNOWLEDGE_CARDS.filter(function(card){
   return card.subj===subj&&!c.owned[card.id];});
+ if(pool.length&&qctx){ /* 優先掉與本題單元/答案相關的卡 */
+  var keys=[];
+  if(qctx.unit)keys.push(qctx.unit);
+  if(qctx.answer)keys.push(String(qctx.answer).slice(0,4));
+  var scored=pool.map(function(card){
+   var txt=card.title+" "+(card.q||"")+" "+(card.a||"");
+   var sc=0;keys.forEach(function(k){if(k&&txt.indexOf(k)>=0)sc++;});
+   return{card:card,sc:sc};}).filter(function(x){return x.sc>0;});
+  if(scored.length)pool=scored.map(function(x){return x.card;});
+ }
  if(!pool.length)pool=KNOWLEDGE_CARDS.filter(function(card){
   return !c.owned[card.id];});
  var dup=false,card;
@@ -10038,6 +10048,8 @@ function renderQOpts(opts){
  if(type==="match"){
   var pairs=qData.pairs||[];
   var rights=shuffled(pairs.map(function(p,i){return{t:p[1],i:i};}));
+  for(var mt=0;mt<12&&rights.some(function(r,i){return r.i===i;});mt++)
+   rights=shuffled(rights); /* 右欄不與左欄同列對齊，避免不用想就配好 */
   qData.matchRights=rights;qData.matchSel=-1;qData.matchDone={};
   var html='<div class="qhow">👆 先點左邊，再點右邊，把正確的一對配起來（點已配好的左邊可以取消）</div>'
    +'<div class="matchgrid">';
@@ -10176,7 +10188,7 @@ function judgeAnswer(isRight,el){
   saveProgress();
   sfx("right",qAttempts===0?combo:0);
   var coopMsg=coopJudge(qAttempts===0?"firstRight":"secondRight");
-  var cardMsg=cardDropMsg(dropKnowledgeCard(qData.subj,qAttempts===0));
+  var cardMsg=cardDropMsg(dropKnowledgeCard(qData.subj,qAttempts===0,qData));
   var ups=gainExp(qUnit.hero.id,expAmt);
   var affGain=gainAffection(qUnit.hero.id,qAttempts===0?4:2,"答對"+SUBJ[qData.subj].name+"題");
   var newTitle=gainMastery(qData.subj);
@@ -10193,6 +10205,7 @@ function judgeAnswer(isRight,el){
     +"　💗 "+qUnit.hero.name+"好感 +"+affGain.amt+"！"
     +(affGain.unlocked.length?"解鎖小劇場「"+affGain.unlocked.join("、")+"」到圖鑑看！":"")
     +(combo>=2?"　🔥 連擊 "+combo+"！":"")+comboBonus+linkMsg+coopMsg+cardMsg
+    +(qData.explain?'<span class="explain">💡 '+qData.explain+"</span>":"")
     +expFeedText(ups.expAmt||expAmt,ups,newTitle);
    checkAchievements();}
   else{qPower=powerForType(qData.type,1);
@@ -10213,6 +10226,17 @@ function judgeAnswer(isRight,el){
   lockQInteract();
   Array.prototype.forEach.call($("qOpts").querySelectorAll(".opt[data-i]"),function(b){
    if(qData.opts[+b.getAttribute("data-i")].right)b.classList.add("right");});
+  if(qData.type==="match"&&qData.matchDone){
+   Array.prototype.forEach.call($("qOpts").querySelectorAll(".mleft"),function(b){
+    var i=+b.getAttribute("data-mi"),j=qData.matchDone[i];
+    var ok=j!==undefined&&qData.matchRights[j].i===i;
+    b.classList.remove("paired");b.classList.add(ok?"right":"wrong");});
+   Array.prototype.forEach.call($("qOpts").querySelectorAll(".mright"),function(b){
+    var j=+b.getAttribute("data-mj"),ok=false;
+    Object.keys(qData.matchDone).forEach(function(k){
+     if(qData.matchDone[k]===j&&qData.matchRights[j].i===+k)ok=true;});
+    b.classList.remove("paired");b.classList.add(ok?"right":"wrong");});
+  }
   sfx("wrong");
   var coopMsg2=coopJudge("fail");
   recordAdapt(qData.subj,false);
