@@ -4834,20 +4834,19 @@ var HERO_V30={cn3:1,math3:1,eng3:1,nat3:1,soc3:1}; /* 階段9第2輪第二波英
 var AVATAR_V41={cn2:1,math2:1,eng2:1,nat2:1,soc2:1,nat3:1}; /* 第17輪最終檢查：6位頭像改用立繪重裁，臉置中、淺色底，不再黑底偏位 */
 var AVATAR_V42={cn2:1,eng2:1,cn3:1,nat3:1}; /* 第24輪最終回歸：硯心/薇拉/絳羽/杉凜頭像臉偏位，以必殺演出圖重裁臉置中 */
 function fullbodyFile(h){
- /* v61：15位逐一量測頭頂-腳底身高與頭身比正規化（身高820-875/1000），
-    腳底基準一致、身體軸心置中；驛影/杉凜/硯心/薇拉原圖裁切處已補全，人物與武器完整不切 */
- return "assets/fullbody-"+h.id+"-v61-20261217-0950-t3w8.webp";
+ /* v64：15位立繪身高一致正規化、第二波5位高清重繪、岩平轉為朝右一致面向 */
+ return "assets/fullbody-"+h.id+"-v64-20261217-1105-k4n8.webp";
 }
 function cutinFile(h){
- /* v61：杉凜/驛影/硯心/薇拉必殺圖換補全版立繪（原圖武器配件被裁）；其餘維持動作演出圖 */
- if(h.id==="nat3"||h.id==="soc3"||h.id==="cn2"||h.id==="eng2")return "assets/cutin-"+h.id+"-v61-20261217-0950-t3w8.webp";
+ /* v64：硯心/薇拉必殺圖改用高清補全立繪；杉凜/驛影沿用v61補全立繪；其餘維持動作演出圖 */
+ if(h.id==="cn2"||h.id==="eng2")return "assets/cutin-"+h.id+"-v64-20261217-1105-k4n8.webp";
+ if(h.id==="nat3"||h.id==="soc3")return "assets/cutin-"+h.id+"-v61-20261217-0950-t3w8.webp";
  return "assets/cutin-"+h.id+(HERO_V30[h.id]?"-v30-20261217-h7k2.webp":"-v28-20261217-e8f1.webp");
 }
-/* v63 頭像：以紫鈴/青芽為準量測標準（臉寬約52%直徑、雙眼中心x=50% y=55%、下巴約86%、眼到下巴31%），
-   15位逐一量測立繪雙眼中心與下巴後從v61全身立繪同圖重裁對齊同一參數，臉置中完整不切下巴 */
+/* v65 頭像：全15位由最新全身立繪同圖裁切（含第二波高清化與岩平朝右放大對齊紫鈴/青芽基準） */
 function portraitHTML(h,full){
  if(!full)return '<img src="assets/avatar-'+h.id
-   +'-v63-20261217-0947-x7m2.png" alt="'+h.title+h.name+'">';
+   +'-v65-20261217-1118-m9p2.png" alt="'+h.title+h.name+'">';
  /* 等級顯示在卡片旁的資訊列（名字・Lv 標籤・經驗條），不在人物圖上疊標籤遮圖 */
  return '<img class="fullbody" src="'+fullbodyFile(h)
   +'" alt="'+h.title+h.name+'全身立繪">';
@@ -7329,7 +7328,7 @@ function idlePreloadSprites(){
  var WALK_SRC={cn:"-v18-20261216-m6p1.webp",math:"-v18-20261216-m6p1.webp",
   eng:"-v16-20261216-w8k2.webp",nat:"-v18-20261216-m6p1.webp",soc:"-v18-20261216-m6p1.webp",
   cn2:v20,math2:v20,eng2:v20,nat2:v20,soc2:v20,
-  cn3:v30,math3:v30,eng3:v30,nat3:v30,soc3:v30};
+  cn3:"-v64-20261217-1105-k4n8.webp",math3:v30,eng3:v30,nat3:v30,soc3:v30};
  ANIM_SRC_MAP["hero-"+k]="assets/anim-hero-"+k+ANIM_SRC[k];
  WALK_SRC_MAP["hero-"+k]="assets/walk-hero-"+k+WALK_SRC[k];
  if(["cn","math","eng","nat","soc"].indexOf(k)>=0){
@@ -12273,7 +12272,7 @@ function renderBasePanel(){
 
 /* ============ 編隊預設組・戰報卡（階段9第14輪） ============ */
 function avatarFile(h){
- return "assets/avatar-"+h.id+"-v63-20261217-0947-x7m2.png";
+ return "assets/avatar-"+h.id+"-v65-20261217-1118-m9p2.png";
 }
 function heroBattleStat(id){
  if(!battleHero[id])battleHero[id]={dmg:0,heal:0,kills:0,asked:0,firstRight:0};
