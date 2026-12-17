@@ -8287,30 +8287,76 @@ function drawSummonSpirit(u){
  }
 }
 function drawNamePlates(sorted){
+ /* 可見邏輯矩形（鏡頭推近/手機寬度下也正確），名字牌夾在這裡面不貼邊被切 */
+ var visL=Math.max(0,-view.ox/view.s),visR=Math.min(1240,(view.w-view.ox)/view.s);
+ var visT=Math.max(0,-view.oy/view.s),visB=Math.min(700,(view.h-view.oy)/view.s);
  var placed=[];
+ /* 夥伴標籤與精英詞綴標籤登記為障礙，名字牌避開它們 */
+ try{
+  var pet0=selectedPet(),pp0=cellCenter(petState.gx,petState.gy);
+  ctx.font="900 13.5px 'Noto Sans TC',sans-serif";
+  var pw0=ctx.measureText(pet0.icon+" "+pet0.name+"・"+pet0.passive).width+16;
+  var pcx=Math.max(visL+pw0/2+4,Math.min(visR-pw0/2-4,pp0.x));
+  placed.push({x:pcx,y:pp0.y+50,w:pw0,h:20});
+ }catch(e){}
  sorted.forEach(function(u){
   if(u.hp<=0)return;
+  var p0=cellCenter(u.gx,u.gy);
+  if(u.elite&&ELITE_AFFIXES[u.elite]){
+   var ea0=ELITE_AFFIXES[u.elite];
+   ctx.font="900 12.5px 'Noto Sans TC',sans-serif";
+   placed.push({x:p0.x+u.kb,y:p0.y+84,w:ctx.measureText(ea0.icon+ea0.name).width+10,h:17});
+  }
+ });
+ function overlapArea(x,y,w,h){
+  var area=0;
+  for(var i=0;i<placed.length;i++){
+   var ox=(placed[i].w+w)/2+2-Math.abs(placed[i].x-x);
+   var oy=(placed[i].h+h)/2+2-Math.abs(placed[i].y-y);
+   if(ox>0&&oy>0)area+=ox*oy*(placed[i].wt||3);
+  }
+  return area;
+ }
+ /* 穩定優先序：英雄先放、魔王/精英其次，避免位置排序翻轉造成牌子跳動 */
+ var order=sorted.filter(function(u){return u.hp>0;}).slice().sort(function(a,b){
+  function rank(u){return u.side==="hero"?0:(u.boss||u.elite)?1:2;}
+  return rank(a)-rank(b);
+ });
+ order.forEach(function(u){
   var p=cellCenter(u.gx,u.gy),px=p.x+u.kb,py=p.y+14;
   var nm=u.summon?u.name+"（"+Math.max(0,Math.ceil(u.lifeT))+"秒）"
    :u.side==="hero"?u.hero.name+" Lv."+heroLevel(u.hero.id)
    :u.mirrorHero?"🪞 "+u.name+" Lv."+heroLevel(u.mirrorHero.id)
    :(u.boss?"👑 "+u.name:(u.elite?"⭐ ":"")+u.name);
   ctx.font="900 15px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  var w=ctx.measureText(nm).width+16,h=21,y=py+40;
-  for(var tries=0;tries<3;tries++){
-   var hit=false;
-   for(var i=0;i<placed.length;i++){
-    if(Math.abs(placed[i].x-px)<(placed[i].w+w)/2&&Math.abs(placed[i].y-y)<h){hit=true;break;}}
-   if(!hit)break;
-   y+=h+2;
+  var w=ctx.measureText(nm).width+16,h=21,baseY=py+40;
+  /* 只往下錯開（最多三列）或左右小挪，永不往上壓血條/身體，也不會跑到別人腳下認錯人 */
+  var best=null,bestScore=Infinity;
+  [0,1,2,3].forEach(function(row){
+   [0,0.4,-0.4,0.55,-0.55,0.8,-0.8].forEach(function(col){
+    var dx=col*w,dy=row*(h+2);
+    var cx=Math.max(visL+w/2+4,Math.min(visR-w/2-4,px+dx));
+    var cy=Math.max(visT+h/2+4,Math.min(visB-h/2-4,baseY+dy));
+    var cost=Math.abs(dy)*1.7+Math.abs(dx);
+    if(u._plateDx===dx&&u._plateDy===dy)cost-=22; /* 遲滯：維持上一幀位置，避免閃爍換位 */
+    var score=overlapArea(cx,cy,w,h)+cost;
+    if(score<bestScore){bestScore=score;best={x:cx,y:cy,dx:dx,dy:dy};}
+   });
+  });
+  u._plateDx=best.dx;u._plateDy=best.dy;
+  /* 繪製位置平滑跟隨目標；瞬移（刺客快速移動）距離太遠就直接跳過去 */
+  if(u._plateX===undefined||Math.abs(best.x-u._plateX)>130||Math.abs(best.y-u._plateY)>90){
+   u._plateX=best.x;u._plateY=best.y;
+  }else{
+   u._plateX+=(best.x-u._plateX)*0.4;u._plateY+=(best.y-u._plateY)*0.4;
   }
-  y=Math.min(y,(ctx.canvas?ctx.canvas.height:9999)-13);
-  placed.push({x:px,y:y,w:w});
+  var x=u._plateX,y=u._plateY;
+  placed.push({x:x,y:y,w:w,h:h});
   ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(px-w/2,y-h/2,w,h,h/2);else ctx.rect(px-w/2,y-h/2,w,h);
+  if(ctx.roundRect)ctx.roundRect(x-w/2,y-h/2,w,h,h/2);else ctx.rect(x-w/2,y-h/2,w,h);
   ctx.fillStyle=u.side==="hero"?"rgba(255,250,240,0.92)":"rgba(74,40,32,0.88)";ctx.fill();
   ctx.strokeStyle=u.side==="hero"?"#4a3428":"rgba(255,210,190,0.85)";ctx.lineWidth=1.8;ctx.stroke();
-  ctx.fillStyle=u.side==="hero"?"#4a3428":"#fff3e8";ctx.fillText(nm,px,y+0.5);
+  ctx.fillStyle=u.side==="hero"?"#4a3428":"#fff3e8";ctx.fillText(nm,x,y+0.5);
  });
 }
 function drawUnit(u){
@@ -8389,7 +8435,7 @@ function drawUnit(u){
    ctx.font="900 12.5px 'Noto Sans TC',sans-serif";
    ctx.textBaseline="middle";
    var etw=ctx.measureText(etag).width+10;
-   var ety=py+54;
+   var ety=py+70;
    ctx.beginPath();
    if(ctx.roundRect)ctx.roundRect(px-etw/2,ety-8.5,etw,17,8.5);
    else ctx.rect(px-etw/2,ety-8.5,etw,17);
@@ -8525,11 +8571,12 @@ function drawPet(){
  ctx.font="900 13.5px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
  var nm=pet.icon+" "+pet.name+"・"+pet.passive;
  var pw=ctx.measureText(nm).width+16;
+ var plx=Math.max(Math.max(0,-view.ox/view.s)+pw/2+4,Math.min(Math.min(1240,(view.w-view.ox)/view.s)-pw/2-4,px));
  ctx.beginPath();
- if(ctx.roundRect)ctx.roundRect(px-pw/2,py+24,pw,20,10);else ctx.rect(px-pw/2,py+24,pw,20);
+ if(ctx.roundRect)ctx.roundRect(plx-pw/2,py+24,pw,20,10);else ctx.rect(plx-pw/2,py+24,pw,20);
  ctx.fillStyle="rgba(255,246,220,0.94)";ctx.fill();
  ctx.strokeStyle=SUBJ[pet.subj].color;ctx.lineWidth=2;ctx.stroke();
- ctx.fillStyle="#4a3428";ctx.fillText(nm,px,py+34.5);
+ ctx.fillStyle="#4a3428";ctx.fillText(nm,plx,py+34.5);
 }
 /* 天氣環境粒子：畫在地板上、人物之下，低透明度不遮人物 */
 var WEATHER_PTS=[];
