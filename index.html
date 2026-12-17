@@ -3578,7 +3578,7 @@ function ringComboText(it){
  if(!it||it.slot!=="ring"||!it.affinity)return"";
  var h=heroById(it.affinity);
  return "💍 專屬「"+(h?h.name:"")+"」：戴在該英雄身上，必殺技威力 +"
-  +Math.round(ringComboMul(it)*100-100)+"% 並觸發 combo 化學作用";
+  +Math.round(ringComboMul(it)*100-100)+"%，治療/護盾/增益技讓全隊聚氣 +8，其他技能自己保留聚氣 15";
 }
 function ringComboMul(it){
  return 1+0.12+0.04*it.rarity+0.01*it.plus;
@@ -3601,15 +3601,15 @@ var GEAR_MATS={stone:{name:"強化石",icon:"🪨"},
  soc:{name:"社會地圖碎片",icon:"🗺️"},star:{name:"星輝碎片",icon:"✨"}};
 var GEAR_NAMES={
  cn:{weapon:["墨鋒筆劍","詩篇長劍","成語捲軸杖"],armor:["文心長袍","書香護甲","墨韻斗篷"],
-     ring:["硯台吊墜","詩籤護符","墨玉戒指"]},
+     ring:["硯台戒指","詩籤戒指","墨玉戒指"]},
  math:{weapon:["星算魔杖","幾何長弓","公式重劍"],armor:["邏輯法袍","座標護甲","數列斗篷"],
-     ring:["圓周率吊墜","星核戒指","算盤護符"]},
+     ring:["圓周率戒指","星核戒指","算盤戒指"]},
  eng:{weapon:["音符長弓","單字法杖","旋律細劍"],armor:["字母輕甲","旋律長袍","詞彙斗篷"],
-     ring:["音符耳環","單字吊墜","旋律戒指"]},
+     ring:["音符戒指","單字戒指","旋律戒指"]},
  nat:{weapon:["藤蔓法杖","葉刃短劍","花語長弓"],armor:["森靈長袍","葉脈護甲","花瓣斗篷"],
-     ring:["葉心吊墜","露珠戒指","種子護符"]},
+     ring:["葉心戒指","露珠戒指","種子戒指"]},
  soc:{weapon:["地圖長槍","歷史重劍","山河戰斧"],armor:["山河鎧甲","古城護甲","旅行斗篷"],
-     ring:["指南針吊墜","地圖戒指","古幣護符"]}};
+     ring:["指南針戒指","地圖戒指","古幣戒指"]}};
 var GEAR_NECK_NAMES={cn:["墨玉項鍊","詩篇項鍊"],math:["星核項鍊","幾何項鍊"],
  eng:["音符項鍊","旋律項鍊"],nat:["葉心項鍊","露珠項鍊"],
  soc:["山河項鍊","古城項鍊"]};
@@ -3748,15 +3748,17 @@ function makeGearItem(subj,boss,chapter){
  var names=slot==="necklace"?GEAR_NECK_NAMES[subj]:GEAR_NAMES[subj][slot];
  var specials=Object.keys(GEAR_SPECIAL);
  var effects=Object.keys(GEAR_NECKLACE);
- return{uid:"g"+Date.now().toString(36)+"-"+(++gearUidSeq)+"-"
+ var it={uid:"g"+Date.now().toString(36)+"-"+(++gearUidSeq)+"-"
    +Math.floor(Math.random()*1e6).toString(36),
   slot:slot,subj:subj,rarity:rollGearRarity(boss,chapter),plus:0,
   name:names[Math.floor(Math.random()*names.length)],
   special:slot==="ring"?specials[Math.floor(Math.random()*specials.length)]:null,
   affinity:slot==="ring"
-   ?HEROES[Math.floor(Math.random()*HEROES.length)].id:null,
+   ?HEROES.filter(function(x){return x.subj===subj;})[Math.floor(Math.random()*3)].id:null,
   effect:slot==="necklace"
    ?effects[Math.floor(Math.random()*effects.length)]:null};
+ if(it.slot==="necklace")it.name=GEAR_NECKLACE[it.effect].name;
+ return it;
 }
 function gearDismantleValue(it){
  var v={stone:2+it.rarity*2+it.plus};
@@ -3841,13 +3843,13 @@ function costText(cost){
 }
 function gearCardHTML(it,hero){
  var rar=GEAR_RARITY[it.rarity],worn=gearWornBy(it.uid);
- var match=hero&&it.subj===hero.subj;
+ var match=hero&&it.subj===hero.subj&&it.slot!=="necklace";
  return '<div class="gearcard" style="border-color:'+rar.color+'">'
   +'<div class="ghead"><span class="gic">'+GEAR_SLOTS[it.slot].icon+"</span>"
   +'<b style="color:'+rar.color+'">'+esc(it.name)
   +(it.plus?' <span class="gplus">+'+it.plus+"</span>":"")+"</b></div>"
   +'<div class="gmeta">'+rar.name+"・"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name
-  +(match?'・<b style="color:#69a84f">科目契合 +25%</b>':"")
+  +(match?'・<b style="color:#69a84f">同科目 +25%</b>':"")
   +(worn?"・"+heroById(worn).name+"裝備中":"")+"</div>"
   +'<div class="gstats">'+gearStatText(it,hero?hero.subj:null)+"</div>"
   +'<div class="gbtns">'
@@ -3894,7 +3896,7 @@ function renderGear(){
  box.innerHTML=
   '<div class="sect"><h3>🧱 強化素材</h3><div class="matchips">'+matsHtml+"</div>"
   +'<p class="gearhint">勝利掉素材與裝備。'
-  +"強化答對才扣素材；裝對科目效果 +25%；戒指給專屬英雄有 combo，項鍊有特殊效果。</p></div>"
+  +"強化答對才扣素材；同科目裝備效果 +25%；戒指給專屬英雄有專屬加成，項鍊有特殊效果。</p></div>"
   +'<div class="sect"><h3>👥 選擇英雄（⭐＝上場中）</h3><div class="gearheroes">'
   +heroChips+"</div>"
   +'<div class="gearherostats"><b>'+hero.title+"・"+hero.name+"</b>（"
@@ -3957,8 +3959,8 @@ function equipGear(heroId,uid){
  g.equipped[heroId][key]=uid;
  saveProgress();sfx("stamp");
  toast("⚔️ "+hero.name+" 裝備了「"+it.name+"」（"+GEAR_KEY_LABEL[key]+"）"
-  +(it.slot==="ring"&&it.affinity===heroId?"，專屬戒指 combo 啟動！💍"
-   :it.subj===hero.subj?"，科目契合效果 +25%！":"！"));
+  +(it.slot==="ring"&&it.affinity===heroId?"，專屬加成啟動！💍"
+   :it.subj===hero.subj?"，同科目效果 +25%！":"！"));
  renderGear();renderRoster();renderPrepPanel();
 }
 function unequipGear(uid){
@@ -3971,22 +3973,22 @@ function unequipGear(uid){
 }
 function equipBestGear(){
  var hero=heroById(gearSelHero);if(!hero)return;
- var g=ensureGear(),changed=0;
+ var g=ensureGear(),changed=0,chosen={};
  GEAR_EQUIP_KEYS.forEach(function(key){
   var slot=key.indexOf("ring")===0?"ring":key;
   var cands=g.bag.filter(function(it){
-   if(it.slot!==slot)return false;
+   if(it.slot!==slot||chosen[it.uid])return false;
    var w=gearWornKey(it.uid);
    return !w||w.heroId===hero.id;});
   if(!cands.length)return;
   cands.sort(function(a,b){
-   var sa=(a.subj===hero.subj?100:0)+a.rarity*10+a.plus;
-   var sb=(b.subj===hero.subj?100:0)+b.rarity*10+b.plus;
+   var sa=(a.subj===hero.subj?100:0)+(a.affinity===hero.id?80:0)+a.rarity*10+a.plus;
+   var sb=(b.subj===hero.subj?100:0)+(b.affinity===hero.id?80:0)+b.rarity*10+b.plus;
    return sb-sa;});
   var best=cands[0],cur=equippedGear(hero.id,key);
   if(!cur||cur.uid!==best.uid){
    if(!g.equipped[hero.id])g.equipped[hero.id]={};
-   g.equipped[hero.id][key]=best.uid;changed++;}
+   g.equipped[hero.id][key]=best.uid;chosen[best.uid]=1;changed++;}
  });
  saveProgress();sfx("stamp");
  toast(changed?"✨ "+hero.name+" 已換上最佳裝備（"+changed+" 件）":"已經是最佳裝備了！");
@@ -4002,7 +4004,7 @@ function fuseGear(){
  [0,1,2].forEach(function(r){if(rar===null&&groups[r]&&groups[r].length>=3)rar=r;});
  if(rar===null){toast("背包裡還沒有 3 件同稀有度（未裝備）的裝備可以合成。");return;}
  var mats=groups[rar].slice(0,3);
- askConfirm("把 3 件"+GEAR_RARITY[rar].name+"裝備合成 1 件"+GEAR_RARITY[rar+1].name+"裝備嗎？<br><small>"
+ askConfirm("把 3 件"+GEAR_RARITY[rar].name+"裝備合成 1 件"+GEAR_RARITY[rar+1].name+"的"+SUBJ[mats[0].subj].name+GEAR_SLOTS[mats[0].slot].name+"嗎？<br><small>"
   +mats.map(function(it){return esc(it.name)+"（"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"）";}).join("、")+" 將消失。</small>","合成",function(){
    var g2=ensureGear();
    var uids=mats.map(function(it){return it.uid;});
@@ -4012,8 +4014,8 @@ function fuseGear(){
    var nn=ni.slot==="necklace"?GEAR_NECK_NAMES[ni.subj]:GEAR_NAMES[ni.subj][ni.slot];
    ni.name=nn[Math.floor(Math.random()*nn.length)];
    ni.special=ni.slot==="ring"?Object.keys(GEAR_SPECIAL)[Math.floor(Math.random()*3)]:null;
-   if(ni.slot==="ring"&&!ni.affinity)ni.affinity=HEROES[Math.floor(Math.random()*15)].id;
-   if(ni.slot==="necklace"&&!ni.effect)ni.effect=["revive","invincible","splash","double"][Math.floor(Math.random()*4)];
+   if(ni.slot==="ring"){var pool=HEROES.filter(function(x){return x.subj===ni.subj;});ni.affinity=pool[Math.floor(Math.random()*pool.length)].id;}
+   if(ni.slot==="necklace"){if(!ni.effect)ni.effect=["revive","invincible","splash","double"][Math.floor(Math.random()*4)];ni.name=GEAR_NECKLACE[ni.effect].name;}
    g2.bag.push(ni);saveProgress();sfx("levelup");
    toast("🔥 合成成功！獲得「"+ni.name+"」（"+GEAR_RARITY[ni.rarity].name+"）");
    renderGear();});
@@ -4063,9 +4065,8 @@ function renderEnhanceQuestion(){
   '<div class="big">🔨 強化「'+esc(it.name)+"」 +"+it.plus+" → +"+(it.plus+1)+"</div>"
   +'<p class="gearhint" style="text-align:center">'+rar.name+"・"
   +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"｜目前 "+gearStatText(it,null)
-  +"<br>強化後 "+gearStatText({slot:it.slot,subj:it.subj,rarity:it.rarity,
-    plus:it.plus+1,special:it.special},null)
-  +((it.plus+1===5||it.plus+1===10)?"<br>⭐ 這是里程碑強化，有額外效果！":"")
+  +"<br>強化後 "+gearStatText(Object.assign({},it,{plus:it.plus+1}),null)
+  +((it.slot!=="necklace"&&(it.plus+1===5||it.plus+1===10))?"<br>⭐ 里程碑強化：額外加成再提升！":"")
   +"<br>需要素材："+costText(cost)+"</p>"
   +(afford
    ?'<p style="font-weight:900;text-align:center">答對一題'+SUBJ[it.subj].name
