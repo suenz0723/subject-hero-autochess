@@ -3709,6 +3709,13 @@ function heroGearBonus(h){
   var it=equippedGear(h.id,key);if(!it)return;
   var s=gearStats(it,h.subj);
   Object.keys(tot).forEach(function(k){tot[k]+=s[k];});});
+ /* 套裝加成：同科目裝備 3 件攻擊+6%，5 件再生命+8% */
+ var same=0;
+ GEAR_EQUIP_KEYS.forEach(function(key){
+  var it=equippedGear(h.id,key);if(it&&it.subj===h.subj)same++;});
+ tot.setCount=same;
+ if(same>=3)tot.atk+=0.06;
+ if(same>=5)tot.hp+=0.08;
  return tot;
 }
 function gearVal(heroId,kind){
