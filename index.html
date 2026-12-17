@@ -3902,7 +3902,13 @@ function renderGear(){
   +'<br><small>裝備加成：攻擊 +'+Math.round(bonus.atk*100)+"%・生命 +"
   +Math.round(bonus.hp*100)+"%・防禦 +"+bonus.def+"・暴擊 +"
   +Math.round(bonus.crit*100)+"%・聚氣 +"+Math.round(bonus.energy*100)
-  +"%・治療 +"+Math.round(bonus.heal*100)+"%</small></div>"
+  +"%・治療 +"+Math.round(bonus.heal*100)+"%"
+  +(function(){var hb=(progress.heroBuffs&&progress.heroBuffs[hero.id])||{};
+    var parts=[];if(hb.atk)parts.push("攻擊強化 ×"+hb.atk);
+    if(hb.hp)parts.push("生命強化 ×"+hb.hp);
+    if(hb.energy)parts.push("聚氣強化 ×"+hb.energy);
+    return parts.length?"<br>🎉 升級強化："+parts.join("・"):"";})()
+  +'</small><br><button type="button" class="cbtn" id="gearBestBtn">✨ 一鍵裝備最佳</button></div>' 
   +'<div class="gearslots">'+slotsHtml+"</div></div>"
   +'<div class="sect"><h3>🎒 背包（'+g.bag.length+" / "+GEAR_BAG_MAX+"）</h3>"
   +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成（3 件同稀有度→高一級）</button></div>'
@@ -3927,6 +3933,7 @@ function renderGear(){
   function(b){b.addEventListener("click",function(){
    startEnhance(b.getAttribute("data-gear-enhance"));});});
  var fb=$("gearFuseBtn");if(fb)fb.addEventListener("click",fuseGear);
+ var bb=$("gearBestBtn");if(bb)bb.addEventListener("click",equipBestGear);
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-dismantle]"),
   function(b){b.addEventListener("click",function(){
    dismantleGear(b.getAttribute("data-gear-dismantle"));});});
@@ -3960,6 +3967,29 @@ function unequipGear(uid){
  delete ensureGear().equipped[worn.heroId][worn.key];
  saveProgress();sfx("click");
  toast("已卸下「"+it.name+"」。");
+ renderGear();renderRoster();renderPrepPanel();
+}
+function equipBestGear(){
+ var hero=heroById(gearSelHero);if(!hero)return;
+ var g=ensureGear(),changed=0;
+ GEAR_EQUIP_KEYS.forEach(function(key){
+  var slot=key.indexOf("ring")===0?"ring":key;
+  var cands=g.bag.filter(function(it){
+   if(it.slot!==slot)return false;
+   var w=gearWornKey(it.uid);
+   return !w||w.heroId===hero.id;});
+  if(!cands.length)return;
+  cands.sort(function(a,b){
+   var sa=(a.subj===hero.subj?100:0)+a.rarity*10+a.plus;
+   var sb=(b.subj===hero.subj?100:0)+b.rarity*10+b.plus;
+   return sb-sa;});
+  var best=cands[0],cur=equippedGear(hero.id,key);
+  if(!cur||cur.uid!==best.uid){
+   if(!g.equipped[hero.id])g.equipped[hero.id]={};
+   g.equipped[hero.id][key]=best.uid;changed++;}
+ });
+ saveProgress();sfx("stamp");
+ toast(changed?"✨ "+hero.name+" 已換上最佳裝備（"+changed+" 件）":"已經是最佳裝備了！");
  renderGear();renderRoster();renderPrepPanel();
 }
 function fuseGear(){
