@@ -1525,12 +1525,12 @@ body.in-battle .layout{display:grid}
   <aside class="panel">
    <div id="prepPanel">
     <div class="prepquick"><button type="button" data-nav="team">👥 編隊</button><button type="button" id="prepMapBtn">🗺 關卡地圖</button><button type="button" id="prepGradeBtn">🎓 年級設定</button></div>
-    <div class="lvinfo" id="levelInfo"></div>
-    <div class="sect"><h3>🏺 本場遺物（三選一・只限下一場）</h3>
+    <div class="lvinfo" id="levelInfo"></div><div style="font-size:12.5px;opacity:.85">📚 隊伍共學：等級較低的英雄會跟上隊伍，不用每隻重練。</div>
+    <div class="sect"><h3>🌟 戰前祝福（三選一・只限下一場）</h3>
      <div id="relicRow" style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="cbtn" onclick="chooseRelic('atk')">⚔ 力量遺物<br><small>全隊攻擊 +8%</small></button>
-      <button type="button" class="cbtn" onclick="chooseRelic('hp')">❤ 生命遺物<br><small>全隊生命 +10%</small></button>
-      <button type="button" class="cbtn" onclick="chooseRelic('energy')">⚡ 聚氣遺物<br><small>聚氣 +15%</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('atk')">⚔ 力量祝福<br><small>全隊攻擊 +8%</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('hp')">❤ 生命祝福<br><small>全隊生命 +10%</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('def')">🛡 守護祝福<br><small>全隊防禦 +4</small></button>
      </div><div id="relicNote" style="font-size:13px;font-weight:900;margin-top:4px"></div></div>
     <div id="guideCard"></div>
     <div class="diffbar" id="diffBar"></div>
@@ -3714,8 +3714,6 @@ function heroGearBonus(h){
  GEAR_EQUIP_KEYS.forEach(function(key){
   var it=equippedGear(h.id,key);if(it&&it.subj===h.subj)same++;});
  tot.setCount=same;
- if(same>=3)tot.atk+=0.06;
- if(same>=5)tot.hp+=0.08;
  return tot;
 }
 function gearVal(heroId,kind){
@@ -3966,7 +3964,7 @@ function unequipGear(uid){
 }
 function fuseGear(){
  var g=ensureGear();
- var pool=g.bag.filter(function(it){return !gearWornBy(it.uid)&&it.rarity<3;})
+ var pool=g.bag.filter(function(it){return !gearWornBy(it.uid)&&it.rarity<3&&!it.plus;})
   .sort(function(a,b){return a.rarity-b.rarity||a.plus-b.plus;});
  var groups={};
  pool.forEach(function(it){(groups[it.rarity]=groups[it.rarity]||[]).push(it);});
@@ -3975,7 +3973,7 @@ function fuseGear(){
  if(rar===null){toast("背包裡還沒有 3 件同稀有度（未裝備）的裝備可以合成。");return;}
  var mats=groups[rar].slice(0,3);
  askConfirm("把 3 件"+GEAR_RARITY[rar].name+"裝備合成 1 件"+GEAR_RARITY[rar+1].name+"裝備嗎？<br><small>"
-  +mats.map(function(it){return esc(it.name);}).join("、")+" 將消失。</small>","合成",function(){
+  +mats.map(function(it){return esc(it.name)+"（"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"）";}).join("、")+" 將消失。</small>","合成",function(){
    var g2=ensureGear();
    var uids=mats.map(function(it){return it.uid;});
    g2.bag=g2.bag.filter(function(b){return uids.indexOf(b.uid)<0;});
@@ -8587,7 +8585,7 @@ function makeUnits(){
  var bondPer=computeBonds(teamHeroes()).per;
  var petNow=selectedPet(),regionNow=curRegion();
  var teamLvs=teamHeroes().map(function(x){return heroLevel(x.id);}).sort(function(a,b){return a-b;});
- var resLv=Math.max(1,teamLvs[Math.floor(teamLvs.length/2)]-1); /* 共鳴水晶：低等英雄共享隊伍等級 */
+ var resLv=Math.max(1,teamLvs[Math.floor(teamLvs.length/2)]-1); /* 隊伍共學：低等英雄共享隊伍等級 */
  teamHeroes().forEach(function(h,i){
   var st=heroStats(h),pos=prep[h.id].pos;
   if(heroLevel(h.id)<resLv){
@@ -8604,10 +8602,10 @@ function makeUnits(){
   var hb=(progress.heroBuffs&&progress.heroBuffs[h.id])||{};
   var maxHp=Math.round(st.hp*(battleRelic==="hp"?1.10:1)*(1+0.03*(hb.hp|0))*(1+passiveVal(h.id,"hp"))*(1+bd.hp)*(1+wHp)*(petNow.id==="soc2"?1.07:1)); /* 驛驛遠行體魄 */
   units.push({side:"hero",hero:h,subj:h.subj,name:h.name,gx:pos[0],gy:pos[1],
-   hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(battleRelic==="atk"?1.08:1)*(1+0.03*(hb.atk|0))*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef, /* 卷卷詩心鼓舞 */
+   hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(battleRelic==="atk"?1.08:1)*(1+0.03*(hb.atk|0))*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef+(battleRelic==="def"?4:0), /* 卷卷詩心鼓舞 */
    bond:bd,range:h.range,speed:h.speed*0.88,
    cd:h.cd*(1-passiveVal(h.id,"haste"))*(petNow.id==="math2"?1/1.08:1),cdT:0.4+i*0.15, /* 八算八手快算 */
-   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(battleRelic==="energy"?1.15:1)*(1+0.04*(hb.energy|0))*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
+   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(1+0.04*(hb.energy|0))*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
     *(petNow.id==="cn"?1.08:1)*(1+wEnergy),fullNotified:false,castCount:0,
    atkBuffT:0,atkBuffMul:1,weakenT:0,vulnT:0,
    face:1,atkDirX:0.89,atkDirY:0.45,hx:1,hy:0,moving:false,walkPhase:Math.random()*6,atkAnim:0,hurtT:0,chantT:0,stunT:0,
@@ -8616,7 +8614,7 @@ function makeUnits(){
  var specs=currentEnemySpecs();
  specs.forEach(function(e,i){makeEnemyUnit(e,i);});
  /* 寶箱怪：隨機出現的打寶彩蛋，打倒必掉裝備 */
- if(phase==="battle"&&Math.random()<0.16){
+ if(phase==="battle"&&!examMode&&!towerMode&&!bossRushMode&&!challengeMode&&!eventMode&&Math.random()<0.16){
   var srcE=units.filter(function(u){return u.side==="enemy"&&!u.boss&&!u.mirrorHero;})[0];
   if(srcE){
    var cm=Object.assign({},srcE);
@@ -8908,7 +8906,7 @@ function startBattleInner(){
  phase="battle";paused=false;speedMul=1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 1×";
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
  makeUnits();setPhaseUI();renderRoster();
- if(Math.random()<0.45)setTimeout(function(){showBanner("😆 "+funnyLine(),"#fff3d6");},900);
+ if(Math.random()<0.15)setTimeout(function(){showBanner("😆 "+funnyLine(),"#fff3d6");},900);
  /* 小怪/精英圖鑑：實際開戰遇見才記錄 */
  if(!progress.monSeen)progress.monSeen={};
  if(!progress.eliteStats)progress.eliteStats={kills:0,seen:{},killed:{}};
@@ -9351,7 +9349,7 @@ function unitStep(u,dt){
     alive("enemy").forEach(function(e){
      if(!e.boss&&dist(u,e)<=3.2){e.tauntT=2.2;e.tauntTarget=u;pulled++;}});
     if(pulled){
-     addFloater(u.gx,u.gy-0.7,"🛡 嘲諷！敵人衝我來","#c9a86a",24);
+     if(!u.tauntShown){u.tauntShown=true;addFloater(u.gx,u.gy-0.7,"🛡 嘲諷！敵人衝我來","#c9a86a",24);}
      effects.push({kind:"ring",gx:u.gx,gy:u.gy,color:"#e9b949",r:120,t:0,dur:0.55});
      burstParticles(u.gx,u.gy,"#e9b949",18,true);sfx("shieldHit");}
    }
@@ -9372,7 +9370,7 @@ function unitStep(u,dt){
      u.gy=Math.max(0,Math.min(ROWS-1,backs[0].gy+0.3));
      u.target=backs[0];u.cdT=Math.min(u.cdT,0.3);
      burstParticles(u.gx,u.gy,"#8a7bd8",22,true);
-     addFloater(u.gx,u.gy-0.7,"🌑 瞬閃切後排！","#b8a8e8",24);
+     addFloater(u.gx,u.gy-0.7,"💨 快速移動！","#b8a8e8",24);
      sfx("magic");}
    }
   }
@@ -9577,8 +9575,8 @@ function checkEnd(){
 }
 function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function markLearnDay(){if(!progress.learnDays)progress.learnDays={};progress.learnDays[todayKey()]=true;}
-var HERO_BIO={"cn": "唐朝詩仙，寫「飛流直下三千尺」。傳說他喝完果汁，詩就自己跑出來了。", "cn2": "宋朝詞人，寫「尋尋覓覓，冷冷清清」。她的詞連月亮都想抄下來。", "cn3": "東漢才女，精通音律。她的胡笳一響，連風都停下來聽。", "math": "東晉才女，形容雪「未若柳絮因風起」。聰明到雪花都變成考題。", "math2": "南北朝數學家，把圓周率算到小數點後七位，領先世界近千年。", "math3": "春秋工匠祖師，發明鋸子、雲梯。他的工具箱比百寶袋還厲害。", "eng": "漢朝美人出塞和親，琵琶一彈，草原的羊都排好隊。", "eng2": "代父從軍十二年，巾幗英雄。她的馬跑得比鬧鐘還準時。", "eng3": "東漢投筆從戎，在西域三十一年。筆表示：終於可以休息了。", "nat": "東漢神醫，發明麻沸散。他的藥方第一條：先把功課寫完。", "nat2": "東漢發明家，造地動儀、渾天儀。星星的行程他都排好了。", "nat3": "宋代媽祖林默娘，海上守護神。出海前記得先跟她打招呼。", "soc": "力拔山兮氣蓋世的西楚霸王。他的力氣大到可以舉起整座圖書館。", "soc2": "三國臥龍軍師，寫《出師表》、定隆中對。演義裡借東風的故事最有名。", "soc3": "《楊家將》演義裡的女將，掛帥出征破天門陣。帥起來連鑰匙都忘了帶。"};
-var FUNNY_LINES=["李白把劍當毛筆，寫出來的字都在空中打架。", "項羽說他力氣大到可以把課本舉起來——一次舉五科。", "王昭君出塞前先檢查：琵琶、圍巾、還有英語單字卡。", "華佗開的藥方寫著：多喝水、早點睡、錯題要複習。", "諸葛亮借東風之前，先看了一眼天氣預報。", "穆桂英掛帥出征，忘了帶鑰匙，又帥氣地翻牆回家拿。", "魯班做的椅子會自己走路，現在全隊都在追椅子。", "謝道韞詠絮，雪花聽完都變成了數學符號。", "花木蘭代父從軍，順便幫全隊把作業也一起交了。", "祖沖之算圓周率算到小數點後面，連圓都不好意思了。", "蔡文姬彈胡笳，隔壁的怪獸聽到都開始寫讀書心得。", "張衡的地動儀最近一直響，原來是墨墨在旁邊跳舞。", "林默娘出海救人前，先確認大家都有寫完功課。", "李清照寫詞寫到一半，詞牌名自己跑來排隊。", "班超投筆從戎，筆表示：我早就想退休了。", "墨墨今天把強化石當糖果，咬了一口，牙齒表示抗議。", "寶箱怪說牠不是來打架的，牠只是路過送裝備的。", "敵方小怪開會決定：下次不要站在必殺技的正前方。"];
+var HERO_BIO={"cn": "唐朝詩仙，寫「飛流直下三千尺」。相傳他寫詩又快又好，一揮而就。", "cn2": "宋朝詞人，寫「尋尋覓覓，冷冷清清」。她的詞連月亮都想抄下來。", "cn3": "東漢才女，精通音律。傳說她的胡笳一響，連風都停下來聽。", "math": "東晉才女，形容雪「未若柳絮因風起」。聰明到雪花都變成考題。", "math2": "南北朝數學家，把圓周率算到小數點後七位，領先世界近千年。", "math3": "春秋工匠祖師，相傳鋸子、雲梯都是他發明的。他的工具箱比百寶袋還厲害。", "eng": "漢朝美人出塞和親，琵琶一彈，草原的羊都排好隊。", "eng2": "傳說中代父從軍十二年，巾幗英雄。她的馬跑得比鬧鐘還準時。", "eng3": "東漢投筆從戎，在西域三十一年。筆表示：終於可以休息了。", "nat": "東漢神醫，相傳發明了麻沸散。他的藥方第一條：先把功課寫完。", "nat2": "東漢發明家，造地動儀、渾天儀。星星的行程他都排好了。", "nat3": "宋代媽祖林默娘，海上守護神。出海前記得先跟她打招呼。", "soc": "力拔山兮氣蓋世的西楚霸王。他的力氣大到可以舉起整座圖書館。", "soc2": "三國臥龍軍師，寫《出師表》、定隆中對。演義裡借東風的故事最有名。", "soc3": "《楊家將》演義裡的女將，掛帥出征破天門陣。帥起來連鑰匙都忘了帶。"};
+var FUNNY_LINES=["李白把劍當毛筆，寫出來的字都在空中打架。", "項羽說他力氣大到可以把課本舉起來——一次舉五科。", "王昭君出塞前先檢查：琵琶、圍巾、還有乾糧。", "華佗開的藥方寫著：多喝水、早點睡、錯題要複習。", "演義裡諸葛亮借東風之前，先看了一眼天氣預報。", "穆桂英掛帥出征，忘了帶鑰匙，又帥氣地翻牆回家拿。", "魯班做的椅子會自己走路，現在全隊都在追椅子。", "謝道韞詠絮，雪花聽完都變成了數學符號。", "花木蘭代父從軍，順便幫全隊把作業也一起交了。", "祖沖之算圓周率算到小數點後面，連圓都不好意思了。", "蔡文姬彈胡笳，隔壁的怪獸聽到都開始寫讀書心得。", "張衡的地動儀最近一直響，原來是墨墨在旁邊跳舞。", "林默娘出海救人前，先確認大家都有寫完功課。", "李清照寫詞寫到一半，詞牌名自己跑來排隊。", "班超投筆從戎，筆表示：我早就想退休了。", "墨墨今天把強化石當寶貝，抱著睡了一整晚。", "寶箱怪說牠不是來打架的，牠只是路過送裝備的。", "敵方小怪開會決定：下次不要站在必殺技的正前方。"];
 function funnyLine(){return FUNNY_LINES[Math.floor(Math.random()*FUNNY_LINES.length)];}
 function learnRank(){
  var score=totalStars()*10+(progress.statsTotal.firstRight|0)*2+(progress.wins|0)*5;
@@ -9737,17 +9735,17 @@ function processLevelFx(rawDt){
 }
 function chooseRelic(kind){
  battleRelic=kind;sfx("stamp");
- var names={atk:"⚔ 力量遺物（全隊攻擊 +8%）",hp:"❤ 生命遺物（全隊生命 +10%）",energy:"⚡ 聚氣遺物（聚氣 +15%）"};
+ var names={atk:"⚔ 力量祝福（全隊攻擊 +8%）",hp:"❤ 生命祝福（全隊生命 +10%）",def:"🛡 守護祝福（全隊防禦 +4）"};
  var el=$("relicNote");if(el)el.textContent="已選："+names[kind]+"，下一場生效";
- toast("🏺 "+names[kind]);
+ toast("🌟 "+names[kind]);
 }
 function chooseLevelBuff(kind){
- if(!lastRewards||!lastRewards.levelUps||!lastRewards.levelUps.length||lastRewards.buffChosen)return;
- var hid=lastRewards.levelUps[0].heroId;
+ if(!lastRewards||!lastRewards.levelUps||(lastRewards.buffIdx||0)>=lastRewards.levelUps.length)return;
+ var hid=lastRewards.levelUps[lastRewards.buffIdx||0].heroId;
  if(!progress.heroBuffs)progress.heroBuffs={};
  if(!progress.heroBuffs[hid])progress.heroBuffs[hid]={};
  progress.heroBuffs[hid][kind]=(progress.heroBuffs[hid][kind]|0)+1;
- lastRewards.buffChosen=kind;saveProgress();sfx("levelup");
+ lastRewards.buffIdx=(lastRewards.buffIdx||0)+1;saveProgress();sfx("levelup");
  toast("🎉 "+heroById(hid).name+" 強化完成！");
  renderEndRewards();
 }
@@ -9783,8 +9781,8 @@ function renderEndRewards(){
    +"</div></div>";
  }
  var buffBlock="";
- if(r.levelUps&&r.levelUps.length&&!r.buffChosen){
-  var bh=heroById(r.levelUps[0].heroId);
+ if(r.levelUps&&r.levelUps.length&&(r.buffIdx||0)<r.levelUps.length){
+  var bh=heroById(r.levelUps[r.buffIdx||0].heroId);
   buffBlock='<div class="rewardsect" style="text-align:center"><h3>🎉 '+bh.name+' 升級三選一（永久強化）</h3>'
    +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
    +'<button class="cbtn" onclick="chooseLevelBuff(\'atk\')">⚔ 攻擊 +3%</button>'
@@ -10613,7 +10611,7 @@ function castSkill(u,power,revengeMul){
  u.fullNotified=false;u.castCount++;u.chantT=1.15;u.castAnim=1.15;
  effects=effects.filter(function(e){return !e.qmark;});
  phase="casting";castTimer=1.35;setPhaseUI();skillGate=5.5;
- focusCam={u:u,until:Date.now()+1900}; /* 鏡頭放大聚焦施放者 */
+ focusCam={u:u,until:Date.now()+1400}; /* 鏡頭放大聚焦施放者 */
  hitstopT=Math.max(hitstopT,0.14); /* 打擊頓幀 */
  effects.push({kind:"ring",gx:u.gx,gy:u.gy,color:"#ffffff",r:260,t:0,dur:0.7});
  showBanner("「"+skill.name+"」！"+((revengeMul||1)>1?" 📒復仇雙倍！":""),col);
@@ -14366,18 +14364,6 @@ function showView(v){
 /* 啟動 */
 applyAudioSettings(); /* 先反映已保存的靜音狀態（音樂等第一次點擊才開始） */
 fitCanvas();
-/* 離線放置收益：英雄們在你不在時巡邏，帶回素材（上限 8 小時） */
-(function(){
- var now=Date.now();
- if(progress.lastSeen&&now-progress.lastSeen>3600000){
-  var hrs=Math.min(8,Math.floor((now-progress.lastSeen)/3600000));
-  ensureGear();progress.gear.mats.stone+=hrs*2;
-  var ess=["cn","math","eng","nat","soc"][Math.floor(Math.random()*5)];
-  progress.gear.mats[ess]+=hrs;
-  setTimeout(function(){toast("🌙 離線巡邏 "+hrs+" 小時：強化石 +"+(hrs*2)+"、"+SUBJ[ess].name+"精華 +"+hrs);},1200);
- }
- progress.lastSeen=now;saveProgress();
-})();
 resetToPrep();
 if(appView==="home")renderHome();
 requestAnimationFrame(loop);
