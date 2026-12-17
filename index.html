@@ -4314,7 +4314,7 @@ function renderDexCards(){
  var c=cardsState(),total=cardOwnedCount();
  var scrollEl=$("dexBody").parentNode,keepScroll=scrollEl?scrollEl.scrollTop:0;
  var html='<div style="font-weight:900;font-size:13.5px;line-height:1.7">'
-  +"答對題目有機會獲得知識卡（第一次答對 50%、第二次 30%，優先給該科還沒收集的卡）。"
+  +"答對題目有機會獲得知識卡（答對 50% 機率掉落，優先給該科還沒收集的卡）。"
   +"點卡片翻面複習：正面是問題、先自己想答案，再翻到背面對答案，"
   +"並標記熟悉度（還不熟／有點熟／背起來了）。"
   +(TRIAL_OPEN?"🧪 試玩版可預覽全部 150 張，但收集數與集滿獎勵以實際答題獲得為準。":"")
@@ -4838,7 +4838,8 @@ function fullbodyFile(h){
  return "assets/fullbody-"+h.id+"-v64-20261217-1105-k4n8.webp";
 }
 function cutinFile(h){
- /* v64：硯心/薇拉必殺圖改用高清補全立繪；杉凜/驛影沿用v61補全立繪；其餘維持動作演出圖 */
+ /* v66：墨羽/岩平改用無反折斷手全身圖；硯心/薇拉用v64高清立繪；杉凜/驛影用v61補全立繪；其餘維持動作演出圖 */
+ if(h.id==="cn"||h.id==="soc")return "assets/cutin-"+h.id+"-v66-20261217-1415-r8t3.webp";
  if(h.id==="cn2"||h.id==="eng2")return "assets/cutin-"+h.id+"-v64-20261217-1105-k4n8.webp";
  if(h.id==="nat3"||h.id==="soc3")return "assets/cutin-"+h.id+"-v61-20261217-0950-t3w8.webp";
  return "assets/cutin-"+h.id+(HERO_V30[h.id]?"-v30-20261217-h7k2.webp":"-v28-20261217-e8f1.webp");
@@ -5197,7 +5198,7 @@ function renderPrepPanel(){
     +(examSel.subj==="all"?"全科依序輪國語→數學→英語→自然→社會，"
       +(examSel.count===10?"每科 2 題。":"每科 4 題。")
       :"這一場只出"+SUBJ[examSel.subj].name+"題。")
-    +"完全不倒數、答錯不懲罰（第二次答對拿一半分數）；"
+    +"完全不倒數、答錯不懲罰（直接收進錯題本複習，不倒扣分數）；"
     +"打到一半按「💤 中途休息」保存進度，下次繼續。"
     +"結算成績單有分數、各單元答對率、錯題一鍵復仇／單元練習與上次比較。"
     +(ses1&&examResume?"目前接續上次進度：已答 "+ses1.answers.length+" / "+ses1.count+" 題。":"")
@@ -7322,7 +7323,7 @@ function idlePreloadSprites(){
  var v20="-v20-20261217-r5k9.webp";
  var v30="-v30-20261217-h7k2.webp";
  var ANIM_SRC={cn:"-v18-20261216-m6p1.webp",math:"-v18-20261216-m6p1.webp",
-  eng:"-v13-k8x4.webp",nat:"-v18-20261216-m6p1.webp",soc:"-v19-20261216-3d48.webp",
+  eng:"-v66-20261217-1415-r8t3.webp",nat:"-v18-20261216-m6p1.webp",soc:"-v19-20261216-3d48.webp",
   cn2:v20,math2:v20,eng2:v20,nat2:v20,soc2:v20,
   cn3:v30,math3:v30,eng3:v30,nat3:v30,soc3:v30};
  var WALK_SRC={cn:"-v18-20261216-m6p1.webp",math:"-v18-20261216-m6p1.webp",
@@ -7463,20 +7464,24 @@ function drawFootBars(u,px,py){
 var FR_IDLE=[0,1],FR_WALK=[2,3,4,5],FR_ATK=[6,7,8,9],FR_CAST=[10,11,12],
     FR_HURT=13,FR_DEAD=14,FR_WIN=15;
 function heroFrame(u){
+ var hid=u.hero?u.hero.id:(u.mirrorHero?u.mirrorHero.id:"");
+ /* 避開墨羽/岩平 F10 斷手幀，以及硯心/蒼弦/薇拉 F8 與衡岳 F7 左半切斷幀 */
+ var castSeq=hid==="cn"?[6,11,12]:hid==="soc"?[7,11,12]:FR_CAST;
+ var atkSeq=(hid==="cn2"||hid==="math2"||hid==="eng2")?[6,7,7,9]:hid==="math3"?[6,8,8,9]:FR_ATK;
  if(u.hp<=0)return u.deadT<0.32?FR_HURT:FR_DEAD;
  if(u.hurtT>0.1)return FR_HURT;
  if(phase==="end"&&((u.side==="hero"&&endResult==="win")
    ||(u.mirrorHero&&endResult==="lose")))
-  return Math.floor(globalT*2.6+u.seed)%2?FR_WIN:FR_CAST[1];
+  return Math.floor(globalT*2.6+u.seed)%2?FR_WIN:castSeq[1];
  if(u.castAnim>0){
   var p=1-u.castAnim/1.15;
-  return p<0.25?FR_CAST[0]:p<0.5?FR_CAST[1]:p<0.75?FR_CAST[2]:FR_ATK[3];
+  return p<0.25?castSeq[0]:p<0.5?castSeq[1]:p<0.75?castSeq[2]:atkSeq[3];
  }
  if(u.chantBlend>0.35)
-  return Math.floor(globalT*2.2+u.seed)%2?FR_CAST[1]:FR_CAST[0];
+  return Math.floor(globalT*2.2+u.seed)%2?castSeq[1]:castSeq[0];
  if(u.atkAnim>0){
   var q=1-u.atkAnim;
-  return q<0.3?FR_ATK[0]:q<0.52?FR_ATK[1]:q<0.74?FR_ATK[2]:FR_ATK[3];
+  return q<0.3?atkSeq[0]:q<0.52?atkSeq[1]:q<0.74?atkSeq[2]:atkSeq[3];
  }
  if(u.stunT>0)return FR_HURT;
  return FR_IDLE[Math.abs(Math.floor(globalT/0.95+u.seed))%2];
@@ -7683,16 +7688,17 @@ function drawUnit(u){
   ctx.strokeText(nm,px,py+39);ctx.fillStyle="#4a3428";ctx.fillText(nm,px,py+39);
   if(u.elite&&ELITE_AFFIXES[u.elite]){
    var ea2=ELITE_AFFIXES[u.elite];
-   var etag="⭐精英・"+ea2.icon+ea2.name;
-   ctx.font="900 14.5px 'Noto Sans TC',sans-serif";
-   var etw=ctx.measureText(etag).width+22;
-   var ety=py-H-36+Math.sin(globalT*3+u.seed)*3;
+   var etag=ea2.icon+ea2.name;
+   ctx.font="900 10.5px 'Noto Sans TC',sans-serif";
+   ctx.textBaseline="middle";
+   var etw=ctx.measureText(etag).width+10;
+   var ety=py+54;
    ctx.beginPath();
-   if(ctx.roundRect)ctx.roundRect(px-etw/2,ety-14,etw,28,14);
-   else ctx.rect(px-etw/2,ety-14,etw,28);
-   ctx.fillStyle="#f7d774";ctx.fill();
-   ctx.strokeStyle="#b07d10";ctx.lineWidth=2.6;ctx.stroke();
-   ctx.fillStyle="#5c4303";ctx.fillText(etag,px,ety+1);
+   if(ctx.roundRect)ctx.roundRect(px-etw/2,ety-8.5,etw,17,8.5);
+   else ctx.rect(px-etw/2,ety-8.5,etw,17);
+   ctx.fillStyle="rgba(247,215,116,0.92)";ctx.fill();
+   ctx.strokeStyle="#b07d10";ctx.lineWidth=1.6;ctx.stroke();
+   ctx.fillStyle="#5c4303";ctx.fillText(etag,px,ety);
   }
   if(u.eventIcon){ /* 季節活動敵人：節日光圈＋頭上節日標籤（活動魔王造型變化） */
    ctx.beginPath();ctx.ellipse(px,py+6,64*(u.scale||1),24*(u.scale||1),0,0,Math.PI*2);
@@ -9546,37 +9552,48 @@ function judgeAnswer(isRight,el){
   setTimeout(function(){var b=$("castBtn"),box=b?b.closest(".qbox"):null;
    if(box)box.scrollTop=box.scrollHeight;},60);
  }else{
-  if(el){el.classList.add("wrong");el.disabled=true;}
+  qAnswered=true;qPower=0;qAttempts=1;combo=0;
+  if(el)el.classList.add("wrong");
+  lockQInteract();
+  Array.prototype.forEach.call($("qOpts").querySelectorAll(".opt[data-i]"),function(b){
+   if(qData.opts[+b.getAttribute("data-i")].right)b.classList.add("right");});
   sfx("wrong");
-  if(qAttempts===0){
-   qAttempts=1;combo=0;coopJudge("firstWrong");updateAliveLabel();recordAdapt(qData.subj,false);
-   /* 答錯（含第二次答對前）自動收進錯題本 */
-   reportWrongUnit(qData.subj,qData.unit);
-   var recW=recordWrong(qData.subj,qData.raw);
-   qData.wrongId=recW.id;qData.recorded=true;
-   wrongList.push({subj:qData.subj,grade:qData.grade,unit:qData.unit,
-    q:qData.q,answer:qData.answer,explain:qData.explain});
-   resetQInteract();
-   $("qFeed").innerHTML="💪 差一點！再想想看，還有一次機會。（⭐ 連攜已亮的格子不會熄滅，放心！）"
-    +'<span class="explain">線索：'+qData.hint
-    +"<br>📒 這題已收進錯題本，之後會化身復仇怪再來挑戰你！</span>";
-  }else{
-   qAnswered=true;qPower=0.4;lockQInteract();var coopMsg2=coopJudge("fail");
-   Array.prototype.forEach.call($("qOpts").querySelectorAll(".opt[data-i]"),function(b){
-    if(qData.opts[+b.getAttribute("data-i")].right)b.classList.add("right");});
-   progress.statsTotal.answered++;reportAnswer(qData.subj,"fail",qData.type);recordUnitAnswer("fail");examRecord("fail");saveProgress();
-   var expWrong=expForGrade(qData.grade,"wrong");
-   var ups2=gainExp(qUnit.hero.id,expWrong);
-   renderRoster();
-   $("qFeed").innerHTML="「"+skill.name+"」以 40% 威力施放，下次會更好！"
-    +'<span class="explain">正確答案：<b>'+qData.answer+"</b>。"+qData.explain
-    +"<br>📒 已收進錯題本，看懂解說，下次復仇成功拿雙倍獎勵！</span>"+coopMsg2
-    +expFeedText(ups2.expAmt||expWrong,ups2,null);
-   $("hintBtn").classList.add("hidden");
-   $("castBtn").textContent="🔥 必殺技・"+skill.name+"！";
-   $("castBtn").classList.remove("hidden");
-  }
+  var coopMsg2=coopJudge("fail");
+  recordAdapt(qData.subj,false);
+  reportWrongUnit(qData.subj,qData.unit);
+  var recW=recordWrong(qData.subj,qData.raw);
+  qData.wrongId=recW.id;qData.recorded=true;
+  wrongList.push({subj:qData.subj,grade:qData.grade,unit:qData.unit,
+   q:qData.q,answer:qData.answer,explain:qData.explain});
+  progress.statsTotal.answered++;
+  reportAnswer(qData.subj,"fail",qData.type);
+  recordUnitAnswer("fail");
+  examRecord("fail");
+  saveProgress();
+  var expWrong=expForGrade(qData.grade,"wrong");
+  var ups2=gainExp(qUnit.hero.id,expWrong);
+  updateAliveLabel();renderRoster();
+  $("qFeed").innerHTML="💨 答錯了！「"+skill.name+"」施放失敗，聚氣散逸了…下次一定可以！"
+   +'<span class="explain">正確答案：<b>'+qData.answer+"</b>。"+qData.explain
+   +"<br>📒 已收進錯題本，看懂解說，下次復仇成功拿雙倍獎勵！</span>"+coopMsg2
+   +expFeedText(ups2.expAmt||expWrong,ups2,null);
+  $("hintBtn").classList.add("hidden");
+  $("castBtn").textContent="⚔ 回到戰場";
+  $("castBtn").classList.remove("hidden");
+  setTimeout(function(){var b=$("castBtn"),box=b?b.closest(".qbox"):null;
+   if(box)box.scrollTop=box.scrollHeight;},60);
  }
+}
+function failSkill(u){
+ if(u){
+  var h=u.hero,skill=chosenSkill(h);
+  u.energy=0;u.fullNotified=false;u.chantT=0;u.chantBlend=0;u.castAnim=0;
+  addFloater(u.gx,u.gy-0.5,"💨 招式失敗…","#c97a63",24);
+  burstParticles(u.gx,u.gy,"#cbb59a",16,false);
+  showBanner("「"+skill.name+"」施放失敗，重新聚氣！","#cbb59a");
+ }
+ effects=effects.filter(function(e){return !e.qmark;});
+ phase="battle";skillGate=2.0;setPhaseUI();renderRoster();
 }
 $("hintBtn").addEventListener("click",function(){
  $("qFeed").innerHTML='<span class="explain">💡 提示：'+qData.hint+"</span>";
@@ -9585,7 +9602,8 @@ $("hintBtn").addEventListener("click",function(){
 $("castBtn").addEventListener("click",function(){
  $("qModal").classList.remove("open");
  var u=qUnit;qUnit=null;
- startCutin(u,qPower,qRevengeMul);
+ if(qPower<=0)failSkill(u);
+ else startCutin(u,qPower,qRevengeMul);
 });
 /* 全螢幕絕招演出主題 */
 var CUTIN_MOTIF={
@@ -10918,7 +10936,7 @@ var TUTORIAL_STEPS=[
  {target:"startBtn",title:"⚔ 第五步：開戰，自動戰鬥",
   text:"按「開始戰鬥」後，英雄會自己走過去打敵人，你不用操作。看他們打架就好！"},
  {target:"roster",title:"💛 第六步：聚氣滿，答題放必殺",
-  text:"英雄腳下金色弧滿了，戰鬥會暫停出題。第一次答對必殺技 100% 威力，答錯也有第二次機會，不用緊張，慢慢想。"},
+  text:"英雄腳下金色弧滿了，戰鬥會暫停出題。答對就以 100% 威力施放必殺技，答錯則招式失敗、重新聚氣，但一樣不扣分也不懲罰，會顯示詳解並收進錯題本。"},
  {target:"prepMapBtn",title:"⭐ 第七步：結算拿星星",
   text:"打贏關卡可以拿 1 到 3 顆星星，答對越多、活下來的英雄越多，星星越多。首頁有今日任務、練習與挑戰和家長報告的大按鈕，點了就進各自的頁面。準備好了嗎？"}
 ];
@@ -11886,8 +11904,8 @@ function examReportHTML(){
   :"";
  return '<div class="examreport"><div class="examscore">'+score
   +'<small> 分</small></div><div class="examgrade">'+examGradeLabel(score)
-  +"・第一次答對 "+first+" 題、第二次答對 "+second+" 題、再想想 "+fail
-  +" 題（第二次答對拿一半分數，答錯不扣分）</div>"
+  +"・答對 "+first+" 題、答錯（已收錯題本）"+fail
+  +" 題（答錯不扣分，看懂詳解下次就能對！）</div>"
   +'<div class="examcmp">'+cmp+"</div>"
   +"<h3>📊 各單元答對率（弱的排前面）</h3>"+rows
   +wrongHTML+histHTML+"</div>";
@@ -12144,7 +12162,7 @@ function bindTheaterButtons(root){
 function renderDexTheater(){
  var seen=(progress.theaterSeen||[]).length;
  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">'
-  +'💗 已看小劇場 '+seen+' / 45 段（15 位英雄各 3 段）。答對該科題（第一次 +4、第二次 +2）與上場勝利（全隊各 +3）'
+  +'💗 已看小劇場 '+seen+' / 45 段（15 位英雄各 3 段）。答對該科題（+4）與上場勝利（全隊各 +3）'
   +'累積英雄好感度，好感 <b>8</b> 解鎖小劇場①、<b>24</b> 解鎖②、<b>40</b>（傳說夥伴）解鎖③（🧪 試玩版全開放預覽，正式版依好感解鎖）。'
   +'每段都是短對話，可略過、可重看，頭像置中陪你聊天。</div><div style="margin-top:10px">'
   +HEROES.map(function(h){
