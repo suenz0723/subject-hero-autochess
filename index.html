@@ -4113,7 +4113,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},winStreak:0,bestWinStreak:0,lastChestDay:"",
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},winStreak:0,bestWinStreak:0,lastChestDay:"",
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -4338,6 +4338,7 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
+   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},
    winStreak:Math.max(0,d.winStreak|0),bestWinStreak:Math.max(0,d.bestWinStreak|0),lastChestDay:(typeof d.lastChestDay==="string"?d.lastChestDay:""),
    gear:cleanGear(d.gear),
    learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
@@ -8551,12 +8552,13 @@ function makeUnits(){
   var wAtk=(regionNow.subj==="cn"&&h.subj==="cn")?0.08:0;
   var wDef=(regionNow.subj==="math"&&h.subj==="math")?3:0;
   var wEnergy=(regionNow.subj==="eng"&&h.subj==="eng")?0.10:0;
-  var maxHp=Math.round(st.hp*(1+passiveVal(h.id,"hp"))*(1+bd.hp)*(1+wHp)*(petNow.id==="soc2"?1.07:1)); /* 驛驛遠行體魄 */
+  var hb=(progress.heroBuffs&&progress.heroBuffs[h.id])||{};
+  var maxHp=Math.round(st.hp*(1+0.03*(hb.hp|0))*(1+passiveVal(h.id,"hp"))*(1+bd.hp)*(1+wHp)*(petNow.id==="soc2"?1.07:1)); /* 驛驛遠行體魄 */
   units.push({side:"hero",hero:h,subj:h.subj,name:h.name,gx:pos[0],gy:pos[1],
-   hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef, /* 卷卷詩心鼓舞 */
+   hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(1+0.03*(hb.atk|0))*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef, /* 卷卷詩心鼓舞 */
    bond:bd,range:h.range,speed:h.speed*0.88,
    cd:h.cd*(1-passiveVal(h.id,"haste"))*(petNow.id==="math2"?1/1.08:1),cdT:0.4+i*0.15, /* 八算八手快算 */
-   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
+   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(1+0.04*(hb.energy|0))*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
     *(petNow.id==="cn"?1.08:1)*(1+wEnergy),fullNotified:false,castCount:0,
    atkBuffT:0,atkBuffMul:1,weakenT:0,vulnT:0,
    face:1,atkDirX:0.89,atkDirY:0.45,hx:1,hy:0,moving:false,walkPhase:Math.random()*6,atkAnim:0,hurtT:0,chantT:0,stunT:0,
@@ -9680,6 +9682,16 @@ function processLevelFx(rawDt){
  }
  renderRoster();
 }
+function chooseLevelBuff(kind){
+ if(!lastRewards||!lastRewards.levelUps||!lastRewards.levelUps.length||lastRewards.buffChosen)return;
+ var hid=lastRewards.levelUps[0].heroId;
+ if(!progress.heroBuffs)progress.heroBuffs={};
+ if(!progress.heroBuffs[hid])progress.heroBuffs[hid]={};
+ progress.heroBuffs[hid][kind]=(progress.heroBuffs[hid][kind]|0)+1;
+ lastRewards.buffChosen=kind;saveProgress();sfx("levelup");
+ toast("🎉 "+heroById(hid).name+" 強化完成！");
+ renderEndRewards();
+}
 function renderEndRewards(){
  var r=lastRewards;
  if(!r){$("endRewards").innerHTML="";return;}
@@ -9711,7 +9723,17 @@ function renderEndRewards(){
        :r.level.idx===24?"<br>🎉 第一章 25 關打完了！到地圖切換「第二章」繼續冒險！":""))
    +"</div></div>";
  }
- $("endRewards").innerHTML=starBlock+gearDropHTML(r.gear)
+ var buffBlock="";
+ if(r.levelUps&&r.levelUps.length&&!r.buffChosen){
+  var bh=heroById(r.levelUps[0].heroId);
+  buffBlock='<div class="rewardsect" style="text-align:center"><h3>🎉 '+bh.name+' 升級三選一（永久強化）</h3>'
+   +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+   +'<button class="cbtn" onclick="chooseLevelBuff(\'atk\')">⚔ 攻擊 +3%</button>'
+   +'<button class="cbtn" onclick="chooseLevelBuff(\'hp\')">❤ 生命 +3%</button>'
+   +'<button class="cbtn" onclick="chooseLevelBuff(\'energy\')">⚡ 聚氣 +4%</button>'
+   +"</div></div>";
+ }
+ $("endRewards").innerHTML=starBlock+buffBlock+gearDropHTML(r.gear)
   +'<div class="rewardsect"><h3>⭐ 經驗與升級'
   +'（全隊 '+(r.win?"勝利":"參戰")+' +'+r.teamExp+'）</h3>'+expRows
   +((r.newHeroes&&r.newHeroes.length)?'<div class="rewardnote" style="background:#d9efc8;border:2px solid #69a84f;border-radius:10px;padding:6px 10px">🎉 新英雄解鎖：'
