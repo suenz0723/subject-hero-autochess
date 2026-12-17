@@ -7086,6 +7086,7 @@ var dragInfo=null,hoverCell=null,globalT=0;
 var ISO={ox:482,oy:54,hw:46,hh:23};
 /* 畫布填滿容器：1240×700 設計座標等比縮放置中，地板地形延伸到整個畫面 */
 var view={w:1240,h:700,s:1,ox:0,oy:0,dpr:1};
+var focusCam=null,hitstopT=0; /* 大招鏡頭聚焦＋打擊頓幀 */
 function fitCanvas(){
  var w=cv.clientWidth,h=cv.clientHeight;
  if(w<10||h<10)return;
@@ -7116,8 +7117,12 @@ function updateCamera(){
   tcx=vw>=1540?620:Math.max(vw/2-160,Math.min(1240-vw/2+160,tcx));
   tcy=vh>=1000?350:Math.max(vh/2-160,Math.min(700-vh/2+160,tcy));
  }
+ if(focusCam&&focusCam.u&&focusCam.u.hp>0&&Date.now()<focusCam.until&&!reduceMotionOn()){
+  var fp=cellCenter(focusCam.u.gx,focusCam.u.gy);
+  ts=Math.min(base*2.1,Math.max(ts,base*1.75));tcx=fp.x;tcy=fp.y-40;
+ }
  if(!cam)cam={s:ts,cx:tcx,cy:tcy};
- var k=phase==="prep"?0.14:0.045;
+ var k=(focusCam&&Date.now()<focusCam.until)?0.10:(phase==="prep"?0.14:0.045);
  cam.s+=(ts-cam.s)*k;cam.cx+=(tcx-cam.cx)*k;cam.cy+=(tcy-cam.cy)*k;
  view.s=cam.s;
  view.ox=view.w/2-cam.cx*cam.s;
@@ -8952,7 +8957,8 @@ function applyDamage(src,dst,raw,isSkill){
  /* 戰報 MVP 統計：英雄對敵人造成的總傷害（含被護盾吸收的部分） */
  if(src&&src.side==="hero"&&src.hero&&dst.side==="enemy")
   heroBattleStat(src.hero.id).dmg+=dmg+absorbed;
- dst.kb=src?(screenDir(src,dst).rawX>=0?7:-7):0;
+ dst.kb=src?(screenDir(src,dst).rawX>=0?1:-1)*(isSkill?16:7):0;
+ if(isSkill&&dmg>0)hitstopT=Math.max(hitstopT,0.045);
  burstParticles(dst.gx,dst.gy,counter?"#e9b949":"#f2a48f",counter?16:9,counter);
  if(absorbed>0&&dmg===0)addFloater(dst.gx,dst.gy,"護盾擋下！","#7fc4d8",20);
  else addFloater(dst.gx,dst.gy,"-"+dmg,crit?"#ff8a5c":counter?"#e9b949":"#ffffff",crit?40:counter?38:(isSkill?37:23));
@@ -10510,13 +10516,16 @@ function castSkill(u,power,revengeMul){
  u.fullNotified=false;u.castCount++;u.chantT=1.15;u.castAnim=1.15;
  effects=effects.filter(function(e){return !e.qmark;});
  phase="casting";castTimer=1.35;setPhaseUI();skillGate=5.5;
+ focusCam={u:u,until:Date.now()+1900}; /* 鏡頭放大聚焦施放者 */
+ hitstopT=Math.max(hitstopT,0.14); /* 打擊頓幀 */
+ effects.push({kind:"ring",gx:u.gx,gy:u.gy,color:"#ffffff",r:260,t:0,dur:0.7});
  showBanner("「"+skill.name+"」！"+((revengeMul||1)>1?" 📒復仇雙倍！":""),col);
  flashScreen("#ffffff",0.55);
  shake(skill.type==="heal"||skill.type==="heal1"||skill.type==="shield"||skill.type==="buff"||skill.type==="summon"?7:15,0.55);
  effects.push({kind:"magic",gx:u.gx,gy:u.gy,color:col,t:0,dur:1.15});
  effects.push({kind:"ring",gx:u.gx,gy:u.gy,color:col,r:190,t:0,dur:0.85});
  effects.push({kind:"pillar",gx:u.gx,gy:u.gy,color:col,w:52,t:0,dur:0.9});
- burstParticles(u.gx,u.gy,col,44,true);
+ burstParticles(u.gx,u.gy,col,72,true);
  sfx(skillSfx(skill.type));
  pendings.push({t:0.45,fn:function(){
   activeRevengeMul=revengeMul||1;
@@ -10905,6 +10914,7 @@ function updateRosterBars(){
 }
 function loop(ts){
  var dt=Math.min(0.1,lastTs?(ts-lastTs)/1000:0.016);lastTs=ts;
+ if(hitstopT>0&&!reduceMotionOn()){hitstopT-=dt;dt*=0.10;}
  update(dt);drawBoard();
  requestAnimationFrame(loop);
 }
