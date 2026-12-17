@@ -4838,11 +4838,8 @@ function fullbodyFile(h){
  return "assets/fullbody-"+h.id+"-v64-20261217-1105-k4n8.webp";
 }
 function cutinFile(h){
- /* v66：墨羽/岩平改用無反折斷手全身圖；硯心/薇拉用v64高清立繪；杉凜/驛影用v61補全立繪；其餘維持動作演出圖 */
- if(h.id==="cn"||h.id==="soc")return "assets/cutin-"+h.id+"-v66-20261217-1415-r8t3.webp";
- if(h.id==="cn2"||h.id==="eng2")return "assets/cutin-"+h.id+"-v64-20261217-1105-k4n8.webp";
- if(h.id==="nat3"||h.id==="soc3")return "assets/cutin-"+h.id+"-v61-20261217-0950-t3w8.webp";
- return "assets/cutin-"+h.id+(HERO_V30[h.id]?"-v30-20261217-h7k2.webp":"-v28-20261217-e8f1.webp");
+ /* v68：15位全員高清動態大招圖，每位不同施放動作 */
+ return "assets/cutin-"+h.id+"-v68-20261217-1656-q7m3.webp";
 }
 /* v65 頭像：全15位由最新全身立繪同圖裁切（含第二波高清化與岩平朝右放大對齊紫鈴/青芽基準） */
 function portraitHTML(h,full){
@@ -7326,10 +7323,11 @@ function idlePreloadSprites(){
   eng:"-v66-20261217-1415-r8t3.webp",nat:"-v18-20261216-m6p1.webp",soc:"-v19-20261216-3d48.webp",
   cn2:v20,math2:v20,eng2:v20,nat2:v20,soc2:v20,
   cn3:v30,math3:v30,eng3:v30,nat3:v30,soc3:v30};
+ var v68="-v68-20261217-1656-q7m3.webp";
  var WALK_SRC={cn:"-v18-20261216-m6p1.webp",math:"-v18-20261216-m6p1.webp",
   eng:"-v16-20261216-w8k2.webp",nat:"-v18-20261216-m6p1.webp",soc:"-v18-20261216-m6p1.webp",
-  cn2:v20,math2:v20,eng2:v20,nat2:v20,soc2:v20,
-  cn3:"-v64-20261217-1105-k4n8.webp",math3:v30,eng3:v30,nat3:v30,soc3:v30};
+  cn2:v68,math2:v68,eng2:v68,nat2:v68,soc2:v68,
+  cn3:"-v64-20261217-1105-k4n8.webp",math3:v68,eng3:v68,nat3:v68,soc3:v68};
  ANIM_SRC_MAP["hero-"+k]="assets/anim-hero-"+k+ANIM_SRC[k];
  WALK_SRC_MAP["hero-"+k]="assets/walk-hero-"+k+WALK_SRC[k];
  if(["cn","math","eng","nat","soc"].indexOf(k)>=0){
