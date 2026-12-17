@@ -8859,6 +8859,7 @@ function startBattleInner(){
  phase="battle";paused=false;speedMul=1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 1×";
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
  makeUnits();setPhaseUI();renderRoster();
+ if(Math.random()<0.45)setTimeout(function(){showBanner("😆 "+funnyLine(),"#fff3d6");},900);
  /* 小怪/精英圖鑑：實際開戰遇見才記錄 */
  if(!progress.monSeen)progress.monSeen={};
  if(!progress.eliteStats)progress.eliteStats={kills:0,seen:{},killed:{}};
@@ -9527,6 +9528,8 @@ function checkEnd(){
 }
 function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function markLearnDay(){if(!progress.learnDays)progress.learnDays={};progress.learnDays[todayKey()]=true;}
+var FUNNY_LINES=["李白把劍當毛筆，寫出來的字都在空中打架。", "項羽說他力氣大到可以把課本舉起來——一次舉五科。", "王昭君出塞前先檢查：琵琶、圍巾、還有英語單字卡。", "華佗開的藥方寫著：多喝水、早點睡、錯題要複習。", "諸葛亮借東風之前，先看了一眼天氣預報。", "穆桂英掛帥出征，忘了帶鑰匙，又帥氣地翻牆回家拿。", "魯班做的椅子會自己走路，現在全隊都在追椅子。", "謝道韞詠絮，雪花聽完都變成了數學符號。", "花木蘭代父從軍，順便幫全隊把作業也一起交了。", "祖沖之算圓周率算到小數點後面，連圓都不好意思了。", "蔡文姬彈胡笳，隔壁的怪獸聽到都開始寫讀書心得。", "張衡的地動儀最近一直響，原來是墨墨在旁邊跳舞。", "林默娘出海救人前，先確認大家都有寫完功課。", "李清照寫詞寫到一半，詞牌名自己跑來排隊。", "班超投筆從戎，筆表示：我早就想退休了。", "墨墨今天把強化石當糖果，咬了一口，牙齒表示抗議。", "寶箱怪說牠不是來打架的，牠只是路過送裝備的。", "敵方小怪開會決定：下次不要站在必殺技的正前方。"];
+function funnyLine(){return FUNNY_LINES[Math.floor(Math.random()*FUNNY_LINES.length)];}
 function learnRank(){
  var score=totalStars()*10+(progress.statsTotal.firstRight|0)*2+(progress.wins|0)*5;
  var ranks=[[0,"🌱 新手學員"],[150,"📗 小小學者"],[400,"📘 進階學者"],[800,"🏅 知識騎士"],[1400,"👑 知識王者"],[2200,"🌟 傳說學霸"]];
@@ -14210,6 +14213,7 @@ function renderHome(){
  var t=null;try{t=guideToday();}catch(e){}
  $("homeSuggest").innerHTML=(t
   ?'<b>📌 今日建議：'+t.title+'</b><span>'+t.desc+'</span>':"")
+  +'<span style="display:block;margin-top:6px">😆 '+funnyLine()+'</span>'
   +'<span style="display:block;margin-top:6px;line-height:1.7">'+learnWeekHTML()+'<br>'+learnRank()+'</span>';
  var sb=$("startBtn");
  $("homePrepSub").textContent="目前："
