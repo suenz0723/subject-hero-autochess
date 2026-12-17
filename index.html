@@ -4140,7 +4140,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},winStreak:0,bestWinStreak:0,lastChestDay:"",
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -4365,7 +4365,7 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
-   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},
+   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},lastSeen:d.lastSeen|0,
    winStreak:Math.max(0,d.winStreak|0),bestWinStreak:Math.max(0,d.bestWinStreak|0),lastChestDay:(typeof d.lastChestDay==="string"?d.lastChestDay:""),
    gear:cleanGear(d.gear),
    learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
@@ -8572,8 +8572,16 @@ function makeUnits(){
  units=[];projectiles=[];particles=[];floaters=[];effects=[];pendings=[];
  var bondPer=computeBonds(teamHeroes()).per;
  var petNow=selectedPet(),regionNow=curRegion();
+ var teamLvs=teamHeroes().map(function(x){return heroLevel(x.id);}).sort(function(a,b){return a-b;});
+ var resLv=Math.max(1,teamLvs[Math.floor(teamLvs.length/2)]-1); /* 共鳴水晶：低等英雄共享隊伍等級 */
  teamHeroes().forEach(function(h,i){
-  var st=heroStats(h),pos=prep[h.id].pos,bd=bondPer[h.id]||{hp:0,atk:0,def:0,energy:0,shield:0};
+  var st=heroStats(h),pos=prep[h.id].pos;
+  if(heroLevel(h.id)<resLv){
+   var b0=levelBaseStats(h,heroLevel(h.id)),b1=levelBaseStats(h,resLv);
+   st={hp:Math.round(st.hp*b1.hp/b0.hp),atk:Math.round(st.atk*b1.atk/b0.atk),
+    def:st.def+(b1.def-b0.def),lv:st.lv};
+  }
+  var bd=bondPer[h.id]||{hp:0,atk:0,def:0,energy:0,shield:0};
   /* 天氣地形加成（溫和）：森林國語攻擊、山脈數學防禦、港灣英語聚氣、實驗室自然生命、暖陽社會生命 */
   var wHp=(regionNow.subj==="nat"&&h.subj==="nat")?0.06:(regionNow.subj==="soc"&&h.subj==="soc")?0.08:0;
   var wAtk=(regionNow.subj==="cn"&&h.subj==="cn")?0.08:0;
@@ -14337,6 +14345,18 @@ function showView(v){
 /* 啟動 */
 applyAudioSettings(); /* 先反映已保存的靜音狀態（音樂等第一次點擊才開始） */
 fitCanvas();
+/* 離線放置收益：英雄們在你不在時巡邏，帶回素材（上限 8 小時） */
+(function(){
+ var now=Date.now();
+ if(progress.lastSeen&&now-progress.lastSeen>3600000){
+  var hrs=Math.min(8,Math.floor((now-progress.lastSeen)/3600000));
+  ensureGear();progress.gear.mats.stone+=hrs*2;
+  var ess=["cn","math","eng","nat","soc"][Math.floor(Math.random()*5)];
+  progress.gear.mats[ess]+=hrs;
+  setTimeout(function(){toast("🌙 離線巡邏 "+hrs+" 小時：強化石 +"+(hrs*2)+"、"+SUBJ[ess].name+"精華 +"+hrs);},1200);
+ }
+ progress.lastSeen=now;saveProgress();
+})();
 resetToPrep();
 if(appView==="home")renderHome();
 requestAnimationFrame(loop);
