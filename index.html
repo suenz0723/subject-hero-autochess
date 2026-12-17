@@ -3894,7 +3894,7 @@ function renderGear(){
   +"%・治療 +"+Math.round(bonus.heal*100)+"%</small></div>"
   +'<div class="gearslots">'+slotsHtml+"</div></div>"
   +'<div class="sect"><h3>🎒 背包（'+g.bag.length+" / "+GEAR_BAG_MAX+"）</h3>"
-  +'<div class="gearfilterrow">'+filters+"</div>"
+  +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成（3 件同稀有度→高一級）</button></div>'
   +(bag.length?'<div class="geargrid">'+bag.map(function(it){
       return gearCardHTML(it,hero);}).join("")+"</div>"
     :'<div class="gearempty">背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！'
@@ -3915,6 +3915,7 @@ function renderGear(){
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-enhance]"),
   function(b){b.addEventListener("click",function(){
    startEnhance(b.getAttribute("data-gear-enhance"));});});
+ var fb=$("gearFuseBtn");if(fb)fb.addEventListener("click",fuseGear);
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-dismantle]"),
   function(b){b.addEventListener("click",function(){
    dismantleGear(b.getAttribute("data-gear-dismantle"));});});
@@ -3949,6 +3950,29 @@ function unequipGear(uid){
  saveProgress();sfx("click");
  toast("已卸下「"+it.name+"」。");
  renderGear();renderRoster();renderPrepPanel();
+}
+function fuseGear(){
+ var g=ensureGear();
+ var pool=g.bag.filter(function(it){return !gearWornBy(it.uid)&&it.rarity<3;})
+  .sort(function(a,b){return a.rarity-b.rarity||a.plus-b.plus;});
+ var groups={};
+ pool.forEach(function(it){(groups[it.rarity]=groups[it.rarity]||[]).push(it);});
+ var rar=null;
+ [0,1,2].forEach(function(r){if(rar===null&&groups[r]&&groups[r].length>=3)rar=r;});
+ if(rar===null){toast("背包裡還沒有 3 件同稀有度（未裝備）的裝備可以合成。");return;}
+ var mats=groups[rar].slice(0,3);
+ askConfirm("把 3 件"+GEAR_RARITY[rar].name+"裝備合成 1 件"+GEAR_RARITY[rar+1].name+"裝備嗎？<br><small>"
+  +mats.map(function(it){return esc(it.name);}).join("、")+" 將消失。</small>","合成",function(){
+   var g2=ensureGear();
+   var uids=mats.map(function(it){return it.uid;});
+   g2.bag=g2.bag.filter(function(b){return uids.indexOf(b.uid)<0;});
+   var ni=makeGearItem(mats[0].subj,false,1);
+   ni.rarity=rar+1;ni.slot=mats[0].slot;
+   if(ni.slot==="ring"&&!ni.affinity)ni.affinity=HEROES[Math.floor(Math.random()*15)].id;
+   if(ni.slot==="necklace"&&!ni.effect)ni.effect=["revive","invincible","splash","double"][Math.floor(Math.random()*4)];
+   g2.bag.push(ni);saveProgress();sfx("levelup");
+   toast("🔥 合成成功！獲得「"+ni.name+"」（"+GEAR_RARITY[ni.rarity].name+"）");
+   renderGear();});
 }
 function dismantleGear(uid){
  var it=gearByUid(uid);
