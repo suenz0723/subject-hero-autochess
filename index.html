@@ -1192,11 +1192,168 @@ body.a11y-font1 .guideitem small,body.a11y-font1 .guidetoday small{font-size:14p
 body.a11y-font2 .guideitem small,body.a11y-font2 .guidetoday small{font-size:15.5px}
 body.a11y-touch .guidecat,body.a11y-touch .guideitem,body.a11y-touch .roadstep{min-height:52px}
 @media(prefers-reduced-motion:reduce){.guideflash{transition:none}}
+
+/* ============ v59 分頁導覽：首頁大按鈕＋各功能獨立頁面 ============ */
+#gradeBtn,#wrongBtn,#dexBtn,#mapBtn,#reportBtn{display:none!important}
+body{height:100dvh;overflow:hidden}
+.wrap{height:100%}
+.topbar .tbtn{font-size:15px;padding:8px 16px;min-height:44px}
+#homeBtn{background:var(--gold)}
+body[data-view="home"] #aliveLabel,body[data-view="team"] #aliveLabel,
+body[data-view="modes"] #aliveLabel,body[data-view="collect"] #aliveLabel{display:none}
+.appview{display:none;flex:1;min-height:0;flex-direction:column}
+body[data-view="home"] #homeView{display:flex}
+body[data-view="team"] #pageTeam{display:flex}
+body[data-view="modes"] #pageModes{display:flex}
+body[data-view="collect"] #pageCollect{display:flex}
+body[data-view="home"] .layout,body[data-view="team"] .layout,
+body[data-view="modes"] .layout,body[data-view="collect"] .layout{display:none}
+body.in-battle .appview{display:none!important}
+body.in-battle .layout{display:grid}
+.layout{grid-template-columns:minmax(0,1fr) 362px}
+.lvinfo b{font-size:18px}.lvinfo .meta,.lvinfo .bossnote{font-size:14px}
+.prepquick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:11px}
+.prepquick button{background:#fff;border:2.5px solid var(--line);border-radius:14px;
+ font-weight:900;font-size:15.5px;padding:10px 4px;color:var(--ink);box-shadow:0 3px 0 var(--line);min-height:52px}
+.prepquick button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+/* 首頁 */
+#homeView{overflow-y:auto;padding:2px 2px 6px}
+.home-hero{background:var(--panel);border:3px solid var(--line);border-radius:20px;
+ box-shadow:0 6px 0 rgba(74,52,40,.5);padding:14px 18px;margin-bottom:14px;
+ display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.home-teamwrap{flex:none}
+.home-teamlabel{font-weight:900;font-size:15px;margin-bottom:7px;letter-spacing:.05em}
+.home-team{display:flex;gap:12px}
+.homeface{display:inline-block;width:76px;text-align:center;vertical-align:top}
+.homeface .hface{display:block;width:72px;height:72px;border-radius:50%;overflow:hidden;
+ border:3px solid var(--line);background:#eaf2f8;margin:0 auto;box-shadow:0 3px 0 rgba(74,52,40,.45)}
+.homeface .hface img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.homeface small{display:block;font-size:13px;font-weight:900;margin-top:4px}
+.home-suggest{flex:1;min-width:240px;background:#fff3d6;border:2.5px dashed #b07d10;
+ border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.65}
+.home-suggest b{display:block;font-size:18px;margin-bottom:3px}
+.home-suggest span{font-weight:700;opacity:.88}
+.home-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1;min-height:0}
+.menubtn{display:flex;align-items:center;gap:14px;text-align:left;background:var(--panel);
+ border:3px solid var(--line);border-radius:20px;padding:16px 18px;color:var(--ink);
+ box-shadow:0 6px 0 rgba(74,52,40,.55);min-height:104px}
+.menubtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(74,52,40,.55)}
+.menubtn .mic{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+ font-size:30px;background:var(--mc,#f3ead2);border:2.5px solid var(--line)}
+.menubtn .mtx{flex:1;min-width:0}
+.menubtn b{display:block;font-size:22px;line-height:1.25;letter-spacing:.03em}
+.menubtn small{display:block;font-size:14.5px;font-weight:700;opacity:.8;line-height:1.45;margin-top:3px}
+.menubtn.primary{background:#cf5a44;color:#fff}
+.menubtn.primary small{opacity:.92}
+.menubtn.primary .mic{background:#fff3d6}
+.menubtn .wrongbadge{font-size:14px;min-width:26px;height:26px;vertical-align:3px}
+/* 功能頁 */
+.pagehead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;flex:none}
+.pagehead h2{margin:0;font-size:28px;letter-spacing:.04em}
+.pagehint{font-weight:900;font-size:15px;opacity:.75}
+.backbtn{background:var(--gold);border:3px solid var(--line);border-radius:999px;
+ font-weight:900;font-size:17px;padding:10px 22px;color:var(--ink);box-shadow:0 4px 0 var(--line);min-height:54px}
+.backbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.pagebody{flex:1;min-height:0}
+.teamgrid,.collectgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pagecol{min-height:0;overflow-y:auto;padding:2px 4px 10px 2px}
+.pagecol .sect{margin-top:0;margin-bottom:14px;background:var(--panel);
+ border:3px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 5px 0 rgba(74,52,40,.45)}
+.pagecol .sect>h3{font-size:18px;margin-bottom:10px}
+#teamColMain .herohead{background:var(--panel);border:3px solid var(--line);border-radius:18px;
+ padding:14px 16px;box-shadow:0 5px 0 rgba(74,52,40,.45)}
+#teamColMain .herohead .nm{font-size:25px}
+#teamColMain #selDesc{font-size:15px!important}
+#teamColMain .expwrap,#teamColMain .statgrid,#teamColMain .masteryline{
+ background:var(--panel);border:3px solid var(--line);border-radius:18px;
+ padding:12px 16px;margin-top:14px;box-shadow:0 5px 0 rgba(74,52,40,.45)}
+#teamColMain .statgrid{grid-template-columns:repeat(4,1fr)}
+#teamColMain .masteryline{font-size:15px;line-height:1.65}
+#teamColMain .skillbtn b{font-size:17px}
+#teamColMain .skillbtn small{font-size:13.5px}
+.herorow{grid-template-columns:72px 1fr auto;gap:13px;padding:9px 13px;margin-bottom:9px;border-radius:16px}
+.herorow .face{width:72px;height:72px;border-width:2.5px}
+.herorow .hn{font-size:17.5px}
+.herorow .hn small{font-size:13.5px;margin-top:2px}
+.herorow .act{font-size:15.5px;padding:9px 20px;min-height:48px}
+#teamList,#teamGrowth{max-height:none;overflow:visible}
+.teamrow{font-size:15px;padding:9px 12px}
+.modesgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow-y:auto;
+ align-content:start;grid-auto-rows:max-content;padding:2px 4px 10px 2px}
+.modesgrid>*{min-width:0}
+.modesgrid .sect{margin-top:0;background:var(--panel);border:3px solid var(--line);
+ border-radius:18px;padding:14px 16px;box-shadow:0 5px 0 rgba(74,52,40,.45)}
+.modesgrid .sect>h3{font-size:18px}
+.modesgrid .chalcard,.modesgrid .towercard,.modesgrid .unitcard,.modesgrid .examcard,
+.modesgrid .rushcard,.modesgrid .mirrorcard{height:100%;padding:16px 18px;border-radius:18px}
+.modesgrid .chalcard b,.modesgrid .towercard b,.modesgrid .unitcard b,
+.modesgrid .examcard b,.modesgrid .rushcard b,.modesgrid .mirrorcard b{font-size:20px}
+.modesgrid .chalcard small,.modesgrid .towercard small,.modesgrid .unitcard small,
+.modesgrid .examcard small,.modesgrid .rushcard small,.modesgrid .mirrorcard small{font-size:15px}
+.modesgrid .claimbtn{font-size:17px!important;min-height:54px!important}
+.modeentry{display:flex;flex-direction:column;gap:6px;background:var(--panel);
+ border:3px solid var(--line);border-radius:18px;padding:16px 18px;
+ box-shadow:0 5px 0 rgba(74,52,40,.45);text-align:left;color:var(--ink)}
+.modeentry b{font-size:20px}
+.modeentry small{font-size:15px;font-weight:700;opacity:.82;line-height:1.55;flex:1}
+.modeentry .go{font-weight:900;font-size:16px;background:#d9efc8;border:2.5px solid var(--line);
+ border-radius:999px;padding:9px 18px;text-align:center}
+#collectColMain #guideCard{margin-top:0;margin-bottom:14px}
+.hintline{font-size:14.5px;line-height:1.8}
+/* 佈陣列頭像放大 */
+.rcard{grid-template-columns:52px minmax(0,1fr);column-gap:9px;padding:6px 10px}
+.rcard .face{width:52px;height:52px;border-width:2.5px}
+.rcard .nm{font-size:15px}
+.rcard .sub{font-size:12px}
+.bigbtn{font-size:23px;min-height:64px}
+@media(max-width:900px){
+ body{height:100dvh;overflow:hidden}
+ .wrap{height:100%;min-height:0}
+ .layout{flex:1;min-height:0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ body.in-battle .layout{grid-template-rows:minmax(0,1fr)}
+ .boardwrap{max-height:44dvh}
+ body.in-battle .boardwrap{max-height:none}
+ .panel{overflow-y:auto;order:0}
+ .home-hero{padding:11px 13px;gap:10px;margin-bottom:11px}
+ .home-team{gap:7px}
+ .homeface{width:58px}.homeface .hface{width:54px;height:54px}
+ .homeface small{font-size:11.5px}
+ .home-suggest{min-width:0;flex:1 1 100%;font-size:14.5px;padding:10px 13px}
+ .home-suggest b{font-size:16px}
+ .home-menu{grid-template-columns:1fr 1fr;gap:10px}
+ .menubtn{min-height:82px;padding:11px 12px;gap:9px;border-radius:17px}
+ .menubtn.primary{grid-column:1/-1;min-height:90px}
+ .menubtn .mic{width:42px;height:42px;font-size:22px}
+ .menubtn b{font-size:17.5px;white-space:nowrap}
+ .menubtn small{font-size:12.5px}
+ .home-suggest span{display:none}
+ #starChip{display:inline-block}
+ .pagehead h2{font-size:23px}
+ .pagehint{display:none}
+ .backbtn{font-size:16px;min-height:50px;padding:8px 18px}
+ .teamgrid{display:flex;flex-direction:column;overflow-y:auto}
+ #teamColSide{order:-1}
+ .collectgrid{display:block;overflow-y:auto}
+ .pagecol{overflow:visible;flex:none}
+ .modesgrid{grid-template-columns:1fr}
+ .herorow{grid-template-columns:60px 1fr auto;gap:10px}
+ .herorow .face{width:60px;height:60px}
+ .herorow .hn{font-size:16px}
+ .rcard .face{width:44px;height:44px}
+ .topbar{gap:6px;flex-wrap:nowrap}
+ body[data-view="prep"] #aliveLabel{display:none}
+ .starchip{flex:none}
+ #soundBtn{flex:none}
+ .phase{font-size:14px;padding:7px 13px}
+ .topbar .tbtn{padding:7px 11px;font-size:14px}
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
  <div class="topbar">
+  <button class="tbtn hidden" id="homeBtn" aria-label="回首頁">🏠 首頁</button>
   <span class="phase" id="phaseLabel">戰前佈陣</span>
   <button class="titlechip hidden" id="titleChip" title="佩戴中的稱號（點一下到圖鑑更換）" aria-label="佩戴中的稱號，點一下到圖鑑更換"></button>
   <span id="aliveLabel" style="font-weight:900;font-size:14px"></span>
@@ -1209,6 +1366,82 @@ body.a11y-touch .guidecat,body.a11y-touch .guideitem,body.a11y-touch .roadstep{m
   <button class="tbtn" id="reportBtn" aria-label="家長學習報告">👨‍👩‍👧<span class="tlabel"> 家長報告</span></button>
   <button class="tbtn" id="soundBtn" aria-label="音效開關">🔊<span class="tlabel" id="soundLabel"> 音效開</span></button>
  </div>
+
+ <div id="homeView" class="appview" aria-label="首頁">
+  <div class="home-hero">
+   <div class="home-teamwrap">
+    <div class="home-teamlabel">⭐ 目前上場隊伍</div>
+    <div class="home-team" id="homeTeam"></div>
+   </div>
+   <div class="home-suggest" id="homeSuggest"></div>
+  </div>
+  <nav class="home-menu" aria-label="主選單">
+   <button type="button" class="menubtn primary" data-nav="prep">
+    <span class="mic">⚔</span><span class="mtx"><b>開始冒險</b>
+    <small id="homePrepSub">佈陣出戰</small></span></button>
+   <button type="button" class="menubtn" data-nav="map" style="--mc:#dcebc9">
+    <span class="mic">🗺</span><span class="mtx"><b>關卡地圖</b>
+    <small>兩章共 50 關・選關拿星星</small></span></button>
+   <button type="button" class="menubtn" data-nav="team" style="--mc:#f6cfc6">
+    <span class="mic">👥</span><span class="mtx"><b>英雄編隊</b>
+    <small>15 位英雄・必殺技・夥伴寵物</small></span></button>
+   <button type="button" class="menubtn" data-nav="modes" style="--mc:#e7def5">
+    <span class="mic">🎯</span><span class="mtx"><b>練習與挑戰</b>
+    <small>單元練習・考試衝刺・試煉塔・魔王連戰</small></span></button>
+   <button type="button" class="menubtn" data-nav="wrong" style="--mc:#fdeec9">
+    <span class="mic">📒</span><span class="mtx"><b>錯題本 <span class="wrongbadge zero" id="homeWrongBadge">0</span></b>
+    <small>複習答錯的題・復仇挑戰雙倍獎勵</small></span></button>
+   <button type="button" class="menubtn" data-nav="dex" style="--mc:#d9e8f5">
+    <span class="mic">📖</span><span class="mtx"><b>圖鑑與成就</b>
+    <small>英雄・知識卡・成就稱號・小劇場</small></span></button>
+   <button type="button" class="menubtn" data-nav="collect" style="--mc:#fff3d6">
+    <span class="mic">🎁</span><span class="mtx"><b>任務與收集</b>
+    <small>小任務・學習護照・學院基地・歷史戰報</small></span></button>
+   <button type="button" class="menubtn" data-nav="report" style="--mc:#e4f2d8">
+    <span class="mic">👨‍👩‍👧</span><span class="mtx"><b>家長報告</b>
+    <small>各科答對率・錯題單元・陪讀建議</small></span></button>
+   <button type="button" class="menubtn" data-nav="grade" style="--mc:#f3ead2">
+    <span class="mic">🎓</span><span class="mtx"><b>設定</b>
+    <small id="homeGradeSub">年級・難度・音樂・無障礙・存檔</small></span></button>
+  </nav>
+ </div>
+ <section id="pageTeam" class="appview" aria-label="英雄編隊">
+  <div class="pagehead">
+   <button type="button" class="backbtn" data-nav="home">← 回首頁</button>
+   <h2>👥 英雄編隊</h2>
+   <span class="pagehint">點英雄看詳情・換上場 5 人・選必殺技與夥伴，好了回首頁按「開始冒險」</span>
+  </div>
+  <div class="pagebody teamgrid">
+   <div class="pagecol" id="teamColMain"></div>
+   <div class="pagecol" id="teamColSide"></div>
+  </div>
+ </section>
+ <section id="pageModes" class="appview" aria-label="練習與挑戰">
+  <div class="pagehead">
+   <button type="button" class="backbtn" data-nav="home">← 回首頁</button>
+   <h2>🎯 練習與挑戰</h2>
+   <span class="pagehint">選一個模式，就會帶你去佈陣開戰</span>
+  </div>
+  <div class="pagebody modesgrid" id="modesBody">
+   <button type="button" class="modeentry" id="modesFreeBtn">
+    <b>🎯 自由練習</b><small>不算關卡進度，敵人隨隊伍平均等級成長，隨時打一場練練手。</small>
+    <span class="go">去佈陣・開始練習戰</span></button>
+   <button type="button" class="modeentry" id="modesWrongBtn">
+    <b>📒 錯題復仇挑戰</b><small>答錯的題目化身復仇怪，答對雙倍傷害與雙倍經驗，連對 2 次移出錯題本。</small>
+    <span class="go">開啟錯題本</span></button>
+  </div>
+ </section>
+ <section id="pageCollect" class="appview" aria-label="今日任務與收集">
+  <div class="pagehead">
+   <button type="button" class="backbtn" data-nav="home">← 回首頁</button>
+   <h2>🎁 今日任務與收集</h2>
+   <span class="pagehint">領任務獎勵・蓋護照章・佈置基地・看歷史戰報</span>
+  </div>
+  <div class="pagebody collectgrid">
+   <div class="pagecol" id="collectColMain"></div>
+   <div class="pagecol" id="collectColSide"></div>
+  </div>
+ </section>
  <div class="layout">
   <section class="stage">
    <div class="boardwrap" id="boardwrap">
@@ -1239,6 +1472,7 @@ body.a11y-touch .guidecat,body.a11y-touch .guideitem,body.a11y-touch .roadstep{m
   </section>
   <aside class="panel">
    <div id="prepPanel">
+    <div class="prepquick"><button type="button" data-nav="team">👥 編隊</button><button type="button" id="prepMapBtn">🗺 關卡地圖</button><button type="button" id="prepGradeBtn">🎓 年級設定</button></div>
     <div class="lvinfo" id="levelInfo"></div>
     <div id="guideCard"></div>
     <div class="diffbar" id="diffBar"></div>
@@ -1326,7 +1560,7 @@ body.a11y-touch .guidecat,body.a11y-touch .guideitem,body.a11y-touch .roadstep{m
     </div>
     <div class="sect"><button class="resetbtn" id="resetBtn">重置全部進度（等級・技能・熟練度・關卡・錯題本・圖鑑・今日任務・每日挑戰・家長報告・學習護照・單元練習・考試衝刺紀錄・編隊預設・歷史戰報・季節活動・知識卡）</button>
     <div style="font-size:12px;font-weight:700;opacity:.75;margin-top:5px;text-align:center">進度存在這台裝置的瀏覽器裡，重新整理不會消失。換裝置前可到上方「年級設定」匯出存檔碼備份。</div></div>
-    <div class="sect hintline">🧪 試玩版全開放：15 位英雄、全必殺技與被動、第一章＋第二章共 50 關、圖鑑都能直接玩（正式版再恢復解鎖條件，星星與等級紀錄照常保存）。🎓 點上方「年級設定」選擇三到六年級，題目依年級與科目出題，高年級經驗較多。佈陣方法：點一位英雄，再點左上虛線框內的格子（佈陣區有 6 直行×10 橫列（共 60 格），前後排縱深更大、可以左右分散站位）；也可以直接拖曳英雄。我方在左上、敵人在右下沿對角線對峙，距離很長。近戰（國語、社會）放靠右下的前排，遠程放左上後排。開戰後戰場會放大填滿畫面全自動戰鬥，英雄聚氣滿時暫停答題，答對就播放全螢幕必殺技演出！答對該科題目得經驗升級（第一次答對最多，答錯也有少量），升級提升生命、攻擊與防禦，敵人也會隨隊伍平均等級變強一點。點右上角「🗺 關卡地圖」可以選關冒險拿星星，新英雄（國語法師與弓箭手、數學弓箭手與戰士、英語騎士與法師、自然刺客與騎士、社會德魯伊與刺客）試玩版已全開放，在「英雄編隊」換上場自由搭配科目與職業。敵方有治療會補同伴、刺客會繞去打後排，先打掉治療小怪比較輕鬆！答錯的題目會收進右上角「📒 錯題本」，化身復仇怪，答對復仇題有雙倍傷害與雙倍經驗；「📖 圖鑑」可以看英雄、魔王與 103 個成就（六大分類、進度條、最近達成），達成成就獲得稱號，佩戴後顯示在主畫面上方與戰報卡上，點主畫面稱號就能換。連續第一次答對 3／5／8 題有連擊獎勵（全隊回復生命、聚氣加速）；佈陣面板上方有「🎯 今日小任務」，每天 3 個小目標，完成領全隊經驗，全部做完就休息一下，明天再來。也可以隨時自由練習。🌈 隊伍羈絆：五科齊全、同科 2 人、同職業 2 人、治療＋騎士、前後排搭配都有加成，換編隊時面板即時顯示。⭐ 五星連攜：戰鬥中五位上場英雄各「第一次就答對」1 題就集滿（答錯不會熄滅已亮的格子，倒下的夥伴可以由其他人代答點亮），集滿後施放必殺技接著發動全螢幕連攜：全體敵人受大傷害、全隊回復生命並提升攻擊！📅 佈陣面板有「每日挑戰」，每天一場特殊戰鬥，打贏領全隊經驗，隔天換新、沒打也沒關係。📜 進入每一區和魔王戰前後都有劇情對話（可略過），看過的劇情可以在「📖 圖鑑」的「劇情回顧」重看。🏯 佈陣面板還有「無盡試煉塔」：一波接一波、每 5 波魔王，波間小回復並三選一增益，隨時可以收工領經驗，失敗不懲罰。👨‍👩‍👧 右上角「家長報告」可以看各科答對率、錯題與遊玩時間，還能匯出：複製文字版貼到訊息、下載圖片版保存、開啟列印版面用瀏覽器列印（各科答對率、錯題單元、學習護照、衝刺成績與陪讀建議都在裡面，今日／累計切換會一起匯出）。❓ 想再看一次玩法，點上方「年級設定」裡的「重看新手教學」。🐾 佈陣面板可以選 1 隻科目夥伴上場（共 10 隻、每科 2 隻：墨墨聚氣、算算暴擊、詞詞護盾、芽芽回復、圖圖經驗、卷卷攻擊、八算攻速、信信開場聚氣、蜜蜜護盾再生、驛驛生命上限），夥伴會跟隨隊伍、答對時歡呼跳躍，選擇會保存，圖鑑有「夥伴圖鑑」。🧩 答題有六種題型：選擇、是非（威力略低）、填空選詞、排序（依序點選）、配對（左右點選）、看圖情境，錯題本與復仇都支援新題型，家長報告可看題型表現。🌦 每個區域有天氣地形效果（森林微風、山脈落石、港灣海浪、實驗室泡泡、家鄉鎮暖陽），佈陣時左下角與關卡資訊會提示，效果溫和、開戰自動生效。👑 佈陣面板還有「魔王連戰」：連續挑戰 6 位魔王（五區守關魔王＋最終魔王），每打倒一位全隊小回復，可以中途收工依擊敗數領經驗，記錄最佳成績。🪞 「鏡像競技場」會複製你目前的編隊當敵人（同英雄、同屬性、站位鏡像），鏡像也會聚氣施放弱化版必殺技，答對題目放出 100% 威力必殺就是勝負關鍵。難度有簡單／普通／挑戰三檔（佈陣面板或「年級設定」裡選，會保存，關卡與所有模式都通用）：簡單敵人較弱、適合低年級與第一次玩，經驗略少、單關最多 2 星；挑戰敵人較強，經驗較多、打贏關卡額外 +1 星（最多 3 星）。👥 佈陣面板上方有「親子共玩」：同一台裝置兩個人輪流答題（玩家 1／玩家 2 可以設定不同年級，題目依作答者的年級出），各自計算答對數與連擊，兩人都第一次答對至少 1 題有合作獎勵全隊經驗；關掉就是原本的單人模式。🛂 「學習護照」每週 4 個小目標（答對題數、五科練習、復仇成功、完成場數），完成回佈陣蓋章領全隊經驗，章會一週一頁收集起來；沒完成也沒關係，下週換新一頁、不扣任何東西，集滿就休息一下。🎨 五個區域各有專屬戰場風景（森林樹木、山脈雪峰、港灣船隻與燈塔、實驗室儀器、家鄉鎮屋頂），佈陣與戰鬥都看得到。🎵 背景音樂會依場景自動切換（主畫面輕快旋律、戰鬥進行曲、魔王戰緊張節奏，答題時自動變小聲），點上方「年級設定」可以調整音樂、音效與音量，右上角喇叭可一鍵靜音，設定都會保存。✨ 必殺技演出依招式不同：連鎖閃電逐跳、治療光雨、召喚傳送門登場、擊退衝擊波震屏；打贏結算有彩帶與英雄慶祝。🎯 佈陣面板還有「單元練習」：自己選年級、科目和單元，這一場只出該單元的題目、敵人全是該科目，結算顯示單元答對率與建議；家長報告會排出單元弱點並可一鍵開始練習。題庫共 800 題（小三至小六、每科 40 題）。🌌 地圖可切換第一章／第二章：第二章 25 關是五個新地點（楓林書院、星空高原、珊瑚海港、螢光洞窟、星夜老城），敵人有雙治療與刺客群，強化版魔王有分身／反傷／治療光環，第 50 關最終魔王半血進入第二形態；總星星擴充為 150 顆，試玩版全開放。♿ 點上方「年級設定」還有無障礙設定：字體大小三檔、減少動畫與閃光（必殺演出簡化）、色盲友善屬性標示（圖示＋形狀＋文字，不只靠顏色）、按鈕觸控區放大，設定都會保存。💗 答對該科題目（第一次 +4、第二次 +2）與上場勝利（全隊 +3）會累積英雄好感度，達到 8／24／40 解鎖每位英雄的三段小劇場短對話（共 45 段），在「📖 圖鑑 → 💗 英雄小劇場」可略過、可重看（試玩版全開放預覽）。🏫 佈陣面板有「學院基地」：選主題、擺最多 6 件裝飾品（星星／成就／護照章解鎖，試玩版全開放預覽），裝飾會出現在主畫面戰場邊緣、不遮按鈕，選擇會保存。⭐ 一般關卡與各模式會隨機出現帶詞綴的精英怪（迅捷／堅韌／狂暴／護盾／吸血／分裂／荊棘共 7 種）：體型放大、金色光圈、頭上金色標籤，佈陣預告先看得到詞綴與應對方法，擊敗每隻額外全隊經驗 +12。👹 新增 5 種敵方小怪混入各模式：捲軸小妖（召喚小怪）、星瞳狙擊獸（射程 4 格專打血少英雄）、鐵壁守衛獸（嘲諷擋路＋給同伴護盾）、露珠藥師（群體回復＋護盾）、霧影獵手（瞬身到後排），圖鑑新增「👹 小怪與精英」分頁記錄遇見與擊敗。💾 佈陣面板有「編隊預設組」：可保存 3 組編隊（含上場 5 人、站位、必殺選擇與夥伴），自訂名稱、一鍵切換，系統還會依本場敵方屬性算相剋評分、推薦最適合的一組。📰 每場結算自動生成「戰報卡」：隊伍頭像、星星、答對率、最高連擊與本場 MVP（依傷害、治療護盾、擊倒與答對計算），可下載圖片或複製文字保存分享，歷史戰報保存在佈陣面板下方（最近 30 場）。🎉 佈陣面板有「季節活動」：依日期自動切換聖誕／新年／開學／端午／中秋／萬聖主題（🧪 試玩版可手動預覽切換），每個活動有 3 關限定關卡、第 3 關是換上節日造型的活動魔王，戰場邊緣與學院基地都有活動裝飾與主題，活動任務完成領全隊經驗，戰鬥中還會出現節日情境題！🃏 答對題目有機會獲得知識卡（國語成語、數學公式、英語單字、自然知識、社會地名各 30 張，共 150 張），到「📖 圖鑑 → 🃏 知識卡」點卡翻面複習、標記熟悉度，集滿單科或全部還能領全隊經驗！🧭 佈陣面板最上方有「模式導覽」：冒險／練習／挑戰／收集／家長五大分類一鍵直達每個模式，「今日建議」會依錯題、今日任務與弱科推薦下一步，新手照「新手路線圖」五步驟玩就好。💾 換裝置或清瀏覽器前，記得到「年級設定」下方的「存檔備份與還原」匯出存檔碼保存，新裝置貼上就能還原全部進度；匯入與重置前都會自動備份目前存檔，誤刪也能救回來。</div>
+    <div class="sect hintline">🧪 試玩版全開放：15 位英雄、全必殺技與被動、第一章＋第二章共 50 關、圖鑑都能直接玩（正式版再恢復解鎖條件，星星與等級紀錄照常保存）。🎓 點上方「年級設定」選擇三到六年級，題目依年級與科目出題，高年級經驗較多。佈陣方法：點一位英雄，再點左上虛線框內的格子（佈陣區有 6 直行×10 橫列（共 60 格），前後排縱深更大、可以左右分散站位）；也可以直接拖曳英雄。我方在左上、敵人在右下沿對角線對峙，距離很長。近戰（國語、社會）放靠右下的前排，遠程放左上後排。開戰後戰場會放大填滿畫面全自動戰鬥，英雄聚氣滿時暫停答題，答對就播放全螢幕必殺技演出！答對該科題目得經驗升級（第一次答對最多，答錯也有少量），升級提升生命、攻擊與防禦，敵人也會隨隊伍平均等級變強一點。點首頁「🗺 關卡地圖」可以選關冒險拿星星，新英雄（國語法師與弓箭手、數學弓箭手與戰士、英語騎士與法師、自然刺客與騎士、社會德魯伊與刺客）試玩版已全開放，在「英雄編隊」換上場自由搭配科目與職業。敵方有治療會補同伴、刺客會繞去打後排，先打掉治療小怪比較輕鬆！答錯的題目會收進首頁「📒 錯題本」，化身復仇怪，答對復仇題有雙倍傷害與雙倍經驗；「📖 圖鑑」可以看英雄、魔王與 103 個成就（六大分類、進度條、最近達成），達成成就獲得稱號，佩戴後顯示在主畫面上方與戰報卡上，點主畫面稱號就能換。連續第一次答對 3／5／8 題有連擊獎勵（全隊回復生命、聚氣加速）；首頁「🎁 今日任務與收集」有「🎯 今日小任務」，每天 3 個小目標，完成領全隊經驗，全部做完就休息一下，明天再來。也可以隨時自由練習。🌈 隊伍羈絆：五科齊全、同科 2 人、同職業 2 人、治療＋騎士、前後排搭配都有加成，換編隊時面板即時顯示。⭐ 五星連攜：戰鬥中五位上場英雄各「第一次就答對」1 題就集滿（答錯不會熄滅已亮的格子，倒下的夥伴可以由其他人代答點亮），集滿後施放必殺技接著發動全螢幕連攜：全體敵人受大傷害、全隊回復生命並提升攻擊！📅 「🎯 練習與挑戰」頁有「每日挑戰」，每天一場特殊戰鬥，打贏領全隊經驗，隔天換新、沒打也沒關係。📜 進入每一區和魔王戰前後都有劇情對話（可略過），看過的劇情可以在「📖 圖鑑」的「劇情回顧」重看。🏯 「🎯 練習與挑戰」頁還有「無盡試煉塔」：一波接一波、每 5 波魔王，波間小回復並三選一增益，隨時可以收工領經驗，失敗不懲罰。👨‍👩‍👧 首頁「家長報告」可以看各科答對率、錯題與遊玩時間，還能匯出：複製文字版貼到訊息、下載圖片版保存、開啟列印版面用瀏覽器列印（各科答對率、錯題單元、學習護照、衝刺成績與陪讀建議都在裡面，今日／累計切換會一起匯出）。❓ 想再看一次玩法，點上方「年級設定」裡的「重看新手教學」。🐾 「👥 英雄編隊」頁可以選 1 隻科目夥伴上場（共 10 隻、每科 2 隻：墨墨聚氣、算算暴擊、詞詞護盾、芽芽回復、圖圖經驗、卷卷攻擊、八算攻速、信信開場聚氣、蜜蜜護盾再生、驛驛生命上限），夥伴會跟隨隊伍、答對時歡呼跳躍，選擇會保存，圖鑑有「夥伴圖鑑」。🧩 答題有六種題型：選擇、是非（威力略低）、填空選詞、排序（依序點選）、配對（左右點選）、看圖情境，錯題本與復仇都支援新題型，家長報告可看題型表現。🌦 每個區域有天氣地形效果（森林微風、山脈落石、港灣海浪、實驗室泡泡、家鄉鎮暖陽），佈陣時左下角與關卡資訊會提示，效果溫和、開戰自動生效。👑 「🎯 練習與挑戰」頁還有「魔王連戰」：連續挑戰 6 位魔王（五區守關魔王＋最終魔王），每打倒一位全隊小回復，可以中途收工依擊敗數領經驗，記錄最佳成績。🪞 「鏡像競技場」會複製你目前的編隊當敵人（同英雄、同屬性、站位鏡像），鏡像也會聚氣施放弱化版必殺技，答對題目放出 100% 威力必殺就是勝負關鍵。難度有簡單／普通／挑戰三檔（佈陣面板或「年級設定」裡選，會保存，關卡與所有模式都通用）：簡單敵人較弱、適合低年級與第一次玩，經驗略少、單關最多 2 星；挑戰敵人較強，經驗較多、打贏關卡額外 +1 星（最多 3 星）。👥 佈陣頁有「親子共玩」：同一台裝置兩個人輪流答題（玩家 1／玩家 2 可以設定不同年級，題目依作答者的年級出），各自計算答對數與連擊，兩人都第一次答對至少 1 題有合作獎勵全隊經驗；關掉就是原本的單人模式。🛂 「🎁 今日任務與收集」頁的「學習護照」每週 4 個小目標（答對題數、五科練習、復仇成功、完成場數），完成回佈陣蓋章領全隊經驗，章會一週一頁收集起來；沒完成也沒關係，下週換新一頁、不扣任何東西，集滿就休息一下。🎨 五個區域各有專屬戰場風景（森林樹木、山脈雪峰、港灣船隻與燈塔、實驗室儀器、家鄉鎮屋頂），佈陣與戰鬥都看得到。🎵 背景音樂會依場景自動切換（主畫面輕快旋律、戰鬥進行曲、魔王戰緊張節奏，答題時自動變小聲），點上方「年級設定」可以調整音樂、音效與音量，右上角喇叭可一鍵靜音，設定都會保存。✨ 必殺技演出依招式不同：連鎖閃電逐跳、治療光雨、召喚傳送門登場、擊退衝擊波震屏；打贏結算有彩帶與英雄慶祝。🎯 「🎯 練習與挑戰」頁還有「單元練習」：自己選年級、科目和單元，這一場只出該單元的題目、敵人全是該科目，結算顯示單元答對率與建議；家長報告會排出單元弱點並可一鍵開始練習。題庫共 800 題（小三至小六、每科 40 題）。🌌 地圖可切換第一章／第二章：第二章 25 關是五個新地點（楓林書院、星空高原、珊瑚海港、螢光洞窟、星夜老城），敵人有雙治療與刺客群，強化版魔王有分身／反傷／治療光環，第 50 關最終魔王半血進入第二形態；總星星擴充為 150 顆，試玩版全開放。♿ 點上方「年級設定」還有無障礙設定：字體大小三檔、減少動畫與閃光（必殺演出簡化）、色盲友善屬性標示（圖示＋形狀＋文字，不只靠顏色）、按鈕觸控區放大，設定都會保存。💗 答對該科題目（第一次 +4、第二次 +2）與上場勝利（全隊 +3）會累積英雄好感度，達到 8／24／40 解鎖每位英雄的三段小劇場短對話（共 45 段），在「📖 圖鑑 → 💗 英雄小劇場」可略過、可重看（試玩版全開放預覽）。🏫 「🎁 今日任務與收集」頁有「學院基地」：選主題、擺最多 6 件裝飾品（星星／成就／護照章解鎖，試玩版全開放預覽），裝飾會出現在主畫面戰場邊緣、不遮按鈕，選擇會保存。⭐ 一般關卡與各模式會隨機出現帶詞綴的精英怪（迅捷／堅韌／狂暴／護盾／吸血／分裂／荊棘共 7 種）：體型放大、金色光圈、頭上金色標籤，佈陣預告先看得到詞綴與應對方法，擊敗每隻額外全隊經驗 +12。👹 新增 5 種敵方小怪混入各模式：捲軸小妖（召喚小怪）、星瞳狙擊獸（射程 4 格專打血少英雄）、鐵壁守衛獸（嘲諷擋路＋給同伴護盾）、露珠藥師（群體回復＋護盾）、霧影獵手（瞬身到後排），圖鑑新增「👹 小怪與精英」分頁記錄遇見與擊敗。💾 「👥 英雄編隊」頁有「編隊預設組」：可保存 3 組編隊（含上場 5 人、站位、必殺選擇與夥伴），自訂名稱、一鍵切換，系統還會依本場敵方屬性算相剋評分、推薦最適合的一組。📰 每場結算自動生成「戰報卡」：隊伍頭像、星星、答對率、最高連擊與本場 MVP（依傷害、治療護盾、擊倒與答對計算），可下載圖片或複製文字保存分享，歷史戰報保存在「🎁 今日任務與收集」頁（最近 30 場）。🎉 「🎯 練習與挑戰」頁有「季節活動」：依日期自動切換聖誕／新年／開學／端午／中秋／萬聖主題（🧪 試玩版可手動預覽切換），每個活動有 3 關限定關卡、第 3 關是換上節日造型的活動魔王，戰場邊緣與學院基地都有活動裝飾與主題，活動任務完成領全隊經驗，戰鬥中還會出現節日情境題！🃏 答對題目有機會獲得知識卡（國語成語、數學公式、英語單字、自然知識、社會地名各 30 張，共 150 張），到「📖 圖鑑 → 🃏 知識卡」點卡翻面複習、標記熟悉度，集滿單科或全部還能領全隊經驗！🧭 「🎁 今日任務與收集」頁有「模式導覽」：冒險／練習／挑戰／收集／家長五大分類一鍵直達每個模式，「今日建議」會依錯題、今日任務與弱科推薦下一步，新手照「新手路線圖」五步驟玩就好。💾 換裝置或清瀏覽器前，記得到「年級設定」下方的「存檔備份與還原」匯出存檔碼保存，新裝置貼上就能還原全部進度；匯入與重置前都會自動備份目前存檔，誤刪也能救回來。</div>
    </div>
   </aside>
  </div>
@@ -4588,9 +4822,10 @@ ensurePassport();
 renderWrongBadge();renderTitleChip();
 checkAchievements(false); /* 舊存檔已達成的成就直接補登，不跳提示 */
 setTimeout(function(){
- if(!progress.tutorialSeen&&typeof startTutorial==="function")startTutorial();
+ if(!progress.tutorialSeen)
+  toast("👋 歡迎來到科目英雄！先點首頁「🎓 設定」選年級，再點「⚔ 開始冒險」佈陣開戰，會有新手教學帶你走一遍。");
  else toast("🧪 試玩版全開放：15 位英雄、全必殺技被動、第一章＋第二章共 50 關、圖鑑都能直接玩！🎓 目前題目年級："
-  +GRADE_LABEL[progress.grade]+"，點上方「年級設定」可更換。📅 每日挑戰在佈陣面板，👨‍👩‍👧 家長報告在右上角。");
+  +GRADE_LABEL[progress.grade]+"，點首頁「🎓 設定」可更換。想做什麼，點首頁的大按鈕就好！");
 },700);
 
 /* ============ 人物大圖（完整原圖，含原武器） ============ */
@@ -4606,12 +4841,8 @@ function cutinFile(h){
  return "assets/cutin-"+h.id+(HERO_V30[h.id]?"-v30-20261217-h7k2.webp":"-v28-20261217-e8f1.webp");
 }
 function portraitHTML(h,full){
- if(!full)return '<img src="assets/avatar-'+h.id+(AVATAR_V42[h.id]
-   ?'-v42-20261217-r24b.png':AVATAR_V41[h.id]
-   ?'-v41-20261217-q7a9.png':HERO_V30[h.id]
-   ?'-v30-20261217-h7k2.png':AVATAR_V27[h.id]
-   ?'-v28-20261217-f3a9.png':'-v24-20261217-q3m8.png')
-  +'" alt="'+h.title+h.name+'">';
+ if(!full)return '<img src="assets/avatar-'+h.id
+   +'-v59-20261217-n7q4.png" alt="'+h.title+h.name+'">';
  /* 等級顯示在卡片旁的資訊列（名字・Lv 標籤・經驗條），不在人物圖上疊標籤遮圖 */
  return '<img class="fullbody" src="'+fullbodyFile(h)
   +'" alt="'+h.title+h.name+'全身立繪">';
@@ -5020,7 +5251,7 @@ function renderPrepPanel(){
    $("startBtn").textContent="⚔ 挑戰第 "+(L.idx+1)+" 關";
   }else{
    $("levelInfo").innerHTML="<b>🎯 自由練習</b>"
-    +'<div class="meta">不算關卡進度，敵人隨隊伍平均等級成長。想冒險就點右上角「🗺 關卡地圖」選關！</div>';
+    +'<div class="meta">不算關卡進度，敵人隨隊伍平均等級成長。想冒險就點首頁「🗺 關卡地圖」選關！</div>';
    $("startBtn").textContent="⚔ 開始練習戰";
   }
   var wth2=currentWeather();
@@ -5032,10 +5263,10 @@ function renderPrepPanel(){
      :coopOn()?"👥 親子共玩輪流答題（玩家 1 "+GRADE_LABEL[coopGrade(0)]
      +"・玩家 2 "+GRADE_LABEL[coopGrade(1)]+"，依作答者年級出題）"
      :GRADE_LABEL[progress.grade])
-   +'（點上方「年級設定」可更換，高年級經驗較多）・難度：'+diffOf().icon+" "+diffOf().name
-   +'（下方「難度選擇」可更換，會保存）・🧪 試玩版全開放</div>'
+   +'（點首頁「🎓 設定」可更換，高年級經驗較多）・難度：'+diffOf().icon+" "+diffOf().name
+   +'（本頁「難度選擇」可更換，會保存）・🧪 試玩版全開放</div>'
    +'<div class="weatherline">'+wth2.icon+" 天氣地形：<b>"+r.name+"・"+wth2.name+"</b>——"+wth2.desc+"</div>";
-  renderStarChip();renderWrongBadge();renderTitleChip();renderDaily();renderGradeLabel();renderBondPanel();renderPetPanel();renderWeatherHud();
+  renderStarChip();renderWrongBadge();renderTitleChip();renderDaily();if(typeof appView!=="undefined"&&appView==="home"&&typeof renderHome==="function")renderHome();renderGradeLabel();renderBondPanel();renderPetPanel();renderWeatherHud();
   if(typeof renderPresets==="function")renderPresets();
   if(typeof renderReportHistory==="function")renderReportHistory();
   var specs=currentEnemySpecs();
@@ -5752,7 +5983,7 @@ function renderDex(){
   bindTheaterButtons($("dexBody"));
  }else if(dexTab==="pets"){
   var curPet=selectedPet();
-  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">🧪 試玩版全開放：10 隻科目夥伴全部點亮（第一波＋第二波、每科 2 隻），選 1 隻上場跟隨隊伍（佈陣面板也能換）。夥伴不會被攻擊，答對題目時會歡呼跳躍；每隻被動都不同，依隊伍需要搭配！</div>'
+  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">🧪 試玩版全開放：10 隻科目夥伴全部點亮（第一波＋第二波、每科 2 隻），選 1 隻上場跟隨隊伍（編隊頁也能換）。夥伴不會被攻擊，答對題目時會歡呼跳躍；每隻被動都不同，依隊伍需要搭配！</div>'
    +'<div class="dexgrid">'+PETS.map(function(pet){
     var on=pet.id===curPet.id;
     return '<div class="dexcard petcard"><div class="dportrait">'
@@ -7899,11 +8130,18 @@ function updateAliveLabel(){
    +(combo>=2?"　🔥 連擊 "+combo:""))+((narrow&&coopShort)?"":coopTxt);
 }
 function setPhaseUI(){
- $("phaseLabel").textContent={prep:"戰前佈陣",battle:"自動戰鬥中",question:"聚氣完成・必殺技答題",cutin:"必殺技！",casting:"必殺技施放！",linkcutin:"五星連攜！",towerpick:"試煉塔・選擇增益",bosspick:"魔王連戰・休整",end:"戰鬥結束"}[phase]||phase;
+ $("phaseLabel").textContent=(phase==="prep"&&typeof appView!=="undefined"
+  &&typeof VIEW_LABEL!=="undefined"&&VIEW_LABEL[appView])
+  ?VIEW_LABEL[appView]
+  :({prep:"戰前佈陣",battle:"自動戰鬥中",question:"聚氣完成・必殺技答題",cutin:"必殺技！",casting:"必殺技施放！",linkcutin:"五星連攜！",towerpick:"試煉塔・選擇增益",bosspick:"魔王連戰・休整",end:"戰鬥結束"}[phase]||phase);
  $("prepControls").classList.toggle("hidden",phase!=="prep");
  $("battleControls").classList.toggle("hidden",phase==="prep");
  var erb=$("examRestBtn");if(erb)erb.classList.toggle("hidden",!(examMode&&phase!=="prep"));
  document.body.classList.toggle("in-battle",phase!=="prep");
+ if(typeof showView==="function"){
+  if(phase!=="prep")showView("battle");
+  else if(typeof appView!=="undefined"&&appView==="battle")showView("prep");
+ }
  if(typeof updateMusicScene==="function")updateMusicScene(true);
  requestAnimationFrame(fitCanvas);
  updateAliveLabel();
@@ -10636,7 +10874,7 @@ function renderChallenge(){
      :"打贏領上場全隊各 +60 經驗（今天第一次打贏）。沒打也沒關係，明天換新的，不會扣東西。")
   +'</small>'
   +'<button class="claimbtn" id="challengeBtn">'
-  +(challengeMode?"📅 每日挑戰佈陣中・按上方開始戰鬥":dc.claimed?"再挑戰一次（練手）":"挑戰今天的每日挑戰")
+  +(challengeMode?"📅 每日挑戰已選好・點我去佈陣開戰":dc.claimed?"再挑戰一次（練手）":"挑戰今天的每日挑戰")
   +'</button></div>';
  var btn=$("challengeBtn");
  if(btn)btn.addEventListener("click",function(){
@@ -10665,8 +10903,8 @@ function challengeReward(win){
 
 /* ============ 新手教學（高亮導覽，可略過、可重看） ============ */
 var TUTORIAL_STEPS=[
- {target:"gradeBtn",title:"🎓 第一步：選你的年級",
-  text:"點上方「年級設定」，選三、四、五或六年級。之後英雄答題時，會出你年級的題目。選錯沒關係，隨時可以改！"},
+ {target:"prepGradeBtn",title:"🎓 第一步：選你的年級",
+  text:"點右邊面板上方的「🎓 年級設定」，選三、四、五或六年級。之後英雄答題時，會出你年級的題目。選錯沒關係，隨時可以改！"},
  {target:"enemyRow",title:"👀 第二步：看敵人的屬性",
   text:"開戰前先看敵人是什麼屬性。國語剋自然、自然剋數學、數學剋社會、社會剋英語、英語剋國語，剋到對方傷害變 1.5 倍！"},
  {target:"boardwrap",title:"🧭 第三步：佈陣站位",
@@ -10677,8 +10915,8 @@ var TUTORIAL_STEPS=[
   text:"按「開始戰鬥」後，英雄會自己走過去打敵人，你不用操作。看他們打架就好！"},
  {target:"roster",title:"💛 第六步：聚氣滿，答題放必殺",
   text:"英雄腳下金色弧滿了，戰鬥會暫停出題。第一次答對必殺技 100% 威力，答錯也有第二次機會，不用緊張，慢慢想。"},
- {target:"mapBtn",title:"⭐ 第七步：結算拿星星",
-  text:"打贏關卡可以拿 1 到 3 顆星星，答對越多、活下來的英雄越多，星星越多。佈陣面板還有今日小任務和每日挑戰，家長報告在右上角。準備好了嗎？"}
+ {target:"prepMapBtn",title:"⭐ 第七步：結算拿星星",
+  text:"打贏關卡可以拿 1 到 3 顆星星，答對越多、活下來的英雄越多，星星越多。首頁有今日任務、練習與挑戰和家長報告的大按鈕，點了就進各自的頁面。準備好了嗎？"}
 ];
 var tutIndex=-1;
 function clearTutHighlight(){
@@ -10693,10 +10931,12 @@ function showTutStep(){
  $("tutText").textContent=step.text;
  $("tutPrev").classList.toggle("hidden",tutIndex===0);
  $("tutNext").textContent=tutIndex===TUTORIAL_STEPS.length-1?"完成，開始玩！🎉":"下一步 ▶";
+ if(typeof showView==="function")
+  showView(step.target==="skillList"?"team":"prep");
  var el=$(step.target);
  if(el){
   el.classList.add("tut-highlight");
-  if(step.target!=="boardwrap"&&step.target!=="gradeBtn"&&step.target!=="mapBtn")
+  if(step.target!=="boardwrap"&&step.target!=="prepGradeBtn"&&step.target!=="prepMapBtn")
    el.scrollIntoView({block:"center",behavior:"smooth"});
   else window.scrollTo({top:0,behavior:"smooth"});
  }
@@ -10709,6 +10949,7 @@ function startTutorial(){
 }
 function endTutorial(finished){
  clearTutHighlight();
+ if(typeof showView==="function")showView("prep");
  $("tutorialCard").classList.remove("open");
  tutIndex=-1;
  progress.tutorialSeen=true;saveProgress();
@@ -11034,7 +11275,7 @@ function renderTowerCard(){
   +'<small>一波接一波爬塔，敵人逐波變強、每 5 波守關魔王；波間小回復並三選一增益，'
   +'隨時可收工領經驗，失敗不懲罰。最高紀錄：通過 <b>'+(progress.towerBest||0)+' 波</b>。</small>'
   +'<button class="claimbtn" id="towerBtn">'
-  +(towerMode?"🏯 試煉塔佈陣中・按上方進入試煉塔":"挑戰無盡試煉塔")
+  +(towerMode?"🏯 試煉塔已選好・點我去佈陣開戰":"挑戰無盡試煉塔")
   +'</button></div>';
  var btn=$("towerBtn");
  if(btn)btn.addEventListener("click",function(){
@@ -12027,11 +12268,7 @@ function renderBasePanel(){
 
 /* ============ 編隊預設組・戰報卡（階段9第14輪） ============ */
 function avatarFile(h){
- return "assets/avatar-"+h.id+(AVATAR_V42[h.id]
-  ?"-v42-20261217-r24b.png":AVATAR_V41[h.id]
-  ?"-v41-20261217-q7a9.png":HERO_V30[h.id]
-  ?"-v30-20261217-h7k2.png":AVATAR_V27[h.id]
-  ?"-v28-20261217-f3a9.png":"-v24-20261217-q3m8.png");
+ return "assets/avatar-"+h.id+"-v59-20261217-n7q4.png";
 }
 function heroBattleStat(id){
  if(!battleHero[id])battleHero[id]={dmg:0,heal:0,kills:0,asked:0,firstRight:0};
@@ -12714,7 +12951,7 @@ function renderSeasonCard(){
      +'" data-seasonstage="'+i+'">'+(i===2?ev.bossIcon+" ":"")+ev.icon
      +" 第 "+(i+1)+" 關"+(clr[i]?" ✅":"")+"<small>"+nm
      +(i===2?"・活動魔王 "+ev.bossName:"")
-     +(on?"・佈陣中，按上方開始":"・點選進入佈陣")+"</small></button>";
+     +(on?"・已選好，點選去佈陣開戰":"・點選進入佈陣")+"</small></button>";
    }).join("")+"</div>"
   +'<div class="smeta">🎯 活動任務（完成領全隊經驗・每個活動各一份）</div>'
   +SEASON_TASKS.map(function(m){
@@ -12730,7 +12967,7 @@ function renderSeasonCard(){
      +"</div>";}).join("")
   +'<div class="seasonbtns"><button class="seasonbtn" data-seasonbase="1">🏫 套用活動基地主題「'
   +ev.icon+" "+ev.name+'」</button></div>'
-  +'<div class="seasonnote">'+ev.icon+" 活動裝飾會出現在戰場邊緣，基地主題與紀念裝飾在下方「🏫 學院基地」也能選；"
+  +'<div class="seasonnote">'+ev.icon+" 活動裝飾會出現在戰場邊緣，基地主題與紀念裝飾在「🎁 今日任務與收集」頁的「🏫 學院基地」也能選；"
   +"戰鬥中第一題保證是"+ev.icon+"節日情境題，之後也會隨機出現。累積打贏活動關卡 <b>"
   +s.wins+" 場</b>・打贏活動魔王 <b>"+s.bossWins+" 次</b>・活動情境題第一次答對 <b>"
   +s.qRight+" 題</b>。</div>"
@@ -12919,10 +13156,13 @@ var GUIDE_CATS=[
 ];
 function guideScroll(id){
  var el=$(id);if(!el)return;
+ if(typeof showView==="function")showView(viewForElement(el));
  var reduce=progress&&progress.a11y&&progress.a11y.reduceMotion;
- el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
- el.classList.add("guideflash");
- setTimeout(function(){el.classList.remove("guideflash");},1600);
+ setTimeout(function(){
+  el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+  el.classList.add("guideflash");
+  setTimeout(function(){el.classList.remove("guideflash");},1600);
+ },60);
 }
 function guideGo(act){
  if(phase!=="prep"){toast("戰鬥中先專心打完這一場，回佈陣再切換模式！");return;}
@@ -12968,7 +13208,7 @@ function guideToday(){
   +(weak?"・比較需要加強："+SUBJ[weak.subj].name:"");
  if(!(progress.battles>0))
   return{title:"🌱 第一次玩：先確認年級，再打第一關！",
-   desc:"點下方按鈕選年級（題目依年級出），回來按左邊的「⚔ 挑戰第 1 關」開始，或到關卡地圖選關。"+status,
+   desc:"點「🎓 設定」選年級（題目依年級出），再點「⚔ 開始冒險」佈陣後開戰，或到關卡地圖選關。"+status,
    btn:"🎓 先選年級",act:"grade"};
  if(claimable.length)
   return{title:"🎁 有獎勵可以領：「"+claimable[0].name+"」完成了！",
@@ -13089,10 +13329,115 @@ function renderGuide(){
  }
 })();
 
+
+/* ============ v59 分頁導覽：首頁大按鈕＋各功能獨立頁面 ============
+   把原本擠在右邊長面板的區塊搬到各自頁面（DOM 搬移，id 與存檔不變）；
+   首頁只放隊伍預覽、今日建議與大按鈕入口，每頁有返回首頁。 */
+var appView="home";
+var VIEW_LABEL={home:"🏠 首頁",prep:"戰前佈陣",team:"👥 英雄編隊",
+ modes:"🎯 練習與挑戰",collect:"🎁 今日任務與收集",battle:"自動戰鬥中"};
+function sectOf(id){var el=$(id);return el?el.closest(".sect"):null;}
+function moveTo(el,parent){if(el&&parent)parent.appendChild(el);}
+function viewForElement(el){
+ if(!el)return"prep";
+ if(el.closest("#pageTeam"))return"team";
+ if(el.closest("#pageModes"))return"modes";
+ if(el.closest("#pageCollect"))return"collect";
+ if(el.closest("#homeView"))return"home";
+ return"prep";
+}
+function renderHome(){
+ var ht=$("homeTeam");if(!ht)return;
+ ht.innerHTML=teamHeroes().map(function(h){
+  return '<span class="homeface"><span class="hface" style="border-color:'
+   +SUBJ[h.subj].color+'">'+portraitHTML(h,false)+'</span><small>'
+   +h.name+' Lv.'+progress.heroes[h.id].lv+'</small></span>';}).join("");
+ var t=null;try{t=guideToday();}catch(e){}
+ $("homeSuggest").innerHTML=t
+  ?'<b>📌 今日建議：'+t.title+'</b><span>'+t.desc+'</span>':"";
+ var sb=$("startBtn");
+ $("homePrepSub").textContent="目前："
+  +(sb?sb.textContent.replace(/^[^一-鿿A-Za-z0-9]+/,""):"開始戰鬥")
+  +"・佈陣後開戰";
+ var wn=(progress.wrongBook||[]).length;
+ var hb2=$("homeWrongBadge");
+ hb2.textContent=wn;hb2.className="wrongbadge"+(wn?"":" zero");
+ $("homeGradeSub").textContent="目前"+GRADE_LABEL[progress.grade||3]
+  +"・難度、音樂、無障礙、存檔";
+ renderStarChip();renderWrongBadge();
+}
+function showView(v){
+ appView=v;document.body.dataset.view=v;
+ var hb=$("homeBtn");
+ if(hb)hb.classList.toggle("hidden",v==="home"||v==="battle");
+ if(phase==="prep"&&VIEW_LABEL[v])$("phaseLabel").textContent=VIEW_LABEL[v];
+ if(v==="home")renderHome();
+ requestAnimationFrame(fitCanvas);
+ if(v==="prep"&&progress&&!progress.tutorialSeen
+  &&typeof tutIndex!=="undefined"&&tutIndex<0){
+  setTimeout(function(){
+   if(appView==="prep"&&phase==="prep"&&!progress.tutorialSeen
+    &&typeof startTutorial==="function")startTutorial();
+  },450);
+ }
+}
+(function initNav(){
+ var teamMain=$("teamColMain"),teamSide=$("teamColSide");
+ moveTo(document.querySelector(".herohead"),teamMain);
+ ["selExp","selStats","selMastery"].forEach(function(id){moveTo($(id),teamMain);});
+ moveTo(sectOf("skillList"),teamMain);
+ moveTo(sectOf("passiveList"),teamMain);
+ moveTo(sectOf("teamList"),teamSide);
+ moveTo(sectOf("bondList"),teamSide);
+ moveTo(sectOf("petList"),teamSide);
+ moveTo(sectOf("presetCard"),teamSide);
+ moveTo(sectOf("teamGrowth"),teamSide);
+ var modes=$("modesBody");
+ ["unitCard","examCard","challengeCard","towerCard","bossRushCard","mirrorCard"]
+  .forEach(function(id){moveTo($(id),modes);});
+ moveTo(sectOf("seasonCard"),modes);
+ var colMain=$("collectColMain"),colSide=$("collectColSide");
+ moveTo($("guideCard"),colMain);
+ moveTo(sectOf("dailyList"),colMain);
+ moveTo(sectOf("passportCard"),colMain);
+ moveTo(sectOf("baseCard"),colSide);
+ moveTo(sectOf("reportHistory"),colSide);
+ moveTo(document.querySelector(".hintline"),colSide);
+ moveTo(sectOf("resetBtn"),colSide);
+ Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"),function(b){
+  b.addEventListener("click",function(){
+   var v=b.getAttribute("data-nav");ensureAudio();
+   if(v==="map"){$("mapBtn").click();return;}
+   if(v==="wrong"){$("wrongBtn").click();return;}
+   if(v==="dex"){$("dexBtn").click();return;}
+   if(v==="report"){$("reportBtn").click();return;}
+   if(v==="grade"){$("gradeBtn").click();return;}
+   sfx("click");showView(v);
+  });});
+ $("homeBtn").addEventListener("click",function(){
+  if(phase!=="prep")return;ensureAudio();sfx("click");showView("home");});
+ $("prepMapBtn").addEventListener("click",function(){$("mapBtn").click();});
+ $("prepGradeBtn").addEventListener("click",function(){$("gradeBtn").click();});
+ $("modesFreeBtn").addEventListener("click",function(){
+  ensureAudio();$("freeBtn").click();showView("prep");});
+ $("modesWrongBtn").addEventListener("click",function(){$("wrongBtn").click();});
+ /* 選好模式／關卡／回佈陣後，自動帶到佈陣頁按開始 */
+ document.addEventListener("click",function(ev){
+  var t=ev.target.closest
+   ?ev.target.closest("#challengeBtn,#towerBtn,#bossRushBtn,#mirrorBtn,"
+     +"#unitBtn,#examBtn,#revengeBtn,#freeBtn2,#backPrepBtn,#endPrepBtn,"
+     +"[data-seasonstage],[data-level]")
+   :null;
+  if(t)setTimeout(function(){if(phase==="prep")showView("prep");},30);
+ },true);
+ showView("home");
+})();
+
 /* 啟動 */
 applyAudioSettings(); /* 先反映已保存的靜音狀態（音樂等第一次點擊才開始） */
 fitCanvas();
 resetToPrep();
+if(appView==="home")renderHome();
 requestAnimationFrame(loop);
 /* 啟動後閒置分批預載其餘動作條，換英雄/進新模式時不用等圖 */
 setTimeout(function(){if(typeof idlePreloadSprites==="function")idlePreloadSprites();},2600);
