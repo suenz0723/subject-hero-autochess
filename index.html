@@ -11000,6 +11000,7 @@ function reportBuckets(){
 }
 function reportAnswer(subj,result,type){
  if(!SUBJ[subj])return;
+ markLearnDay(); /* 答任何一題都算今天有學習，不必等整場結算 */
  var t=QTYPE_LABEL[type]?type:"choice";
  reportBuckets().forEach(function(b){
   b.asked++;b.bySubj[subj].asked++;
