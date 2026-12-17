@@ -3968,6 +3968,9 @@ function fuseGear(){
    g2.bag=g2.bag.filter(function(b){return uids.indexOf(b.uid)<0;});
    var ni=makeGearItem(mats[0].subj,false,1);
    ni.rarity=rar+1;ni.slot=mats[0].slot;
+   var nn=ni.slot==="necklace"?GEAR_NECK_NAMES[ni.subj]:GEAR_NAMES[ni.subj][ni.slot];
+   ni.name=nn[Math.floor(Math.random()*nn.length)];
+   ni.special=ni.slot==="ring"?Object.keys(GEAR_SPECIAL)[Math.floor(Math.random()*3)]:null;
    if(ni.slot==="ring"&&!ni.affinity)ni.affinity=HEROES[Math.floor(Math.random()*15)].id;
    if(ni.slot==="necklace"&&!ni.effect)ni.effect=["revive","invincible","splash","double"][Math.floor(Math.random()*4)];
    g2.bag.push(ni);saveProgress();sfx("levelup");
