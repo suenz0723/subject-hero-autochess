@@ -1,0 +1,16 @@
+# 作業系統
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 編輯器
+.vscode/
+.idea/
+*.swp
+*~
+
+# 本機暫存與備份（遊戲存檔備份不要進倉庫）
+*.tmp
+*.bak
+*.log
+save-backup*.json
