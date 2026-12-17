@@ -1282,7 +1282,7 @@ body.in-battle .layout{display:grid}
 .menubtn .mtx{flex:1;min-width:0}
 .menubtn b{display:block;font-size:22px;line-height:1.25;letter-spacing:.03em}
 .menubtn small{display:block;font-size:14.5px;font-weight:700;opacity:.8;line-height:1.45;margin-top:3px}
-.menubtn.primary{background:#cf5a44;color:#fff}
+.menubtn.primary{background:#cf5a44;color:#fff;grid-column:1/-1;min-height:96px}.menubtn.primary b{font-size:30px}
 .menubtn.primary small{opacity:.92}
 .menubtn.primary .mic{background:#fff3d6}
 .menubtn .wrongbadge{font-size:14px;min-width:26px;height:26px;vertical-align:3px}
@@ -9512,6 +9512,7 @@ function grantRewards(win){
   var newUnlock=false;
   if(L.idx+2>progress.levels.unlocked&&L.idx+1<50){
    progress.levels.unlocked=L.idx+2;newUnlock=true;}
+  if(prevBest===0&&L.idx+1<50)currentLevel=L.idx+1; /* 首通後自動指向下一關 */
   levelResult={idx:L.idx,name:L.name,stars:stars,prevBest:prevBest,
    best:progress.levels.stars[L.idx],newUnlock:newUnlock,
    acc:accEff,aliveHeroes:aliveHeroes,totalStars:totalStars(),diff:diffKey()};
