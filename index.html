@@ -7658,6 +7658,7 @@ function drawBoard(){
   if(!petDrawn&&(petState.gx+petState.gy)<=(u.gx+u.gy)){drawPet();petDrawn=true;}
   drawUnit(u);});
  if(!petDrawn)drawPet();
+ drawNamePlates(sorted);
  /* 投射物 */
  projectiles.forEach(function(pr){
   var p=g2p(pr.x+0.5,pr.y+0.5);p.y-=62;
@@ -7988,7 +7989,7 @@ function unitSpriteH(u){return ((u.side==="hero"||u.mirrorHero)?118:85)*(u.scale
    我方綠、敵方紅；聚氣是底座外圈的金色弧，集滿閃爍。 */
 function drawFootBars(u,px,py){
  var hero=u.side==="hero",big=hero||!!u.mirrorHero;
- var rx=(big?54:50)*(u.scale||1),ry=(big?17:15)*(u.scale||1),cy=py+6;
+ var rx=(big?56:52)*(u.scale||1),ry=(big?19:17)*(u.scale||1),cy=py+6;
  var hpPct=Math.max(0,Math.min(1,u.hp/u.maxHp));
  /* 聚氣外圈弧（英雄與鏡像英雄，鏡像用紫色弧顯示聚氣進度） */
  if(big){
@@ -8022,9 +8023,12 @@ function drawFootBars(u,px,py){
  /* 底座上緣高光，讓它看起來平貼地面 */
  ctx.fillStyle="rgba(255,255,255,0.22)";
  ctx.fillRect(px-rx,cy-ry,(rx*2)*hpPct,4);
+ ctx.strokeStyle="rgba(255,255,255,0.55)";ctx.lineWidth=1.6;
+ [0.25,0.5,0.75].forEach(function(q){
+  ctx.beginPath();ctx.moveTo(px-rx+(rx*2)*q,cy-ry+3);ctx.lineTo(px-rx+(rx*2)*q,cy+ry-3);ctx.stroke();});
  ctx.restore();
  ellipse(px,cy,rx,ry);
- ctx.strokeStyle=u.elite?"#b07d10":"#4a3428";
+ ctx.strokeStyle=hpPct<=0.3?(Math.floor(globalT*5)%2?"#e23b2e":"#ffb3a3"):(u.elite?"#b07d10":"#4a3428");
  ctx.lineWidth=u.elite?3.6:2.4;ctx.stroke();
  /* 科目徽章：底座左端小圓，不擋人物；色盲模式改各科專屬形狀＋放大徽字 */
  var s=SUBJ[u.subj],bx=px-rx-1;
@@ -8203,6 +8207,32 @@ function drawSummonSpirit(u){
   ctx.strokeStyle="rgba(233,185,73,0.85)";ctx.lineWidth=3;ctx.stroke();
  }
 }
+function drawNamePlates(sorted){
+ var placed=[];
+ sorted.forEach(function(u){
+  if(u.hp<=0)return;
+  var p=cellCenter(u.gx,u.gy),px=p.x+u.kb,py=p.y+14;
+  var nm=u.summon?u.name+"（"+Math.max(0,Math.ceil(u.lifeT))+"秒）"
+   :u.side==="hero"?u.hero.name+" Lv."+heroLevel(u.hero.id)
+   :u.mirrorHero?"🪞 "+u.name+" Lv."+heroLevel(u.mirrorHero.id)
+   :(u.boss?"👑 "+u.name:(u.elite?"⭐ ":"")+u.name);
+  ctx.font="900 15px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  var w=ctx.measureText(nm).width+16,h=21,y=py+40;
+  for(var tries=0;tries<3;tries++){
+   var hit=false;
+   for(var i=0;i<placed.length;i++){
+    if(Math.abs(placed[i].x-px)<(placed[i].w+w)/2&&Math.abs(placed[i].y-y)<h){hit=true;break;}}
+   if(!hit)break;
+   y+=h+2;
+  }
+  placed.push({x:px,y:y,w:w});
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(px-w/2,y-h/2,w,h,h/2);else ctx.rect(px-w/2,y-h/2,w,h);
+  ctx.fillStyle=u.side==="hero"?"rgba(255,250,240,0.92)":"rgba(74,40,32,0.88)";ctx.fill();
+  ctx.strokeStyle=u.side==="hero"?"#4a3428":"rgba(255,210,190,0.85)";ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle=u.side==="hero"?"#4a3428":"#fff3e8";ctx.fillText(nm,px,y+0.5);
+ });
+}
 function drawUnit(u){
  var p=cellCenter(u.gx,u.gy),px=p.x+u.kb,py=p.y+14;
  var dead=u.hp<=0,H=unitSpriteH(u);
@@ -8272,7 +8302,7 @@ function drawUnit(u){
    ctx.lineWidth=4;ctx.stroke();
    ctx.fillStyle="rgba(127,196,216,0.12)";ctx.fill();
   }
-  ctx.strokeText(nm,px,py+39);ctx.fillStyle="#4a3428";ctx.fillText(nm,px,py+39);
+  /* 名字牌改由 drawNamePlates 統一繪製，避免被後畫的單位遮住 */
   if(u.elite&&ELITE_AFFIXES[u.elite]){
    var ea2=ELITE_AFFIXES[u.elite];
    var etag=ea2.icon+ea2.name;
