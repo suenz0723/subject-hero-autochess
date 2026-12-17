@@ -4113,7 +4113,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -4339,6 +4339,7 @@ function loadProgress(){
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
    gear:cleanGear(d.gear),
+   learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
    statsTotal:(d.statsTotal&&typeof d.statsTotal==="object")?{
      answered:d.statsTotal.answered|0,firstRight:d.statsTotal.firstRight|0,
      maxCombo:d.statsTotal.maxCombo|0,revengeWins:d.statsTotal.revengeWins|0,
@@ -9455,7 +9456,18 @@ function checkEnd(){
  if(endResult==="win")alive("hero").forEach(function(u){
   burstParticles(u.gx,u.gy,"#e9b949",16,true);});
 }
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function markLearnDay(){if(!progress.learnDays)progress.learnDays={};progress.learnDays[todayKey()]=true;}
+function learnWeekHTML(){
+ var now=new Date(),dow=(now.getDay()+6)%7,names=["一","二","三","四","五","六","日"],out="";
+ for(var i=0;i<7;i++){var d=new Date(now);d.setDate(now.getDate()-dow+i);
+  var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  out+=(progress.learnDays&&progress.learnDays[k]?"🟢":"⚪")+names[i]+" ";}
+ var total=progress.learnDays?Object.keys(progress.learnDays).length:0;
+ return "📅 本週學習 "+out+"・累計 "+total+" 天";
+}
 function grantRewards(win){
+ markLearnDay();
  if(rewardsGranted)return;
  rewardsGranted=true;
  lastBattleDurationSec=battleStartedAt
@@ -14080,8 +14092,9 @@ function renderHome(){
    +SUBJ[h.subj].color+'">'+portraitHTML(h,false)+'</span><small>'
    +h.name+' Lv.'+progress.heroes[h.id].lv+'</small></span>';}).join("");
  var t=null;try{t=guideToday();}catch(e){}
- $("homeSuggest").innerHTML=t
-  ?'<b>📌 今日建議：'+t.title+'</b><span>'+t.desc+'</span>':"";
+ $("homeSuggest").innerHTML=(t
+  ?'<b>📌 今日建議：'+t.title+'</b><span>'+t.desc+'</span>':"")
+  +'<span>'+learnWeekHTML()+'</span>';
  var sb=$("startBtn");
  $("homePrepSub").textContent="目前："
   +(sb?sb.textContent.replace(/^[^一-鿿A-Za-z0-9]+/,""):"開始戰鬥")
