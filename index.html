@@ -4181,7 +4181,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},speedMul:1,lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -4406,7 +4406,7 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
-   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},lastSeen:d.lastSeen|0,
+   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},lastSeen:d.lastSeen|0,speedMul:d.speedMul===2?2:1,
    winStreak:Math.max(0,d.winStreak|0),bestWinStreak:Math.max(0,d.bestWinStreak|0),lastChestDay:(typeof d.lastChestDay==="string"?d.lastChestDay:""),
    gear:cleanGear(d.gear),
    learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
@@ -8933,7 +8933,7 @@ function startBattleInner(){
     if(a.result==="first")stats[a.subj].firstRight++;}});}
  if(challengeMode){var dc0=ensureDailyChallenge();dc0.attempts=(dc0.attempts|0)+1;}
  saveProgress();
- phase="battle";paused=false;speedMul=1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 1×";
+ phase="battle";paused=false;speedMul=progress.speedMul===2?2:1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 "+speedMul+"×";
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
  makeUnits();setPhaseUI();renderRoster();
  if(Math.random()<0.15)setTimeout(function(){showBanner("😆 "+funnyLine(),"#fff3d6");},900);
@@ -11102,7 +11102,7 @@ $("startBtn").addEventListener("click",startBattle);
 $("pauseBtn").addEventListener("click",function(){
  paused=!paused;this.textContent=paused?"▶ 繼續":"⏸ 暫停";sfx("click");});
 $("speedBtn").addEventListener("click",function(){
- speedMul=speedMul===1?2:1;this.textContent="速度 "+speedMul+"×";sfx("click");});
+ speedMul=speedMul===1?2:1;progress.speedMul=speedMul;saveProgress();this.textContent="速度 "+speedMul+"×";sfx("click");});
 $("restartBtn").addEventListener("click",function(){
  if(examMode){examResume=false;progress.examSession=null;saveProgress();}
  $("qModal").classList.remove("open");$("endModal").classList.remove("open");closeCutin();closeLinkCutin();startBattle();});
