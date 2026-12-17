@@ -4843,9 +4843,11 @@ function cutinFile(h){
  if(h.id==="nat3"||h.id==="soc3"||h.id==="cn2"||h.id==="eng2")return "assets/cutin-"+h.id+"-v61-20261217-0950-t3w8.webp";
  return "assets/cutin-"+h.id+(HERO_V30[h.id]?"-v30-20261217-h7k2.webp":"-v28-20261217-e8f1.webp");
 }
+/* v63 頭像：以紫鈴/青芽為準量測標準（臉寬約52%直徑、雙眼中心x=50% y=55%、下巴約86%、眼到下巴31%），
+   15位逐一量測立繪雙眼中心與下巴後從v61全身立繪同圖重裁對齊同一參數，臉置中完整不切下巴 */
 function portraitHTML(h,full){
  if(!full)return '<img src="assets/avatar-'+h.id
-   +'-v62-20261217-1005-k9p4.png" alt="'+h.title+h.name+'">';
+   +'-v63-20261217-0947-x7m2.png" alt="'+h.title+h.name+'">';
  /* 等級顯示在卡片旁的資訊列（名字・Lv 標籤・經驗條），不在人物圖上疊標籤遮圖 */
  return '<img class="fullbody" src="'+fullbodyFile(h)
   +'" alt="'+h.title+h.name+'全身立繪">';
@@ -12271,7 +12273,7 @@ function renderBasePanel(){
 
 /* ============ 編隊預設組・戰報卡（階段9第14輪） ============ */
 function avatarFile(h){
- return "assets/avatar-"+h.id+"-v62-20261217-1005-k9p4.png";
+ return "assets/avatar-"+h.id+"-v63-20261217-0947-x7m2.png";
 }
 function heroBattleStat(id){
  if(!battleHero[id])battleHero[id]={dmg:0,heal:0,kills:0,asked:0,firstRight:0};
