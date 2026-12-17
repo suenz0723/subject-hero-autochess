@@ -8075,7 +8075,7 @@ function heroFrame(u){
  if(u.hurtT>0.1)return FR_HURT;
  if(phase==="end"&&((u.side==="hero"&&endResult==="win")
    ||(u.mirrorHero&&endResult==="lose")))
-  return Math.floor(globalT*2.6+u.seed)%2?FR_WIN:castSeq[1];
+  return FR_WIN; /* 勝利定格，不再與施法幀交替造成左右轉 */
  if(u.castAnim>0){
   var p=1-u.castAnim/1.15;
   return p<0.25?castSeq[0]:p<0.5?castSeq[1]:p<0.75?castSeq[2]:atkSeq[3];
@@ -8414,14 +8414,21 @@ function petCheer(){
 function updatePet(dt){
  if(dt<=0)return;
  if(petState.cheerT>0)petState.cheerT=Math.max(0,petState.cheerT-dt);
- var home=petHomePos(),dx=home.gx-petState.gx,dy=home.gy-petState.gy;
+ var home=petHomePos();
+ /* 目標點平滑跟隨，避免隊伍重心每幀跳動造成抖動 */
+ if(petState.tx===undefined){petState.tx=home.gx;petState.ty=home.gy;}
+ var k=Math.min(1,dt*1.6);
+ petState.tx+=(home.gx-petState.tx)*k;
+ petState.ty+=(home.gy-petState.ty)*k;
+ var dx=petState.tx-petState.gx,dy=petState.ty-petState.gy;
  var d=Math.sqrt(dx*dx+dy*dy);
- if(d>5){petState.gx=home.gx;petState.gy=home.gy;petState.moving=false;return;}
- if(d>0.14){
-  var sp=Math.min(2.6,0.9+d*1.5),step=Math.min(d,sp*dt);
+ if(d>5){petState.gx=petState.tx;petState.gy=petState.ty;petState.moving=false;return;}
+ if(d>0.32){
+  var sp=Math.min(1.9,0.55+d*1.1),step=Math.min(d,sp*dt);
   petState.gx+=dx/d*step;petState.gy+=dy/d*step;
-  petState.movePhase+=step*7.5;petState.moving=true;
-  var sdx=(dx-dy)*ISO.hw;if(Math.abs(sdx)>3)petState.face=sdx>0?1:-1;
+  petState.movePhase+=step*5.2;petState.moving=true;
+  var sdx=(dx-dy)*ISO.hw;
+  if(Math.abs(sdx)>26)petState.face=sdx>0?1:-1; /* 方向遲滯，不左右翻 */
  }else petState.moving=false;
 }
 function drawPet(){
@@ -8429,7 +8436,7 @@ function drawPet(){
  var p=cellCenter(petState.gx,petState.gy),px=p.x,py=p.y+16;
  var cheer=petState.cheerT>0;
  var jump=cheer?Math.abs(Math.sin((1.2-petState.cheerT)*9))*30:0;
- var bob=cheer?0:petState.moving?-Math.abs(Math.sin(petState.movePhase))*4
+ var bob=cheer?0:petState.moving?-Math.abs(Math.sin(petState.movePhase))*1.8
   :-Math.abs(Math.sin(globalT*2.4))*2.5;
  /* 影子與科目光圈（在人物層級內，依 gx+gy 與單位一起排序） */
  ctx.save();
