@@ -200,7 +200,7 @@ img.img-fallback{object-fit:contain;background:#f3ead2}
  border-radius:50%;color:var(--cut);font-size:22px;letter-spacing:1.1em;text-align:center;line-height:2}
 #cutin.open .cutin-ring{animation:ringIn .6s ease both,cutSpin 9s .6s linear infinite reverse}
 @keyframes ringIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:.75}}
-.cutin-char{position:absolute;z-index:2;left:0;right:0;margin:0 auto;bottom:0;height:94%;max-width:92%;object-fit:contain;
+.cutin-char{position:absolute;z-index:2;left:0;right:0;margin:0 auto;bottom:6%;height:88%;max-width:92%;object-fit:contain;
  object-position:center bottom;filter:drop-shadow(0 0 26px var(--cut)) drop-shadow(10px 14px 10px rgba(0,0,0,.55))}
 #cutin.open .cutin-char{animation:charIn .48s cubic-bezier(.14,1.25,.32,1) both,charFloat 2.2s .55s ease-in-out infinite}
 @keyframes charIn{from{transform:translateX(-46%) scale(1.14);opacity:0}
@@ -304,7 +304,7 @@ img.img-fallback{object-fit:contain;background:#f3ead2}
  .opts{grid-template-columns:1fr}
  .endstats{grid-template-columns:repeat(3,1fr)}
  .portrait{width:180px;height:176px}
- .cutin-char{height:82%;max-width:96%;left:0;right:0}
+ .cutin-char{height:82%;max-width:96%;left:0;right:0;bottom:6%}
  .cutin-ring{left:-16%;bottom:16%;width:64vw;height:64vw}
  .cutin-name{right:4%;bottom:11%}
  .cutin-name .skill{white-space:normal}
@@ -4839,7 +4839,6 @@ function fullbodyFile(h){
 }
 function cutinFile(h){
  /* v68：15位全員高清動態大招圖，每位不同施放動作 */
- if(h.id==="nat")return "assets/cutin-nat-v68-20261217-1716-t4k9.webp"; /* 青芽上移避開下緣黑邊 */
  return "assets/cutin-"+h.id+"-v68-20261217-1656-q7m3.webp";
 }
 /* v65 頭像：全15位由最新全身立繪同圖裁切（含第二波高清化與岩平朝右放大對齊紫鈴/青芽基準） */
