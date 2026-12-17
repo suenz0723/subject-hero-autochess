@@ -5608,6 +5608,7 @@ function renderBondPanel(){
  });
  if(specs.some(function(e){return e.kind==="healer";}))
   tips.push("🌸 敵方有治療小怪會補同伴，先集火打掉它！");
+ tips.push("🛡 騎士/戰士會嘲諷吸怪，🌑 刺客會瞬閃切敵方後排。");
  if(specs.some(function(e){return e.kind==="assassin";}))
   tips.push("🐈‍⬛ 敵方刺客會繞去打後排，後排英雄血量要顧好。");
  specs.filter(function(e){return e.elite;}).forEach(function(e){
@@ -9275,6 +9276,44 @@ function unitStep(u,dt){
  }
  if(u.stunT>0){u.stunT-=dt;u.moving=false;return;}
  bossSlam(u,dt);
+ if(u.side==="hero"&&u.hero&&phase==="battle"){
+  var job=JOB_OF[u.hero.id];
+  /* 騎士/戰士：定期嘲諷吸怪，附近敵人強制打自己（劍與遠征坦克機制） */
+  if(job==="騎士"||job==="戰士"){
+   u.tauntCd=(u.tauntCd===undefined?3.5:u.tauntCd)-dt;
+   if(u.tauntCd<=0){
+    u.tauntCd=8;
+    var pulled=0;
+    alive("enemy").forEach(function(e){
+     if(!e.boss&&dist(u,e)<=3.2){e.tauntT=2.2;e.tauntTarget=u;pulled++;}});
+    if(pulled){
+     addFloater(u.gx,u.gy-0.7,"🛡 嘲諷！敵人衝我來","#c9a86a",24);
+     effects.push({kind:"ring",gx:u.gx,gy:u.gy,color:"#e9b949",r:120,t:0,dur:0.55});
+     burstParticles(u.gx,u.gy,"#e9b949",18,true);sfx("shieldHit");}
+   }
+  }
+  /* 刺客：瞬閃到敵方後排遠程/治療身邊切輸出 */
+  if(job==="刺客"){
+   u.blinkCd=(u.blinkCd===undefined?4:u.blinkCd)-dt;
+   if(u.blinkCd<=0){
+    u.blinkCd=7.5;
+    var backs=alive("enemy").filter(function(e){return !e.boss;})
+     .sort(function(a,b){
+      var pa=(a.kind==="healer"||a.kind==="medic"||a.kind==="sniper"||a.kind==="ranged"||a.kind==="summoner")?1:0;
+      var pb=(b.kind==="healer"||b.kind==="medic"||b.kind==="sniper"||b.kind==="ranged"||b.kind==="summoner")?1:0;
+      return (pb-pa)||(b.range-a.range);});
+    if(backs.length&&dist(u,backs[0])>1.6){
+     burstParticles(u.gx,u.gy,"#8a7bd8",22,true);
+     u.gx=Math.max(0,Math.min(COLS-1,backs[0].gx-0.75));
+     u.gy=Math.max(0,Math.min(ROWS-1,backs[0].gy+0.3));
+     u.target=backs[0];u.cdT=Math.min(u.cdT,0.3);
+     burstParticles(u.gx,u.gy,"#8a7bd8",22,true);
+     addFloater(u.gx,u.gy-0.7,"🌑 瞬閃切後排！","#b8a8e8",24);
+     sfx("magic");}
+   }
+  }
+ }
+ if(u.tauntT>0)u.tauntT-=dt;
  if(u.side==="enemy"&&phase==="battle"){
   /* 捲軸小妖：定期召喚小怪助戰（場上敵人上限內） */
   if(u.kind==="summoner"){
@@ -9350,7 +9389,9 @@ function unitStep(u,dt){
    .sort(function(a,b){return a.hp/a.maxHp-b.hp/b.maxHp;});
   if(hurtAllies.length)healTarget=hurtAllies[0];
  }
- if(healTarget){
+ if(u.side==="enemy"&&u.tauntT>0&&u.tauntTarget&&u.tauntTarget.hp>0){
+  target=u.tauntTarget; /* 被嘲諷：只能打坦克 */
+ }else if(healTarget){
   target=healTarget;
  }else if(u.side==="enemy"&&u.kind==="sniper"){
   /* 狙擊獸：專挑血量比例最低的英雄狙擊 */
@@ -9368,8 +9409,10 @@ function unitStep(u,dt){
  }else{
   foes.sort(function(a,b){
    /* 鐵壁守衛獸嘲諷：英雄優先打它，先打掉它才能碰到後排 */
-   var da=dist(u,a)-(a.kind==="guardian"?2.3:a.kind==="tank"?1.1:0)-(a.boss?0.4:0);
-   var db=dist(u,b)-(b.kind==="guardian"?2.3:b.kind==="tank"?1.1:0)-(b.boss?0.4:0);
+   var da=dist(u,a)-(a.kind==="guardian"?2.3:a.kind==="tank"?1.1:0)-(a.boss?0.4:0)
+    -((a.hero&&(JOB_OF[a.hero.id]==="騎士"||JOB_OF[a.hero.id]==="戰士"))?1.4:0);
+   var db=dist(u,b)-(b.kind==="guardian"?2.3:b.kind==="tank"?1.1:0)-(b.boss?0.4:0)
+    -((b.hero&&(JOB_OF[b.hero.id]==="騎士"||JOB_OF[b.hero.id]==="戰士"))?1.4:0);
    return da-db;});
   target=foes[0];
  }
