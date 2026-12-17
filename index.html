@@ -900,7 +900,7 @@ button.stamp.ready:active{transform:rotate(-9deg) translateY(2px);box-shadow:0 1
 @keyframes fxWisp{0%{transform:translate(var(--sx),0);opacity:0}22%{opacity:.95}100%{transform:translate(0,-34vh);opacity:0}}
 @media(max-width:640px){.volrow{grid-template-columns:78px 1fr 40px}.cutin-fx .fx-portal{bottom:20%}.cutin-fx .fx-summonbeast{bottom:27%}}
 @media(prefers-reduced-motion:reduce){#cutin.open .cutin-fx span,#cutin.fx-strong.open .cutin-inner{animation:none!important}.cutin-fx span{opacity:.35}}
-.endbox{position:relative;overflow:hidden}
+.endbox{position:relative;overflow-y:auto;overflow-x:hidden}
 #endConfetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 #endConfetti span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;opacity:0}
 #endModal.celebrate #endConfetti span{animation:confettiFall var(--d) var(--delay) ease-in forwards}
@@ -14128,7 +14128,7 @@ function renderHome(){
  var t=null;try{t=guideToday();}catch(e){}
  $("homeSuggest").innerHTML=(t
   ?'<b>📌 今日建議：'+t.title+'</b><span>'+t.desc+'</span>':"")
-  +'<span>'+learnWeekHTML()+'<br>'+learnRank()+'</span>';
+  +'<span style="display:block;margin-top:6px;line-height:1.7">'+learnWeekHTML()+'<br>'+learnRank()+'</span>';
  var sb=$("startBtn");
  $("homePrepSub").textContent="目前："
   +(sb?sb.textContent.replace(/^[^一-鿿A-Za-z0-9]+/,""):"開始戰鬥")
