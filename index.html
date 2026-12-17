@@ -3570,7 +3570,7 @@ function necklaceValue(it){
 function ringComboText(it){
  if(!it||it.slot!=="ring"||!it.affinity)return"";
  var h=heroById(it.affinity);
- return "💍 專屬「"+(h?h.name:"")+"」：戴在他身上，必殺技威力 +"
+ return "💍 專屬「"+(h?h.name:"")+"」：戴在該英雄身上，必殺技威力 +"
   +Math.round(ringComboMul(it)*100-100)+"% 並觸發 combo 化學作用";
 }
 function ringComboMul(it){
@@ -3709,13 +3709,13 @@ function gearVal(heroId,kind){
  return heroGearBonus(heroById(heroId))[kind]||0;
 }
 function gearStatText(it,heroSubj){
- var s=gearStats(it,heroSubj),parts=[];
- if(s.atk)parts.push("攻擊 +"+Math.round(s.atk*100)+"%");
- if(s.hp)parts.push("生命 +"+Math.round(s.hp*100)+"%");
+ var s=gearStats(it,heroSubj),parts=[],pc=function(v){return (Math.round(v*1000)/10)+"%";};
+ if(s.atk)parts.push("攻擊 +"+pc(s.atk));
+ if(s.hp)parts.push("生命 +"+pc(s.hp));
  if(s.def)parts.push("防禦 +"+s.def);
- if(s.crit)parts.push("暴擊率 +"+Math.round(s.crit*100)+"%");
- if(s.energy)parts.push("聚氣速度 +"+Math.round(s.energy*100)+"%");
- if(s.heal)parts.push("治療效果 +"+Math.round(s.heal*100)+"%");
+ if(s.crit)parts.push("暴擊率 +"+pc(s.crit));
+ if(s.energy)parts.push("聚氣速度 +"+pc(s.energy));
+ if(s.heal)parts.push("治療效果 +"+pc(s.heal));
  if(it.slot==="necklace"&&GEAR_NECKLACE[it.effect])
   parts.push(GEAR_NECKLACE[it.effect].icon
    +GEAR_NECKLACE[it.effect].desc(necklaceValue(it)));
