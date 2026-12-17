@@ -9459,6 +9459,13 @@ function checkEnd(){
 }
 function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function markLearnDay(){if(!progress.learnDays)progress.learnDays={};progress.learnDays[todayKey()]=true;}
+function learnRank(){
+ var score=totalStars()*10+(progress.statsTotal.firstRight|0)*2+(progress.wins|0)*5;
+ var ranks=[[0,"🌱 新手學員"],[150,"📗 小小學者"],[400,"📘 進階學者"],[800,"🏅 知識騎士"],[1400,"👑 知識王者"],[2200,"🌟 傳說學霸"]];
+ var cur=ranks[0],next=null;
+ ranks.forEach(function(r,i){if(score>=r[0]){cur=r;next=ranks[i+1]||null;}});
+ return cur[1]+(next?"（再 "+(next[0]-score)+" 分升 "+next[1]+"）":"（最高段位！）");
+}
 function learnWeekHTML(){
  var now=new Date(),dow=(now.getDay()+6)%7,names=["一","二","三","四","五","六","日"],out="";
  for(var i=0;i<7;i++){var d=new Date(now);d.setDate(now.getDate()-dow+i);
@@ -14111,7 +14118,7 @@ function renderHome(){
  var t=null;try{t=guideToday();}catch(e){}
  $("homeSuggest").innerHTML=(t
   ?'<b>📌 今日建議：'+t.title+'</b><span>'+t.desc+'</span>':"")
-  +'<span>'+learnWeekHTML()+'</span>';
+  +'<span>'+learnWeekHTML()+'<br>'+learnRank()+'</span>';
  var sb=$("startBtn");
  $("homePrepSub").textContent="目前："
   +(sb?sb.textContent.replace(/^[^一-鿿A-Za-z0-9]+/,""):"開始戰鬥")
