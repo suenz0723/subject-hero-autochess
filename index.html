@@ -4113,7 +4113,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},winStreak:0,bestWinStreak:0,
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -4338,6 +4338,7 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
+   winStreak:Math.max(0,d.winStreak|0),bestWinStreak:Math.max(0,d.bestWinStreak|0),
    gear:cleanGear(d.gear),
    learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
    statsTotal:(d.statsTotal&&typeof d.statsTotal==="object")?{
@@ -9486,6 +9487,11 @@ function grantRewards(win){
  teamExpBase+=coopBonus; /* 親子合作獎勵：兩人都第一次答對至少1題 */
  var eliteBonus=(battleElites.killed||0)*12;
  teamExpBase+=eliteBonus; /* 精英擊敗額外經驗（每隻 +12，含難度倍率） */
+ /* 連勝獎勵（自走棋連勝收益）：連贏越多經驗加成越高，輸了只是重新累積 */
+ progress.winStreak=win?(progress.winStreak|0)+1:0;
+ progress.bestWinStreak=Math.max(progress.bestWinStreak|0,progress.winStreak);
+ var streakBonus=win&&progress.winStreak>=2?Math.min(progress.winStreak,6)*4:0;
+ teamExpBase+=streakBonus;
  /* 本場結算後換精英種子：下一場佈陣預告重新抽詞綴 */
  progress.eliteSeed=(Math.imul(eliteSeedBase(),1103515245)+12345)>>>0;
  var teamExp=effectiveExp(teamExpBase); /* 結算顯示實際入帳（含難度/夥伴倍率） */
@@ -9556,7 +9562,7 @@ function grantRewards(win){
    bonusExp:coopBonus?effectiveExp(coopBonus):0}:null,
   difficulty:diffKey(),affection:affWin,report:battleReport,gear:gearDrop,
   cards:battleCards.slice(),
-  elite:{seen:battleElites.seen||0,killed:battleElites.killed||0,
+  winStreak:progress.winStreak,streakBonus:streakBonus,elite:{seen:battleElites.seen||0,killed:battleElites.killed||0,
    affixes:(battleElites.affixes||[]).slice(),
    bonusExp:eliteBonus?effectiveExp(eliteBonus):0},
   level:levelResult};
@@ -9640,6 +9646,7 @@ function renderEndRewards(){
   +((r.achievements&&r.achievements.length)?'<div class="rewardnote" style="margin-top:6px;background:#fff0c4;border:2px solid var(--gold)">🏆 成就達成：'
     +r.achievements.map(function(a){return a.icon+"「"+a.name+"」";}).join("、")
     +'！到「📖 圖鑑」佩戴稱號吧！</div>':"")
+  +((r.winStreak>=2)?'<div class="rewardnote" style="margin-top:6px">🔥 <b>'+r.winStreak+' 連勝！</b>連勝獎勵全隊經驗 +'+r.streakBonus+'（已含在上方）</div>':"")
   +((r.elite&&r.elite.seen)?'<div class="rewardnote" style="margin-top:6px;background:#fdf6df;border:2px solid #b07d10">⭐ 精英怪：本場遇見 <b>'
      +r.elite.seen+' 隻</b>，擊敗 <b>'+r.elite.killed+' 隻</b>'
      +(r.elite.affixes.length?"（"+r.elite.affixes.map(function(k){
