@@ -1193,6 +1193,42 @@ body.a11y-font2 .guideitem small,body.a11y-font2 .guidetoday small{font-size:15.
 body.a11y-touch .guidecat,body.a11y-touch .guideitem,body.a11y-touch .roadstep{min-height:52px}
 @media(prefers-reduced-motion:reduce){.guideflash{transition:none}}
 
+/* v69 裝備庫 */
+#pageGear .pagebody{overflow-y:auto;padding-bottom:16px}
+.matchips{display:flex;flex-wrap:wrap;gap:8px}
+.matchip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px}
+.gearhint{font-weight:700;line-height:1.65;opacity:.9}
+.gearheroes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.gearhero{background:#fff;border:2.5px solid var(--line);border-radius:12px;padding:7px 11px;font-weight:900;color:var(--ink);cursor:pointer;text-align:center}
+.gearhero small{display:block;font-size:11px;opacity:.75}
+.gearhero.sel{background:#fff0c4;outline:3px solid var(--gold)}
+.gearherostats{background:#fff8ec;border:2px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:10px;line-height:1.6}
+.gearslots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gearslot h4{margin:0 0 6px;font-size:16px}
+.geargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.gearcard{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 12px}
+.gearcard .ghead{display:flex;gap:8px;align-items:center;font-size:16px}
+.gearcard .gic,.geardrop .gic{font-size:26px}
+.gplus{color:#c65b4e}
+.gmeta{font-size:12.5px;font-weight:800;opacity:.8;margin:3px 0}
+.gstats{font-weight:900;line-height:1.55}
+.gbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.gbtns button{background:var(--gold);border:2px solid var(--line);border-radius:10px;padding:7px 11px;font-weight:900;color:var(--ink);cursor:pointer;min-height:38px}
+.gmax{font-weight:900;color:#69a84f;align-self:center}
+.gearempty{background:#fff8ec;border:2.5px dashed var(--line);border-radius:14px;padding:16px;text-align:center;font-weight:800;line-height:1.6}
+.gearfilterrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gearfilter{background:#fff;border:2.5px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:900;color:var(--ink);cursor:pointer}
+.gearfilter.sel{background:var(--gold)}
+.geardrop{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:8px;text-align:left}
+.geardrop small{display:block;font-weight:800;opacity:.85;margin-top:2px}
+.gearq{background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:14px;font-size:18px;font-weight:900;line-height:1.6;text-align:center;margin:10px 0}
+.gearopts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gearopts button{background:#fff;border:2.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-weight:900;color:var(--ink);cursor:pointer;min-height:52px}
+.gearopts button:disabled{opacity:.55}
+.gearfeed{border-radius:12px;padding:11px 13px;margin-top:11px;font-weight:800;line-height:1.65}
+.gearfeed.wrong{background:#fdeec9;border:2px solid #d9a441}
+.gearfeed.right{background:#e2efcb;border:2px solid #69a84f}
+@media(max-width:760px){.gearslots{grid-template-columns:1fr}.gearopts{grid-template-columns:1fr}}
 /* ============ v59 分頁導覽：首頁大按鈕＋各功能獨立頁面 ============ */
 #gradeBtn,#wrongBtn,#dexBtn,#mapBtn,#reportBtn{display:none!important}
 body{height:100dvh;overflow:hidden}
@@ -1200,14 +1236,17 @@ body{height:100dvh;overflow:hidden}
 .topbar .tbtn{font-size:15px;padding:8px 16px;min-height:44px}
 #homeBtn{background:var(--gold)}
 body[data-view="home"] #aliveLabel,body[data-view="team"] #aliveLabel,
-body[data-view="modes"] #aliveLabel,body[data-view="collect"] #aliveLabel{display:none}
+body[data-view="modes"] #aliveLabel,body[data-view="collect"] #aliveLabel,
+body[data-view="gear"] #aliveLabel{display:none}
 .appview{display:none;flex:1;min-height:0;flex-direction:column}
 body[data-view="home"] #homeView{display:flex}
 body[data-view="team"] #pageTeam{display:flex}
 body[data-view="modes"] #pageModes{display:flex}
 body[data-view="collect"] #pageCollect{display:flex}
+body[data-view="gear"] #pageGear{display:flex}
 body[data-view="home"] .layout,body[data-view="team"] .layout,
-body[data-view="modes"] .layout,body[data-view="collect"] .layout{display:none}
+body[data-view="modes"] .layout,body[data-view="collect"] .layout,
+body[data-view="gear"] .layout{display:none}
 body.in-battle .appview{display:none!important}
 body.in-battle .layout{display:grid}
 .layout{grid-template-columns:minmax(0,1fr) 362px}
@@ -1385,6 +1424,9 @@ body.in-battle .layout{display:grid}
    <button type="button" class="menubtn" data-nav="team" style="--mc:#f6cfc6">
     <span class="mic">👥</span><span class="mtx"><b>英雄編隊</b>
     <small>15 位英雄・必殺技・夥伴寵物</small></span></button>
+   <button type="button" class="menubtn" data-nav="gear" style="--mc:#fde9c8">
+    <span class="mic">🎒</span><span class="mtx"><b>裝備庫</b>
+    <small>掉寶裝備・素材・答題強化</small></span></button>
    <button type="button" class="menubtn" data-nav="modes" style="--mc:#e7def5">
     <span class="mic">🎯</span><span class="mtx"><b>練習與挑戰</b>
     <small>單元練習・考試衝刺・試煉塔・魔王連戰</small></span></button>
@@ -1415,6 +1457,14 @@ body.in-battle .layout{display:grid}
    <div class="pagecol" id="teamColMain"></div>
    <div class="pagecol" id="teamColSide"></div>
   </div>
+ </section>
+ <section id="pageGear" class="appview" aria-label="裝備庫">
+  <div class="pagehead">
+   <button type="button" class="backbtn" data-nav="home">← 回首頁</button>
+   <h2>🎒 裝備庫</h2>
+   <span class="pagehint">戰鬥掉寶・裝備給英雄・答對題目強化裝備</span>
+  </div>
+  <div class="pagebody" id="gearBody"></div>
  </section>
  <section id="pageModes" class="appview" aria-label="練習與挑戰">
   <div class="pagehead">
@@ -1560,7 +1610,7 @@ body.in-battle .layout{display:grid}
     </div>
     <div class="sect"><button class="resetbtn" id="resetBtn">重置全部進度（等級・技能・熟練度・關卡・錯題本・圖鑑・今日任務・每日挑戰・家長報告・學習護照・單元練習・考試衝刺紀錄・編隊預設・歷史戰報・季節活動・知識卡）</button>
     <div style="font-size:12px;font-weight:700;opacity:.75;margin-top:5px;text-align:center">進度存在這台裝置的瀏覽器裡，重新整理不會消失。換裝置前可到上方「年級設定」匯出存檔碼備份。</div></div>
-    <div class="sect hintline">🧪 試玩版全開放：15 位英雄、全必殺技與被動、第一章＋第二章共 50 關、圖鑑都能直接玩（正式版再恢復解鎖條件，星星與等級紀錄照常保存）。🎓 點上方「年級設定」選擇三到六年級，題目依年級與科目出題，高年級經驗較多。佈陣方法：點一位英雄，再點左上虛線框內的格子（佈陣區有 6 直行×10 橫列（共 60 格），前後排縱深更大、可以左右分散站位）；也可以直接拖曳英雄。我方在左上、敵人在右下沿對角線對峙，距離很長。近戰（國語、社會）放靠右下的前排，遠程放左上後排。開戰後戰場會放大填滿畫面全自動戰鬥，英雄聚氣滿時暫停答題，答對就播放全螢幕必殺技演出！答對該科題目得經驗升級（第一次答對最多，答錯也有少量），升級提升生命、攻擊與防禦，敵人也會隨隊伍平均等級變強一點。點首頁「🗺 關卡地圖」可以選關冒險拿星星，新英雄（國語法師與弓箭手、數學弓箭手與戰士、英語騎士與法師、自然刺客與騎士、社會德魯伊與刺客）試玩版已全開放，在「英雄編隊」換上場自由搭配科目與職業。敵方有治療會補同伴、刺客會繞去打後排，先打掉治療小怪比較輕鬆！答錯的題目會收進首頁「📒 錯題本」，化身復仇怪，答對復仇題有雙倍傷害與雙倍經驗；「📖 圖鑑」可以看英雄、魔王與 103 個成就（六大分類、進度條、最近達成），達成成就獲得稱號，佩戴後顯示在主畫面上方與戰報卡上，點主畫面稱號就能換。連續第一次答對 3／5／8 題有連擊獎勵（全隊回復生命、聚氣加速）；首頁「🎁 今日任務與收集」有「🎯 今日小任務」，每天 3 個小目標，完成領全隊經驗，全部做完就休息一下，明天再來。也可以隨時自由練習。🌈 隊伍羈絆：五科齊全、同科 2 人、同職業 2 人、治療＋騎士、前後排搭配都有加成，換編隊時面板即時顯示。⭐ 五星連攜：戰鬥中五位上場英雄各「第一次就答對」1 題就集滿（答錯不會熄滅已亮的格子，倒下的夥伴可以由其他人代答點亮），集滿後施放必殺技接著發動全螢幕連攜：全體敵人受大傷害、全隊回復生命並提升攻擊！📅 「🎯 練習與挑戰」頁有「每日挑戰」，每天一場特殊戰鬥，打贏領全隊經驗，隔天換新、沒打也沒關係。📜 進入每一區和魔王戰前後都有劇情對話（可略過），看過的劇情可以在「📖 圖鑑」的「劇情回顧」重看。🏯 「🎯 練習與挑戰」頁還有「無盡試煉塔」：一波接一波、每 5 波魔王，波間小回復並三選一增益，隨時可以收工領經驗，失敗不懲罰。👨‍👩‍👧 首頁「家長報告」可以看各科答對率、錯題與遊玩時間，還能匯出：複製文字版貼到訊息、下載圖片版保存、開啟列印版面用瀏覽器列印（各科答對率、錯題單元、學習護照、衝刺成績與陪讀建議都在裡面，今日／累計切換會一起匯出）。❓ 想再看一次玩法，點上方「年級設定」裡的「重看新手教學」。🐾 「👥 英雄編隊」頁可以選 1 隻科目夥伴上場（共 10 隻、每科 2 隻：墨墨聚氣、算算暴擊、詞詞護盾、芽芽回復、圖圖經驗、卷卷攻擊、八算攻速、信信開場聚氣、蜜蜜護盾再生、驛驛生命上限），夥伴會跟隨隊伍、答對時歡呼跳躍，選擇會保存，圖鑑有「夥伴圖鑑」。🧩 答題有六種題型：選擇、是非（威力略低）、填空選詞、排序（依序點選）、配對（左右點選）、看圖情境，錯題本與復仇都支援新題型，家長報告可看題型表現。🌦 每個區域有天氣地形效果（森林微風、山脈落石、港灣海浪、實驗室泡泡、家鄉鎮暖陽），佈陣時左下角與關卡資訊會提示，效果溫和、開戰自動生效。👑 「🎯 練習與挑戰」頁還有「魔王連戰」：連續挑戰 6 位魔王（五區守關魔王＋最終魔王），每打倒一位全隊小回復，可以中途收工依擊敗數領經驗，記錄最佳成績。🪞 「鏡像競技場」會複製你目前的編隊當敵人（同英雄、同屬性、站位鏡像），鏡像也會聚氣施放弱化版必殺技，答對題目放出 100% 威力必殺就是勝負關鍵。難度有簡單／普通／挑戰三檔（佈陣面板或「年級設定」裡選，會保存，關卡與所有模式都通用）：簡單敵人較弱、適合低年級與第一次玩，經驗略少、單關最多 2 星；挑戰敵人較強，經驗較多、打贏關卡額外 +1 星（最多 3 星）。👥 佈陣頁有「親子共玩」：同一台裝置兩個人輪流答題（玩家 1／玩家 2 可以設定不同年級，題目依作答者的年級出），各自計算答對數與連擊，兩人都第一次答對至少 1 題有合作獎勵全隊經驗；關掉就是原本的單人模式。🛂 「🎁 今日任務與收集」頁的「學習護照」每週 4 個小目標（答對題數、五科練習、復仇成功、完成場數），完成回佈陣蓋章領全隊經驗，章會一週一頁收集起來；沒完成也沒關係，下週換新一頁、不扣任何東西，集滿就休息一下。🎨 五個區域各有專屬戰場風景（森林樹木、山脈雪峰、港灣船隻與燈塔、實驗室儀器、家鄉鎮屋頂），佈陣與戰鬥都看得到。🎵 背景音樂會依場景自動切換（主畫面輕快旋律、戰鬥進行曲、魔王戰緊張節奏，答題時自動變小聲），點上方「年級設定」可以調整音樂、音效與音量，右上角喇叭可一鍵靜音，設定都會保存。✨ 必殺技演出依招式不同：連鎖閃電逐跳、治療光雨、召喚傳送門登場、擊退衝擊波震屏；打贏結算有彩帶與英雄慶祝。🎯 「🎯 練習與挑戰」頁還有「單元練習」：自己選年級、科目和單元，這一場只出該單元的題目、敵人全是該科目，結算顯示單元答對率與建議；家長報告會排出單元弱點並可一鍵開始練習。題庫共 800 題（小三至小六、每科 40 題）。🌌 地圖可切換第一章／第二章：第二章 25 關是五個新地點（楓林書院、星空高原、珊瑚海港、螢光洞窟、星夜老城），敵人有雙治療與刺客群，強化版魔王有分身／反傷／治療光環，第 50 關最終魔王半血進入第二形態；總星星擴充為 150 顆，試玩版全開放。♿ 點上方「年級設定」還有無障礙設定：字體大小三檔、減少動畫與閃光（必殺演出簡化）、色盲友善屬性標示（圖示＋形狀＋文字，不只靠顏色）、按鈕觸控區放大，設定都會保存。💗 答對該科題目（第一次 +4、第二次 +2）與上場勝利（全隊 +3）會累積英雄好感度，達到 8／24／40 解鎖每位英雄的三段小劇場短對話（共 45 段），在「📖 圖鑑 → 💗 英雄小劇場」可略過、可重看（試玩版全開放預覽）。🏫 「🎁 今日任務與收集」頁有「學院基地」：選主題、擺最多 6 件裝飾品（星星／成就／護照章解鎖，試玩版全開放預覽），裝飾會出現在主畫面戰場邊緣、不遮按鈕，選擇會保存。⭐ 一般關卡與各模式會隨機出現帶詞綴的精英怪（迅捷／堅韌／狂暴／護盾／吸血／分裂／荊棘共 7 種）：體型放大、金色光圈、頭上金色標籤，佈陣預告先看得到詞綴與應對方法，擊敗每隻額外全隊經驗 +12。👹 新增 5 種敵方小怪混入各模式：捲軸小妖（召喚小怪）、星瞳狙擊獸（射程 4 格專打血少英雄）、鐵壁守衛獸（嘲諷擋路＋給同伴護盾）、露珠藥師（群體回復＋護盾）、霧影獵手（瞬身到後排），圖鑑新增「👹 小怪與精英」分頁記錄遇見與擊敗。💾 「👥 英雄編隊」頁有「編隊預設組」：可保存 3 組編隊（含上場 5 人、站位、必殺選擇與夥伴），自訂名稱、一鍵切換，系統還會依本場敵方屬性算相剋評分、推薦最適合的一組。📰 每場結算自動生成「戰報卡」：隊伍頭像、星星、答對率、最高連擊與本場 MVP（依傷害、治療護盾、擊倒與答對計算），可下載圖片或複製文字保存分享，歷史戰報保存在「🎁 今日任務與收集」頁（最近 30 場）。🎉 「🎯 練習與挑戰」頁有「季節活動」：依日期自動切換聖誕／新年／開學／端午／中秋／萬聖主題（🧪 試玩版可手動預覽切換），每個活動有 3 關限定關卡、第 3 關是換上節日造型的活動魔王，戰場邊緣與學院基地都有活動裝飾與主題，活動任務完成領全隊經驗，戰鬥中還會出現節日情境題！🃏 答對題目有機會獲得知識卡（國語成語、數學公式、英語單字、自然知識、社會地名各 30 張，共 150 張），到「📖 圖鑑 → 🃏 知識卡」點卡翻面複習、標記熟悉度，集滿單科或全部還能領全隊經驗！🧭 「🎁 今日任務與收集」頁有「模式導覽」：冒險／練習／挑戰／收集／家長五大分類一鍵直達每個模式，「今日建議」會依錯題、今日任務與弱科推薦下一步，新手照「新手路線圖」五步驟玩就好。💾 換裝置或清瀏覽器前，記得到「年級設定」下方的「存檔備份與還原」匯出存檔碼保存，新裝置貼上就能還原全部進度；匯入與重置前都會自動備份目前存檔，誤刪也能救回來。</div>
+    <div class="sect hintline">🧪 試玩版全開放：15 位英雄、全必殺技與被動、第一章＋第二章共 50 關、圖鑑都能直接玩（正式版再恢復解鎖條件，星星與等級紀錄照常保存）。🎓 點上方「年級設定」選擇三到六年級，題目依年級與科目出題，高年級經驗較多。佈陣方法：點一位英雄，再點左上虛線框內的格子（佈陣區有 6 直行×10 橫列（共 60 格），前後排縱深更大、可以左右分散站位）；也可以直接拖曳英雄。我方在左上、敵人在右下沿對角線對峙，距離很長。近戰（國語、社會）放靠右下的前排，遠程放左上後排。開戰後戰場會放大填滿畫面全自動戰鬥，英雄聚氣滿時暫停答題，答對就播放全螢幕必殺技演出！答對該科題目得經驗升級（第一次答對最多，答錯也有少量），升級提升生命、攻擊與防禦，敵人也會隨隊伍平均等級變強一點。點首頁「🗺 關卡地圖」可以選關冒險拿星星，新英雄（國語法師與弓箭手、數學弓箭手與戰士、英語騎士與法師、自然刺客與騎士、社會德魯伊與刺客）試玩版已全開放，在「英雄編隊」換上場自由搭配科目與職業。敵方有治療會補同伴、刺客會繞去打後排，先打掉治療小怪比較輕鬆！答錯的題目會收進首頁「📒 錯題本」，化身復仇怪，答對復仇題有雙倍傷害與雙倍經驗；「📖 圖鑑」可以看英雄、魔王與 103 個成就（六大分類、進度條、最近達成），達成成就獲得稱號，佩戴後顯示在主畫面上方與戰報卡上，點主畫面稱號就能換。連續第一次答對 3／5／8 題有連擊獎勵（全隊回復生命、聚氣加速）；首頁「🎁 今日任務與收集」有「🎯 今日小任務」，每天 3 個小目標，完成領全隊經驗，全部做完就休息一下，明天再來。也可以隨時自由練習。🌈 隊伍羈絆：五科齊全、同科 2 人、同職業 2 人、治療＋騎士、前後排搭配都有加成，換編隊時面板即時顯示。⭐ 五星連攜：戰鬥中五位上場英雄各「第一次就答對」1 題就集滿（答錯不會熄滅已亮的格子，倒下的夥伴可以由其他人代答點亮），集滿後施放必殺技接著發動全螢幕連攜：全體敵人受大傷害、全隊回復生命並提升攻擊！📅 「🎯 練習與挑戰」頁有「每日挑戰」，每天一場特殊戰鬥，打贏領全隊經驗，隔天換新、沒打也沒關係。📜 進入每一區和魔王戰前後都有劇情對話（可略過），看過的劇情可以在「📖 圖鑑」的「劇情回顧」重看。🏯 「🎯 練習與挑戰」頁還有「無盡試煉塔」：一波接一波、每 5 波魔王，波間小回復並三選一增益，隨時可以收工領經驗，失敗不懲罰。👨‍👩‍👧 首頁「家長報告」可以看各科答對率、錯題與遊玩時間，還能匯出：複製文字版貼到訊息、下載圖片版保存、開啟列印版面用瀏覽器列印（各科答對率、錯題單元、學習護照、衝刺成績與陪讀建議都在裡面，今日／累計切換會一起匯出）。❓ 想再看一次玩法，點上方「年級設定」裡的「重看新手教學」。🐾 「👥 英雄編隊」頁可以選 1 隻科目夥伴上場（共 10 隻、每科 2 隻：墨墨聚氣、算算暴擊、詞詞護盾、芽芽回復、圖圖經驗、卷卷攻擊、八算攻速、信信開場聚氣、蜜蜜護盾再生、驛驛生命上限），夥伴會跟隨隊伍、答對時歡呼跳躍，選擇會保存，圖鑑有「夥伴圖鑑」。🧩 答題有六種題型：選擇、是非（威力略低）、填空選詞、排序（依序點選）、配對（左右點選）、看圖情境，錯題本與復仇都支援新題型，家長報告可看題型表現。🌦 每個區域有天氣地形效果（森林微風、山脈落石、港灣海浪、實驗室泡泡、家鄉鎮暖陽），佈陣時左下角與關卡資訊會提示，效果溫和、開戰自動生效。👑 「🎯 練習與挑戰」頁還有「魔王連戰」：連續挑戰 6 位魔王（五區守關魔王＋最終魔王），每打倒一位全隊小回復，可以中途收工依擊敗數領經驗，記錄最佳成績。🪞 「鏡像競技場」會複製你目前的編隊當敵人（同英雄、同屬性、站位鏡像），鏡像也會聚氣施放弱化版必殺技，答對題目放出 100% 威力必殺就是勝負關鍵。難度有簡單／普通／挑戰三檔（佈陣面板或「年級設定」裡選，會保存，關卡與所有模式都通用）：簡單敵人較弱、適合低年級與第一次玩，經驗略少、單關最多 2 星；挑戰敵人較強，經驗較多、打贏關卡額外 +1 星（最多 3 星）。👥 佈陣頁有「親子共玩」：同一台裝置兩個人輪流答題（玩家 1／玩家 2 可以設定不同年級，題目依作答者的年級出），各自計算答對數與連擊，兩人都第一次答對至少 1 題有合作獎勵全隊經驗；關掉就是原本的單人模式。🛂 「🎁 今日任務與收集」頁的「學習護照」每週 4 個小目標（答對題數、五科練習、復仇成功、完成場數），完成回佈陣蓋章領全隊經驗，章會一週一頁收集起來；沒完成也沒關係，下週換新一頁、不扣任何東西，集滿就休息一下。🎨 五個區域各有專屬戰場風景（森林樹木、山脈雪峰、港灣船隻與燈塔、實驗室儀器、家鄉鎮屋頂），佈陣與戰鬥都看得到。🎵 背景音樂會依場景自動切換（主畫面輕快旋律、戰鬥進行曲、魔王戰緊張節奏，答題時自動變小聲），點上方「年級設定」可以調整音樂、音效與音量，右上角喇叭可一鍵靜音，設定都會保存。✨ 必殺技演出依招式不同：連鎖閃電逐跳、治療光雨、召喚傳送門登場、擊退衝擊波震屏；打贏結算有彩帶與英雄慶祝。🎯 「🎯 練習與挑戰」頁還有「單元練習」：自己選年級、科目和單元，這一場只出該單元的題目、敵人全是該科目，結算顯示單元答對率與建議；家長報告會排出單元弱點並可一鍵開始練習。題庫共 800 題（小三至小六、每科 40 題）。🌌 地圖可切換第一章／第二章：第二章 25 關是五個新地點（楓林書院、星空高原、珊瑚海港、螢光洞窟、星夜老城），敵人有雙治療與刺客群，強化版魔王有分身／反傷／治療光環，第 50 關最終魔王半血進入第二形態；總星星擴充為 150 顆，試玩版全開放。♿ 點上方「年級設定」還有無障礙設定：字體大小三檔、減少動畫與閃光（必殺演出簡化）、色盲友善屬性標示（圖示＋形狀＋文字，不只靠顏色）、按鈕觸控區放大，設定都會保存。💗 答對該科題目（第一次 +4、第二次 +2）與上場勝利（全隊 +3）會累積英雄好感度，達到 8／24／40 解鎖每位英雄的三段小劇場短對話（共 45 段），在「📖 圖鑑 → 💗 英雄小劇場」可略過、可重看（試玩版全開放預覽）。🏫 「🎁 今日任務與收集」頁有「學院基地」：選主題、擺最多 6 件裝飾品（星星／成就／護照章解鎖，試玩版全開放預覽），裝飾會出現在主畫面戰場邊緣、不遮按鈕，選擇會保存。⭐ 一般關卡與各模式會隨機出現帶詞綴的精英怪（迅捷／堅韌／狂暴／護盾／吸血／分裂／荊棘共 7 種）：體型放大、金色光圈、頭上金色標籤，佈陣預告先看得到詞綴與應對方法，擊敗每隻額外全隊經驗 +12。👹 新增 5 種敵方小怪混入各模式：捲軸小妖（召喚小怪）、星瞳狙擊獸（射程 4 格專打血少英雄）、鐵壁守衛獸（嘲諷擋路＋給同伴護盾）、露珠藥師（群體回復＋護盾）、霧影獵手（瞬身到後排），圖鑑新增「👹 小怪與精英」分頁記錄遇見與擊敗。💾 「👥 英雄編隊」頁有「編隊預設組」：可保存 3 組編隊（含上場 5 人、站位、必殺選擇與夥伴），自訂名稱、一鍵切換，系統還會依本場敵方屬性算相剋評分、推薦最適合的一組。📰 每場結算自動生成「戰報卡」：隊伍頭像、星星、答對率、最高連擊與本場 MVP（依傷害、治療護盾、擊倒與答對計算），可下載圖片或複製文字保存分享，歷史戰報保存在「🎁 今日任務與收集」頁（最近 30 場）。🎉 「🎯 練習與挑戰」頁有「季節活動」：依日期自動切換聖誕／新年／開學／端午／中秋／萬聖主題（🧪 試玩版可手動預覽切換），每個活動有 3 關限定關卡、第 3 關是換上節日造型的活動魔王，戰場邊緣與學院基地都有活動裝飾與主題，活動任務完成領全隊經驗，戰鬥中還會出現節日情境題！🃏 答對題目有機會獲得知識卡（國語成語、數學公式、英語單字、自然知識、社會地名各 30 張，共 150 張），到「📖 圖鑑 → 🃏 知識卡」點卡翻面複習、標記熟悉度，集滿單科或全部還能領全隊經驗！🧭 「🎁 今日任務與收集」頁有「模式導覽」：冒險／練習／挑戰／收集／家長五大分類一鍵直達每個模式，「今日建議」會依錯題、今日任務與弱科推薦下一步，新手照「新手路線圖」五步驟玩就好。🎒 打贏戰鬥會掉寶：素材必掉，武器／防具／飾品有機會掉（魔王與首通必掉、連續 5 場沒掉下一場保底），到首頁「🎒 裝備庫」裝備給英雄（裝對科目效果 +25%），強化裝備要答對該科題目，答錯不扣素材、進錯題本可換題再試，用不到的裝備可以分解換素材。💾 換裝置或清瀏覽器前，記得到「年級設定」下方的「存檔備份與還原」匯出存檔碼保存，新裝置貼上就能還原全部進度；匯入與重置前都會自動備份目前存檔，誤刪也能救回來。</div>
    </div>
   </aside>
  </div>
@@ -1826,9 +1876,14 @@ body.in-battle .layout{display:grid}
    <button class="castbtn hidden" id="nextBtn">下一關 ▶</button>
    <button class="castbtn" id="againBtn">再玩一次</button>
    <button class="cbtn" id="mapBtn2" style="font-size:16px">🗺 地圖</button>
+   <button class="cbtn" id="endGearBtn" style="font-size:16px">🎒 裝備庫</button>
    <button class="cbtn" id="endPrepBtn" style="font-size:16px">回佈陣</button>
   </div>
  </div>
+</div>
+
+<div class="modal" id="gearEnhModal" role="dialog" aria-modal="true" aria-label="裝備強化">
+ <div class="qbox"><div id="gearEnhBody"></div></div>
 </div>
 
 <script>
@@ -3477,9 +3532,467 @@ function passiveVal(heroId,kind){
  return v;
 }
 function heroStats(h){
- var lv=heroLevel(h.id),base=levelBaseStats(h,lv);
- return{hp:base.hp,atk:base.atk,def:base.def,lv:lv};
+ var lv=heroLevel(h.id),base=levelBaseStats(h,lv),gb=heroGearBonus(h);
+ return{hp:Math.round(base.hp*(1+gb.hp)),atk:Math.round(base.atk*(1+gb.atk)),
+  def:base.def+gb.def,lv:lv};
 }
+
+/* ============ v69 掉寶・裝備・素材・答題強化 ============
+   戰鬥勝利掉素材與裝備（魔王/首通必掉、連續5場保底）；
+   每位英雄武器/防具/飾品三欄，裝備分科目、裝對科目加成；
+   強化 +0~+10 要答對該科題目才消耗素材，答錯不扣素材、進錯題本可換題再試；
+   不做紙娃娃疊圖，英雄立繪與戰鬥圖不變，裝備只以圖示卡片呈現。 */
+var GEAR_SLOTS={weapon:{name:"武器",icon:"⚔️"},armor:{name:"防具",icon:"🛡️"},
+ charm:{name:"飾品",icon:"🔮"}};
+var GEAR_RARITY=[{name:"普通",color:"#8a94a0",mult:1},
+ {name:"稀有",color:"#5b84b8",mult:1.35},
+ {name:"史詩",color:"#9a5fd0",mult:1.8},
+ {name:"傳說",color:"#e9a90c",mult:2.4}];
+var GEAR_MATS={stone:{name:"強化石",icon:"🪨"},
+ cn:{name:"國語墨晶",icon:"🖌️"},math:{name:"數學星核",icon:"🔷"},
+ eng:{name:"英語音符",icon:"🎵"},nat:{name:"自然葉心",icon:"🍃"},
+ soc:{name:"社會地圖碎片",icon:"🗺️"},star:{name:"星輝碎片",icon:"✨"}};
+var GEAR_NAMES={
+ cn:{weapon:["墨鋒筆劍","詩篇長劍","成語捲軸杖"],armor:["文心長袍","書香護甲","墨韻斗篷"],
+     charm:["硯台吊墜","詩籤護符","墨玉戒指"]},
+ math:{weapon:["星算魔杖","幾何長弓","公式重劍"],armor:["邏輯法袍","座標護甲","數列斗篷"],
+     charm:["圓周率吊墜","星核戒指","算盤護符"]},
+ eng:{weapon:["音符長弓","單字法杖","旋律細劍"],armor:["字母輕甲","旋律長袍","詞彙斗篷"],
+     charm:["音符耳環","單字吊墜","旋律戒指"]},
+ nat:{weapon:["藤蔓法杖","葉刃短劍","花語長弓"],armor:["森靈長袍","葉脈護甲","花瓣斗篷"],
+     charm:["葉心吊墜","露珠戒指","種子護符"]},
+ soc:{weapon:["地圖長槍","歷史重劍","山河戰斧"],armor:["山河鎧甲","古城護甲","旅行斗篷"],
+     charm:["指南針吊墜","地圖戒指","古幣護符"]}};
+var GEAR_SPECIAL={crit:{name:"暴擊率",icon:"🎯",base:0.03},
+ energy:{name:"聚氣速度",icon:"⚡",base:0.04},
+ heal:{name:"治療效果",icon:"💚",base:0.05}};
+var GEAR_BAG_MAX=60,GEAR_PLUS_MAX=10;
+var gearSelHero=null,gearFilter="all",gearEnhUid=null,gearEnhQ=null,gearUidSeq=0;
+function freshGear(){return{bag:[],equipped:{},
+ mats:{stone:0,cn:0,math:0,eng:0,nat:0,soc:0,star:0},
+ pity:0,drops:0,enhances:0};}
+function cleanGear(x){
+ var out=freshGear();
+ if(!x||typeof x!=="object")return out;
+ var seen={};
+ if(Array.isArray(x.bag))x.bag.forEach(function(it){
+  if(!it||typeof it!=="object")return;
+  if(!GEAR_SLOTS[it.slot]||!SUBJ[it.subj])return;
+  var uid=typeof it.uid==="string"&&it.uid?it.uid:null;
+  if(!uid||seen[uid])return;seen[uid]=true;
+  var names=GEAR_NAMES[it.subj][it.slot];
+  out.bag.push({uid:uid,slot:it.slot,subj:it.subj,
+   rarity:Math.max(0,Math.min(3,it.rarity|0)),
+   plus:Math.max(0,Math.min(GEAR_PLUS_MAX,it.plus|0)),
+   name:names.indexOf(it.name)>=0?it.name:names[0],
+   special:(it.slot==="charm"&&GEAR_SPECIAL[it.special])?it.special:null});});
+ out.bag=out.bag.slice(0,GEAR_BAG_MAX);
+ if(x.equipped&&typeof x.equipped==="object")
+  HEROES.forEach(function(h){
+   var eq=x.equipped[h.id];if(!eq||typeof eq!=="object")return;
+   var rec={};
+   Object.keys(GEAR_SLOTS).forEach(function(slot){
+    var uid=eq[slot];
+    var it=out.bag.filter(function(b){return b.uid===uid&&b.slot===slot;})[0];
+    if(it&&!Object.keys(out.equipped).some(function(hid){
+      return out.equipped[hid][slot]===uid;}))rec[slot]=uid;});
+   if(Object.keys(rec).length)out.equipped[h.id]=rec;});
+ if(x.mats&&typeof x.mats==="object")
+  Object.keys(GEAR_MATS).forEach(function(k){
+   out.mats[k]=Math.max(0,Math.min(99999,x.mats[k]|0));});
+ out.pity=Math.max(0,Math.min(5,x.pity|0));
+ out.drops=Math.max(0,x.drops|0);
+ out.enhances=Math.max(0,x.enhances|0);
+ return out;
+}
+function ensureGear(){
+ if(!progress.gear||typeof progress.gear!=="object"
+   ||!Array.isArray(progress.gear.bag))progress.gear=freshGear();
+ if(!progress.gear.mats)progress.gear.mats=freshGear().mats;
+ if(!progress.gear.equipped)progress.gear.equipped={};
+ return progress.gear;
+}
+function gearByUid(uid){
+ return ensureGear().bag.filter(function(b){return b.uid===uid;})[0]||null;}
+function equippedGear(heroId,slot){
+ var eq=ensureGear().equipped[heroId];
+ return eq&&eq[slot]?gearByUid(eq[slot]):null;}
+function gearWornBy(uid){
+ var eq=ensureGear().equipped,found=null;
+ Object.keys(eq).forEach(function(hid){
+  Object.keys(eq[hid]).forEach(function(slot){
+   if(eq[hid][slot]===uid)found=hid;});});
+ return found;
+}
+function gearStats(it,heroSubj){
+ var r={atk:0,hp:0,def:0,crit:0,energy:0,heal:0};
+ if(!it)return r;
+ var m=GEAR_RARITY[it.rarity].mult*(1+0.12*it.plus);
+ if(heroSubj&&it.subj===heroSubj)m*=1.25; /* 裝對科目加成 */
+ if(it.slot==="weapon"){r.atk=0.035*m;
+  if(it.plus>=5)r.crit+=0.03;
+  if(it.plus>=10)r.atk+=0.03;}
+ else if(it.slot==="armor"){r.hp=0.04*m;
+  r.def=Math.round(2*GEAR_RARITY[it.rarity].mult*(1+0.15*it.plus)
+   *(heroSubj&&it.subj===heroSubj?1.25:1));
+  if(it.plus>=5)r.def+=2;
+  if(it.plus>=10)r.hp+=0.03;}
+ else{var sp=GEAR_SPECIAL[it.special]||GEAR_SPECIAL.crit;
+  r[it.special||"crit"]=sp.base*m;
+  if(it.plus>=5)r[it.special||"crit"]+=sp.base*0.5;
+  if(it.plus>=10)r[it.special||"crit"]+=sp.base*0.5;}
+ return r;
+}
+function heroGearBonus(h){
+ var tot={atk:0,hp:0,def:0,crit:0,energy:0,heal:0};
+ if(!h||!progress)return tot;
+ Object.keys(GEAR_SLOTS).forEach(function(slot){
+  var it=equippedGear(h.id,slot);if(!it)return;
+  var s=gearStats(it,h.subj);
+  Object.keys(tot).forEach(function(k){tot[k]+=s[k];});});
+ return tot;
+}
+function gearVal(heroId,kind){
+ if(!heroId||!progress)return 0;
+ return heroGearBonus(heroById(heroId))[kind]||0;
+}
+function gearStatText(it,heroSubj){
+ var s=gearStats(it,heroSubj),parts=[];
+ if(s.atk)parts.push("攻擊 +"+Math.round(s.atk*100)+"%");
+ if(s.hp)parts.push("生命 +"+Math.round(s.hp*100)+"%");
+ if(s.def)parts.push("防禦 +"+s.def);
+ if(s.crit)parts.push("暴擊率 +"+Math.round(s.crit*100)+"%");
+ if(s.energy)parts.push("聚氣速度 +"+Math.round(s.energy*100)+"%");
+ if(s.heal)parts.push("治療效果 +"+Math.round(s.heal*100)+"%");
+ return parts.join("・");
+}
+function rollGearRarity(boss,chapter){
+ var w=boss?[25,40,27,8]:(chapter===2?[40,38,18,4]:[55,30,12,3]);
+ var roll=Math.random()*100,acc=0;
+ for(var i=0;i<4;i++){acc+=w[i];if(roll<acc)return i;}
+ return 0;
+}
+function makeGearItem(subj,boss,chapter){
+ var slots=Object.keys(GEAR_SLOTS);
+ var slot=slots[Math.floor(Math.random()*slots.length)];
+ var names=GEAR_NAMES[subj][slot];
+ var specials=Object.keys(GEAR_SPECIAL);
+ return{uid:"g"+Date.now().toString(36)+"-"+(++gearUidSeq)+"-"
+   +Math.floor(Math.random()*1e6).toString(36),
+  slot:slot,subj:subj,rarity:rollGearRarity(boss,chapter),plus:0,
+  name:names[Math.floor(Math.random()*names.length)],
+  special:slot==="charm"?specials[Math.floor(Math.random()*specials.length)]:null};
+}
+function gearDismantleValue(it){
+ var v={stone:2+it.rarity*2+it.plus};
+ v[it.subj]=1+it.rarity;
+ if(it.rarity>=2)v.star=it.rarity-1;
+ return v;
+}
+function addGearMats(mats,add){
+ Object.keys(add).forEach(function(k){
+  if(GEAR_MATS[k])mats[k]=(mats[k]|0)+add[k];});
+}
+/* 結算掉寶：勝利必掉素材、裝備機率掉（魔王/首通必掉、連5場保底）；
+   敗北給安慰強化石，不懲罰。回傳展示用資料並直接入帳。 */
+function grantGearDrops(win,ctx){
+ var g=ensureGear(),out={items:[],mats:{},autoDismantled:0,pity:false};
+ ctx=ctx||{};
+ if(!win){
+  out.mats.stone=1;addGearMats(g.mats,out.mats);return out;
+ }
+ out.mats.stone=2+Math.floor(Math.random()*3)+(ctx.eliteKilled||0);
+ var essSubj=ctx.regionSubj&&SUBJ[ctx.regionSubj]?ctx.regionSubj
+  :Object.keys(SUBJ)[Math.floor(Math.random()*5)];
+ out.mats[essSubj]=1+Math.floor(Math.random()*2);
+ if(ctx.boss)out.mats.star=1+Math.floor(Math.random()*2);
+ var chance=ctx.boss||ctx.firstClear?1
+  :Math.min(0.65,0.35+(ctx.eliteKilled||0)*0.10);
+ var drop=Math.random()<chance;
+ if(!drop&&g.pity>=5){drop=true;out.pity=true;}
+ if(drop){
+  g.pity=0;
+  var subj=(ctx.regionSubj&&Math.random()<0.6)?ctx.regionSubj
+   :Object.keys(SUBJ)[Math.floor(Math.random()*5)];
+  var it=makeGearItem(subj,!!ctx.boss,ctx.chapter||1);
+  if(g.bag.length>=GEAR_BAG_MAX){
+   addGearMats(out.mats,gearDismantleValue(it));
+   out.autoDismantled=1;
+  }else{
+   g.bag.push(it);g.drops=(g.drops|0)+1;out.items.push(it);
+  }
+ }else g.pity=(g.pity|0)+1;
+ addGearMats(g.mats,out.mats);
+ return out;
+}
+function gearDropHTML(drop){
+ if(!drop)return"";
+ var matText=Object.keys(drop.mats).map(function(k){
+  return GEAR_MATS[k].icon+GEAR_MATS[k].name+" ×"+drop.mats[k];}).join("・");
+ var itemHtml=drop.items.map(function(it){
+  var rar=GEAR_RARITY[it.rarity];
+  return '<div class="geardrop" style="border-color:'+rar.color+'">'
+   +'<span class="gic">'+GEAR_SLOTS[it.slot].icon+'</span><span><b style="color:'
+   +rar.color+'">'+rar.name+"・"+esc(it.name)+"</b><small>"
+   +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"｜"+gearStatText(it,null)
+   +"</small></span></div>";}).join("");
+ return '<div class="rewardsect gearsect"><h3>🎁 掉寶</h3>'
+  +(itemHtml||'<div class="rewardnote">這次沒有掉裝備，素材照樣入袋！'
+    +"（連續 5 場沒掉，下一場勝利必掉一件）</div>")
+  +(drop.pity?'<div class="rewardnote">🍀 保底觸發：連續沒掉裝備，這場必掉一件！</div>':"")
+  +(drop.autoDismantled?'<div class="rewardnote">背包滿了（'+GEAR_BAG_MAX
+    +' 件），新裝備自動分解成素材。</div>':"")
+  +'<div class="rewardnote">🧱 素材入袋：'+matText
+  +'。到首頁「🎒 裝備庫」裝備與強化，強化要答對該科題目喔！</div></div>';
+}
+function enhanceCost(it){
+ if(it.plus>=GEAR_PLUS_MAX)return null;
+ var cost={stone:2+it.plus};
+ cost[it.subj]=1+Math.floor(it.plus/3);
+ if(it.plus>=7)cost.star=1;
+ return cost;
+}
+function canAfford(cost){
+ var mats=ensureGear().mats;
+ return Object.keys(cost).every(function(k){return (mats[k]|0)>=cost[k];});
+}
+function costText(cost){
+ var mats=ensureGear().mats;
+ return Object.keys(cost).map(function(k){
+  var ok=(mats[k]|0)>=cost[k];
+  return '<span style="'+(ok?"":"color:#c0392b;font-weight:900")+'">'
+   +GEAR_MATS[k].icon+GEAR_MATS[k].name+" "+(mats[k]|0)+"/"+cost[k]+"</span>";
+ }).join("・");
+}
+function gearCardHTML(it,hero){
+ var rar=GEAR_RARITY[it.rarity],worn=gearWornBy(it.uid);
+ var match=hero&&it.subj===hero.subj;
+ return '<div class="gearcard" style="border-color:'+rar.color+'">'
+  +'<div class="ghead"><span class="gic">'+GEAR_SLOTS[it.slot].icon+"</span>"
+  +'<b style="color:'+rar.color+'">'+esc(it.name)
+  +(it.plus?' <span class="gplus">+'+it.plus+"</span>":"")+"</b></div>"
+  +'<div class="gmeta">'+rar.name+"・"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name
+  +(match?'・<b style="color:#69a84f">科目契合 +25%</b>':"")
+  +(worn?"・"+heroById(worn).name+"裝備中":"")+"</div>"
+  +'<div class="gstats">'+gearStatText(it,hero?hero.subj:null)+"</div>"
+  +'<div class="gbtns">'
+  +(hero&&worn!==hero.id?'<button type="button" data-gear-equip="'+it.uid+'">裝備給'
+    +hero.name+"</button>":"")
+  +(worn=== (hero&&hero.id)?'<button type="button" data-gear-unequip="'
+    +it.uid+'">卸下</button>':"")
+  +(it.plus<GEAR_PLUS_MAX?'<button type="button" data-gear-enhance="'
+    +it.uid+'">🔨 強化</button>':'<span class="gmax">已滿級 +10</span>')
+  +(!worn?'<button type="button" data-gear-dismantle="'+it.uid+'">分解</button>':"")
+  +"</div></div>";
+}
+function renderGear(){
+ var box=$("gearBody");if(!box||!progress)return;
+ var g=ensureGear();
+ if(!gearSelHero||!heroById(gearSelHero))gearSelHero=selectedId||team[0]||"cn";
+ var hero=heroById(gearSelHero),st=heroStats(hero),bonus=heroGearBonus(hero);
+ var matsHtml=Object.keys(GEAR_MATS).map(function(k){
+  return '<span class="matchip">'+GEAR_MATS[k].icon+" "+GEAR_MATS[k].name
+   +" <b>"+(g.mats[k]|0)+"</b></span>";}).join("");
+ var heroChips=HEROES.map(function(h){
+  return '<button type="button" class="gearhero'+(h.id===hero.id?" sel":"")
+   +'" data-gear-hero="'+h.id+'" style="border-color:'+SUBJ[h.subj].color+'">'
+   +h.name+(team.indexOf(h.id)>=0?"⭐":"")+"<small>"+SUBJ[h.subj].name
+   +" Lv."+heroLevel(h.id)+"</small></button>";}).join("");
+ var slotsHtml=Object.keys(GEAR_SLOTS).map(function(slot){
+  var it=equippedGear(hero.id,slot);
+  return '<div class="gearslot"><h4>'+GEAR_SLOTS[slot].icon+" "
+   +GEAR_SLOTS[slot].name+"</h4>"
+   +(it?gearCardHTML(it,hero)
+     :'<div class="gearempty">尚未裝備<br><small>從下方背包選一件'
+       +GEAR_SLOTS[slot].name+"裝上</small></div>")
+   +"</div>";}).join("");
+ var bag=g.bag.filter(function(it){
+  return gearFilter==="all"||it.slot===gearFilter;})
+  .slice().sort(function(a,b){
+   return b.rarity-a.rarity||b.plus-a.plus;});
+ var filters=[["all","全部"],["weapon","⚔️ 武器"],["armor","🛡️ 防具"],
+  ["charm","🔮 飾品"]].map(function(f){
+   return '<button type="button" class="gearfilter'
+    +(gearFilter===f[0]?" sel":"")+'" data-gear-filter="'+f[0]+'">'
+    +f[1]+"</button>";}).join("");
+ box.innerHTML=
+  '<div class="sect"><h3>🧱 強化素材</h3><div class="matchips">'+matsHtml+"</div>"
+  +'<p class="gearhint">戰鬥勝利掉素材與裝備（魔王、首通必掉裝備，連續 5 場沒掉下一場保底）。'
+  +"強化要答對裝備科目的題目，答錯不扣素材。裝備裝對科目，效果 +25%。</p></div>"
+  +'<div class="sect"><h3>👥 選擇英雄（⭐＝上場中）</h3><div class="gearheroes">'
+  +heroChips+"</div>"
+  +'<div class="gearherostats"><b>'+hero.title+"・"+hero.name+"</b>（"
+  +SUBJ[hero.subj].name+"）生命 "+st.hp+"・攻擊 "+st.atk+"・防禦 "+st.def
+  +'<br><small>裝備加成：攻擊 +'+Math.round(bonus.atk*100)+"%・生命 +"
+  +Math.round(bonus.hp*100)+"%・防禦 +"+bonus.def+"・暴擊 +"
+  +Math.round(bonus.crit*100)+"%・聚氣 +"+Math.round(bonus.energy*100)
+  +"%・治療 +"+Math.round(bonus.heal*100)+"%</small></div>"
+  +'<div class="gearslots">'+slotsHtml+"</div></div>"
+  +'<div class="sect"><h3>🎒 背包（'+g.bag.length+" / "+GEAR_BAG_MAX+"）</h3>"
+  +'<div class="gearfilterrow">'+filters+"</div>"
+  +(bag.length?'<div class="geargrid">'+bag.map(function(it){
+      return gearCardHTML(it,hero);}).join("")+"</div>"
+    :'<div class="gearempty">背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！'
+      +"魔王關和第一次通關必掉一件。</div>")
+  +"</div>";
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-hero]"),
+  function(b){b.addEventListener("click",function(){
+   gearSelHero=b.getAttribute("data-gear-hero");sfx("click");renderGear();});});
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-filter]"),
+  function(b){b.addEventListener("click",function(){
+   gearFilter=b.getAttribute("data-gear-filter");sfx("click");renderGear();});});
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-equip]"),
+  function(b){b.addEventListener("click",function(){
+   equipGear(gearSelHero,b.getAttribute("data-gear-equip"));});});
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-unequip]"),
+  function(b){b.addEventListener("click",function(){
+   unequipGear(b.getAttribute("data-gear-unequip"));});});
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-enhance]"),
+  function(b){b.addEventListener("click",function(){
+   startEnhance(b.getAttribute("data-gear-enhance"));});});
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-dismantle]"),
+  function(b){b.addEventListener("click",function(){
+   dismantleGear(b.getAttribute("data-gear-dismantle"));});});
+}
+function equipGear(heroId,uid){
+ var it=gearByUid(uid),hero=heroById(heroId);
+ if(!it||!hero)return;
+ var g=ensureGear(),worn=gearWornBy(uid);
+ if(worn&&g.equipped[worn])delete g.equipped[worn][it.slot];
+ if(!g.equipped[heroId])g.equipped[heroId]={};
+ g.equipped[heroId][it.slot]=uid;
+ saveProgress();sfx("stamp");
+ toast("⚔️ "+hero.name+" 裝備了「"+it.name+"」"
+  +(it.subj===hero.subj?"，科目契合效果 +25%！":"！"));
+ renderGear();renderRoster();renderPrepPanel();
+}
+function unequipGear(uid){
+ var it=gearByUid(uid),worn=gearWornBy(uid);
+ if(!it||!worn)return;
+ delete ensureGear().equipped[worn][it.slot];
+ saveProgress();sfx("click");
+ toast("已卸下「"+it.name+"」。");
+ renderGear();renderRoster();renderPrepPanel();
+}
+function dismantleGear(uid){
+ var it=gearByUid(uid);
+ if(!it||gearWornBy(uid))return;
+ var val=gearDismantleValue(it);
+ var valText=Object.keys(val).map(function(k){
+  return GEAR_MATS[k].icon+GEAR_MATS[k].name+" ×"+val[k];}).join("・");
+ askConfirm("確定要分解「"+esc(it.name)
+  +(it.plus?" +"+it.plus:"")+"」嗎？<br>可以換到："+valText
+  +"<br><small>分解後裝備會消失，無法復原。</small>","分解",function(){
+   var g=ensureGear();
+   g.bag=g.bag.filter(function(b){return b.uid!==uid;});
+   addGearMats(g.mats,val);
+   saveProgress();sfx("stamp");
+   toast("🧱 分解完成，獲得 "+valText);
+   renderGear();});
+}
+/* ---- 答題強化 ---- */
+function pickEnhanceQuestion(subj){
+ var grade=[3,4,5,6].indexOf(progress.grade)>=0?progress.grade:3;
+ var pool=((QUESTIONS[grade]&&QUESTIONS[grade][subj])||QUESTIONS[3][subj])
+  .filter(function(q){return Array.isArray(q.o)&&q.o.length>=2
+   &&(!q.t||q.t==="choice"||q.t==="tf"||q.t==="fill"||q.t==="scene");});
+ var raw=pool[Math.floor(Math.random()*pool.length)];
+ var opts=raw.o.map(function(t,i){return{text:t,right:i===raw.a};});
+ for(var i=opts.length-1;i>0;i--){
+  var j=Math.floor(Math.random()*(i+1)),tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;}
+ return{raw:raw,opts:opts,subj:subj,grade:grade};
+}
+function startEnhance(uid){
+ var it=gearByUid(uid);
+ if(!it||it.plus>=GEAR_PLUS_MAX)return;
+ gearEnhUid=uid;
+ renderEnhanceQuestion();
+ $("gearEnhModal").classList.add("open");
+}
+function renderEnhanceQuestion(){
+ var it=gearByUid(gearEnhUid);
+ if(!it){$("gearEnhModal").classList.remove("open");return;}
+ var cost=enhanceCost(it),afford=canAfford(cost);
+ gearEnhQ=pickEnhanceQuestion(it.subj);
+ var rar=GEAR_RARITY[it.rarity];
+ $("gearEnhBody").innerHTML=
+  '<div class="big">🔨 強化「'+esc(it.name)+"」 +"+it.plus+" → +"+(it.plus+1)+"</div>"
+  +'<p class="gearhint" style="text-align:center">'+rar.name+"・"
+  +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"｜目前 "+gearStatText(it,null)
+  +"<br>強化後 "+gearStatText({slot:it.slot,subj:it.subj,rarity:it.rarity,
+    plus:it.plus+1,special:it.special},null)
+  +((it.plus+1===5||it.plus+1===10)?"<br>⭐ 這是里程碑強化，有額外效果！":"")
+  +"<br>需要素材："+costText(cost)+"</p>"
+  +(afford
+   ?'<p style="font-weight:900;text-align:center">答對一題'+SUBJ[it.subj].name
+     +"題，就能完成強化！答錯不扣素材，可以看解說換一題再試。</p>"
+     +'<div class="gearq">'+esc(gearEnhQ.raw.q)+"</div>"
+     +'<div class="gearopts">'+gearEnhQ.opts.map(function(o,i){
+        return '<button type="button" data-enh-opt="'+i+'">'
+         +esc(o.text)+"</button>";}).join("")+"</div>"
+     +'<div id="gearEnhFeed"></div>'
+   :'<p style="font-weight:900;text-align:center;color:#c0392b">素材還不夠，'
+     +"打贏戰鬥蒐集素材再來強化吧！（魔王會掉星輝碎片）</p>")
+  +'<div class="qbtns"><button type="button" class="cbtn" id="gearEnhClose" '
+  +'style="font-size:16px">先不強化</button></div>';
+ $("gearEnhClose").addEventListener("click",function(){
+  $("gearEnhModal").classList.remove("open");sfx("click");});
+ Array.prototype.forEach.call(
+  $("gearEnhBody").querySelectorAll("[data-enh-opt]"),function(b){
+   b.addEventListener("click",function(){
+    answerEnhance(+b.getAttribute("data-enh-opt"));});});
+}
+function answerEnhance(idx){
+ var it=gearByUid(gearEnhUid),q=gearEnhQ;
+ if(!it||!q)return;
+ var feed=$("gearEnhFeed");
+ if(!q.opts[idx].right){
+  recordWrong(it.subj,{q:q.raw.q,o:q.raw.o,a:q.raw.a,h:q.raw.h,e:q.raw.e,
+   t:q.raw.t||"choice",grade:q.grade,u:q.raw.u,d:q.raw.d});
+  reportAnswer(it.subj,"fail",q.raw.t||"choice");
+  sfx("wrong");
+  feed.innerHTML='<div class="gearfeed wrong">💦 答錯了，素材沒有被扣掉，別擔心！'
+   +"<br>正確答案：<b>"+esc(q.raw.o[q.raw.a])+"</b>"
+   +(q.raw.e?"<br>"+esc(q.raw.e):"")
+   +"<br><small>這題已收進錯題本，之後複習答對有雙倍獎勵。</small></div>"
+   +'<div class="qbtns"><button type="button" class="castbtn" '
+   +'id="gearEnhRetry">換一題再試</button></div>';
+  Array.prototype.forEach.call(
+   $("gearEnhBody").querySelectorAll("[data-enh-opt]"),function(b){
+    b.disabled=true;});
+  $("gearEnhRetry").addEventListener("click",function(){
+   sfx("click");renderEnhanceQuestion();});
+  return;
+ }
+ var cost=enhanceCost(it);
+ if(!canAfford(cost)){renderEnhanceQuestion();return;}
+ var g=ensureGear();
+ Object.keys(cost).forEach(function(k){g.mats[k]-=cost[k];});
+ it.plus++;g.enhances=(g.enhances|0)+1;
+ gainMastery(it.subj);
+ reportAnswer(it.subj,"first",q.raw.t||"choice");
+ saveProgress();sfx("levelup");
+ feed.innerHTML='<div class="gearfeed right">🎉 答對了！「'+esc(it.name)
+  +"」強化成功，現在是 <b>+"+it.plus+"</b>！"
+  +"<br>"+gearStatText(it,null)+"</div>"
+  +'<div class="qbtns">'
+  +(it.plus<GEAR_PLUS_MAX
+   ?'<button type="button" class="castbtn" id="gearEnhNext">繼續強化 +'
+     +(it.plus+1)+"（再答一題）</button>":"")
+  +'<button type="button" class="cbtn" id="gearEnhDone" '
+  +'style="font-size:16px">完成</button></div>';
+ Array.prototype.forEach.call(
+  $("gearEnhBody").querySelectorAll("[data-enh-opt]"),function(b){
+   b.disabled=true;});
+ var next=$("gearEnhNext");
+ if(next)next.addEventListener("click",function(){
+  sfx("click");renderEnhanceQuestion();});
+ $("gearEnhDone").addEventListener("click",function(){
+  $("gearEnhModal").classList.remove("open");sfx("click");
+  renderGear();renderRoster();renderPrepPanel();});
+ renderGear();
+}
+
 function $(id){return document.getElementById(id);}
 
 /* ============ 升級・熟練度（進度存本機瀏覽器） ============ */
@@ -3524,7 +4037,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -3579,8 +4092,8 @@ function loadProgress(){
    }
   }else lastGoodSaveRaw=raw;
   if(saveNotice)setTimeout(function(){toast(saveNotice);},1600);
-  /* 只取等級・熟練度・佈陣；舊存檔的背包/裝備/材料資料直接忽略，
-     並在下方 saveProgress 時一併清除，不報錯。 */
+  /* 只取已知欄位並逐項驗證；v69 起背包/裝備/素材用 cleanGear 驗證後保留，
+     更舊存檔沒有 gear 欄位時自動給空背包，不影響進度。 */
   progress={heroes:{},mastery:{},
    wrongBook:Array.isArray(d.wrongBook)?d.wrongBook.filter(function(w){
      return w&&typeof w.q==="string"&&SUBJ[w.subj]&&Array.isArray(w.o);})
@@ -3749,6 +4262,7 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
+   gear:cleanGear(d.gear),
    statsTotal:(d.statsTotal&&typeof d.statsTotal==="object")?{
      answered:d.statsTotal.answered|0,firstRight:d.statsTotal.firstRight|0,
      maxCombo:d.statsTotal.maxCombo|0,revengeWins:d.statsTotal.revengeWins|0,
@@ -7917,7 +8431,7 @@ function makeUnits(){
    hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef, /* 卷卷詩心鼓舞 */
    bond:bd,range:h.range,speed:h.speed*0.88,
    cd:h.cd*(1-passiveVal(h.id,"haste"))*(petNow.id==="math2"?1/1.08:1),cdT:0.4+i*0.15, /* 八算八手快算 */
-   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(1+passiveVal(h.id,"energy"))*(1+bd.energy)
+   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
     *(petNow.id==="cn"?1.08:1)*(1+wEnergy),fullNotified:false,castCount:0,
    atkBuffT:0,atkBuffMul:1,weakenT:0,vulnT:0,
    face:1,atkDirX:0.89,atkDirY:0.45,hx:1,hy:0,moving:false,walkPhase:Math.random()*6,atkAnim:0,hurtT:0,chantT:0,stunT:0,
@@ -8267,7 +8781,7 @@ function applyDamage(src,dst,raw,isSkill){
  var counter=src&&SUBJ[src.subj].beats===dst.subj;
  var crit=false;
  if(!isSkill&&src&&src.side==="hero"&&src.hero
-    &&Math.random()<passiveVal(src.hero.id,"crit")+(selectedPet().id==="math"?0.06:0)){crit=true;raw*=1.6;}
+    &&Math.random()<passiveVal(src.hero.id,"crit")+gearVal(src.hero.id,"crit")+(selectedPet().id==="math"?0.06:0)){crit=true;raw*=1.6;}
  if(!isSkill&&src&&src.side==="enemy"&&src.kind==="sniper"
     &&Math.random()<0.22){crit=true;raw*=1.5;} /* 星瞳狙擊獸：狙擊暴擊 */
  var counterMul=counter?1.5*(1+(src&&src.hero?passiveVal(src.hero.id,"counter"):0)):1;
@@ -8849,6 +9363,7 @@ function grantRewards(win){
    best:progress.levels.stars[L.idx],newUnlock:newUnlock,
    acc:accEff,aliveHeroes:aliveHeroes,totalStars:totalStars(),diff:diffKey()};
  }
+ var gearDrop=grantGearDrops(win,{boss:!!(L&&L.boss)||bossRushMode||(eventMode&&eventStage===2),firstClear:!!(levelResult&&levelResult.prevBest===0),eliteKilled:battleElites.killed||0,regionSubj:curRegion().subj,chapter:L?L.chapter:1});
  var battleReport=recordBattleReport(win,total,right,levelResult);
  var newHeroes=collectHeroUnlocks();
  saveProgress();renderStarChip();renderWrongBadge();
@@ -8872,7 +9387,7 @@ function grantRewards(win){
   coop:coopActive?{players:JSON.parse(JSON.stringify(coopBattle||freshCoopBattle())),
    grades:coopSettings().grades.slice(),bonus:coopBonus,
    bonusExp:coopBonus?effectiveExp(coopBonus):0}:null,
-  difficulty:diffKey(),affection:affWin,report:battleReport,
+  difficulty:diffKey(),affection:affWin,report:battleReport,gear:gearDrop,
   cards:battleCards.slice(),
   elite:{seen:battleElites.seen||0,killed:battleElites.killed||0,
    affixes:(battleElites.affixes||[]).slice(),
@@ -8941,7 +9456,7 @@ function renderEndRewards(){
        :r.level.idx===24?"<br>🎉 第一章 25 關打完了！到地圖切換「第二章」繼續冒險！":""))
    +"</div></div>";
  }
- $("endRewards").innerHTML=starBlock
+ $("endRewards").innerHTML=starBlock+gearDropHTML(r.gear)
   +'<div class="rewardsect"><h3>⭐ 經驗與升級'
   +'（全隊 '+(r.win?"勝利":"參戰")+' +'+r.teamExp+'）</h3>'+expRows
   +((r.newHeroes&&r.newHeroes.length)?'<div class="rewardnote" style="background:#d9efc8;border:2px solid #69a84f;border-radius:10px;padding:6px 10px">🎉 新英雄解鎖：'
@@ -9894,7 +10409,7 @@ function castSkill(u,power,revengeMul){
    var hurtAllies=allies.filter(function(t){return t.hero;})
     .sort(function(a,b){return a.hp/a.maxHp-b.hp/b.maxHp;});
    var ht=hurtAllies[0]||u;
-   var hAmt=Math.round(skill.power*power*(1+passiveVal(h.id,"heal")));
+   var hAmt=Math.round(skill.power*power*(1+passiveVal(h.id,"heal")+gearVal(h.id,"heal")));
    ht.hp=Math.min(ht.maxHp,ht.hp+hAmt);
    ht.shield+=Math.round(hAmt*passiveVal(h.id,"healshield"));
    heroBattleStat(h.id).heal+=hAmt
@@ -9920,7 +10435,7 @@ function castSkill(u,power,revengeMul){
     effects.push({kind:"rain",rainKind:"spark",items:items,
      color:"#a8e88a",t:0,dur:1.05});})();
    allies.forEach(function(t){
-    var amt=Math.round(skill.power*power*(1+passiveVal(h.id,"heal")));
+    var amt=Math.round(skill.power*power*(1+passiveVal(h.id,"heal")+gearVal(h.id,"heal")));
     t.hp=Math.min(t.maxHp,t.hp+amt);
     t.shield+=Math.round(amt*passiveVal(h.id,"healshield"));
     heroBattleStat(h.id).heal+=amt
@@ -10205,6 +10720,8 @@ $("nextBtn").addEventListener("click",function(){
  selectLevel(L.idx+1);startBattle();});
 $("endPrepBtn").addEventListener("click",function(){
  $("endModal").classList.remove("open");resetToPrep();});
+$("endGearBtn").addEventListener("click",function(){
+ $("endModal").classList.remove("open");resetToPrep();showView("gear");});
 
 
 /* ============ 家長學習報告（今日／累計，本機保存，舊存檔相容） ============ */
@@ -13355,7 +13872,7 @@ function renderGuide(){
    首頁只放隊伍預覽、今日建議與大按鈕入口，每頁有返回首頁。 */
 var appView="home";
 var VIEW_LABEL={home:"🏠 首頁",prep:"戰前佈陣",team:"👥 英雄編隊",
- modes:"🎯 練習與挑戰",collect:"🎁 今日任務與收集",battle:"自動戰鬥中"};
+ modes:"🎯 練習與挑戰",collect:"🎁 今日任務與收集",gear:"🎒 裝備庫",battle:"自動戰鬥中"};
 function sectOf(id){var el=$(id);return el?el.closest(".sect"):null;}
 function moveTo(el,parent){if(el&&parent)parent.appendChild(el);}
 function viewForElement(el){
@@ -13363,6 +13880,7 @@ function viewForElement(el){
  if(el.closest("#pageTeam"))return"team";
  if(el.closest("#pageModes"))return"modes";
  if(el.closest("#pageCollect"))return"collect";
+ if(el.closest("#pageGear"))return"gear";
  if(el.closest("#homeView"))return"home";
  return"prep";
 }
@@ -13392,6 +13910,7 @@ function showView(v){
  if(hb)hb.classList.toggle("hidden",v==="home"||v==="battle");
  if(phase==="prep"&&VIEW_LABEL[v])$("phaseLabel").textContent=VIEW_LABEL[v];
  if(v==="home")renderHome();
+ if(v==="gear")renderGear();
  requestAnimationFrame(fitCanvas);
  if(v==="prep"&&progress&&!progress.tutorialSeen
   &&typeof tutIndex!=="undefined"&&tutIndex<0){
