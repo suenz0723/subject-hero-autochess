@@ -8238,6 +8238,7 @@ function drawNamePlates(sorted){
    if(!hit)break;
    y+=h+2;
   }
+  y=Math.min(y,(ctx.canvas?ctx.canvas.height:9999)-13);
   placed.push({x:px,y:y,w:w});
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px-w/2,y-h/2,w,h,h/2);else ctx.rect(px-w/2,y-h/2,w,h);
@@ -8319,7 +8320,7 @@ function drawUnit(u){
   if(u.elite&&ELITE_AFFIXES[u.elite]){
    var ea2=ELITE_AFFIXES[u.elite];
    var etag=ea2.icon+ea2.name;
-   ctx.font="900 10.5px 'Noto Sans TC',sans-serif";
+   ctx.font="900 12.5px 'Noto Sans TC',sans-serif";
    ctx.textBaseline="middle";
    var etw=ctx.measureText(etag).width+10;
    var ety=py+54;
@@ -8448,10 +8449,14 @@ function drawPet(){
   ctx.fillText(pet.icon,px,py-18-jump);
  }
  ctx.restore();
- ctx.font="900 13.5px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
- ctx.lineWidth=4;ctx.strokeStyle="rgba(255,250,240,0.92)";
+ ctx.font="900 13.5px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
  var nm=pet.icon+" "+pet.name+"・"+pet.passive;
- ctx.strokeText(nm,px,py+34);ctx.fillStyle="#4a3428";ctx.fillText(nm,px,py+34);
+ var pw=ctx.measureText(nm).width+16;
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(px-pw/2,py+24,pw,20,10);else ctx.rect(px-pw/2,py+24,pw,20);
+ ctx.fillStyle="rgba(255,246,220,0.94)";ctx.fill();
+ ctx.strokeStyle=SUBJ[pet.subj].color;ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#4a3428";ctx.fillText(nm,px,py+34.5);
 }
 /* 天氣環境粒子：畫在地板上、人物之下，低透明度不遮人物 */
 var WEATHER_PTS=[];
