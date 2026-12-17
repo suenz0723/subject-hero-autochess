@@ -1249,7 +1249,8 @@ body[data-view="modes"] .layout,body[data-view="collect"] .layout,
 body[data-view="gear"] .layout{display:none}
 body.in-battle .appview{display:none!important}
 body.in-battle .layout{display:grid}
-.layout{grid-template-columns:minmax(0,1fr) 362px}
+.layout{grid-template-columns:minmax(0,1fr) 288px}
+.prepsect summary{font-weight:900;font-size:15px;cursor:pointer;padding:4px 0;list-style:none}.prepsect summary::before{content:"▸ "}.prepsect[open] summary::before{content:"▾ "}
 .lvinfo b{font-size:18px}.lvinfo .meta,.lvinfo .bossnote{font-size:14px}
 .prepquick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:11px}
 .prepquick button{background:#fff;border:2.5px solid var(--line);border-radius:14px;
@@ -5858,18 +5859,7 @@ function renderPrepPanel(){
     +'<div class="meta">不算關卡進度，敵人隨隊伍平均等級成長。想冒險就點首頁「🗺 關卡地圖」選關！</div>';
    $("startBtn").textContent="⚔ 開始練習戰";
   }
-  var wth2=currentWeather();
-  $("levelInfo").innerHTML+='<div class="meta">🎓 題目年級：'
-   +(examMode?("📝 考試衝刺固定出"+GRADE_LABEL[examSel.grade]
-      +examSubjName(examSel.subj)+"題（不倒數）")
-     :unitMode?("🎯 單元練習固定出"+GRADE_LABEL[unitSel.grade]+SUBJ[unitSel.subj].name
-      +"「"+esc(unitSel.unit)+"」單元題"+(coopOn()?"（親子共玩輪流作答，題目同單元）":""))
-     :coopOn()?"👥 親子共玩輪流答題（玩家 1 "+GRADE_LABEL[coopGrade(0)]
-     +"・玩家 2 "+GRADE_LABEL[coopGrade(1)]+"，依作答者年級出題）"
-     :GRADE_LABEL[progress.grade])
-   +'（點首頁「🎓 設定」可更換，高年級經驗較多）・難度：'+diffOf().icon+" "+diffOf().name
-   +'（本頁「難度選擇」可更換，會保存）・🧪 試玩版全開放</div>'
-   +'<div class="weatherline">'+wth2.icon+" 天氣地形：<b>"+r.name+"・"+wth2.name+"</b>——"+wth2.desc+"</div>";
+  $("levelInfo").innerHTML+='<div class="meta">🎓 '+GRADE_LABEL[progress.grade]+'・難度 '+diffOf().icon+" "+diffOf().name+"</div>";
   renderStarChip();renderWrongBadge();renderTitleChip();renderDaily();if(typeof appView!=="undefined"&&appView==="home"&&typeof renderHome==="function")renderHome();renderGradeLabel();renderBondPanel();renderPetPanel();renderWeatherHud();
   if(typeof renderPresets==="function")renderPresets();
   if(typeof renderReportHistory==="function")renderReportHistory();
@@ -14251,6 +14241,19 @@ function showView(v){
  },true);
  showView("home");
 })();
+/* 佈陣側欄收合：戰場為主，介紹文字點標題才展開 */
+(function(){
+ Array.prototype.forEach.call(document.querySelectorAll("#prepPanel .sect"),function(sec){
+  var h=sec.querySelector("h3");if(!h)return;
+  var det=document.createElement("details");det.className="prepsect";
+  var sum=document.createElement("summary");sum.textContent=h.textContent;
+  det.appendChild(sum);
+  Array.prototype.slice.call(sec.childNodes).forEach(function(n){
+   if(n!==h)det.appendChild(n);});
+  sec.innerHTML="";sec.appendChild(det);
+ });
+})();
+
 
 /* 啟動 */
 applyAudioSettings(); /* 先反映已保存的靜音狀態（音樂等第一次點擊才開始） */
