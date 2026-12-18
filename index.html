@@ -1734,6 +1734,10 @@ body.in-battle .layout{display:grid}
 .seasontask{display:flex;align-items:center;gap:8px;padding:3px 8px;margin:3px 0}
 .seasontask .claimbtn{min-height:32px;padding:4px 12px}
 .seasoncard .claimbtn{min-height:36px}
+/* v170 季節活動橫跨兩欄 */
+.modesgrid>*:has(.seasoncard){grid-column:1/-1}
+.seasoncard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center}
+.seasoncard .shead{grid-column:1/-1}
 </style>
 </head>
 <body>
