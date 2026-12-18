@@ -14762,7 +14762,7 @@ function renderHome(){
  ht.innerHTML=teamHeroes().map(function(h){
   return '<span class="homeface"><span class="hface" style="border-color:'
    +SUBJ[h.subj].color+'">'+portraitHTML(h,false)+'</span><small>'
-   +h.name+' Lv.'+progress.heroes[h.id].lv+'</small></span>';}).join("");
+   +h.name+'<br>Lv.'+progress.heroes[h.id].lv+'</small></span>';}).join("");
  var pb=$("playerBar");
  if(pb)pb.innerHTML='<span>👤 '+esc(typeof playerName==="function"?playerName():"遊客")+'</span>'
   +'<button type="button" onclick="backToCover()">回封面</button>';
