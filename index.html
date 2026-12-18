@@ -3986,7 +3986,7 @@ function renderGear(){
   +'</small><br><button type="button" class="cbtn" id="gearBestBtn">✨ 一鍵裝備最佳</button></div>' 
   +'<div class="gearslots">'+slotsHtml+"</div></div>"
   +'<div class="sect"><h3>🎒 背包（'+g.bag.length+" / "+GEAR_BAG_MAX+"）</h3>"
-  +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成（3 件同稀有度→高一級）</button></div>'
+  +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成（3 件同稀有度→高一級）</button><button type="button" class="gearfilter" id="gearCleanBtn">🧹 分解全部普通裝備</button></div>'
   +(bag.length?'<div class="geargrid">'+bag.map(function(it){
       return gearCardHTML(it,hero);}).join("")+"</div>"
     :'<div class="gearempty">背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！'
@@ -4009,6 +4009,7 @@ function renderGear(){
    startEnhance(b.getAttribute("data-gear-enhance"));});});
  var fb=$("gearFuseBtn");if(fb)fb.addEventListener("click",fuseGear);
  var bb=$("gearBestBtn");if(bb)bb.addEventListener("click",equipBestGear);
+ var cb=$("gearCleanBtn");if(cb)cb.addEventListener("click",cleanCommonGear);
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-dismantle]"),
   function(b){b.addEventListener("click",function(){
    dismantleGear(b.getAttribute("data-gear-dismantle"));});});
@@ -4066,6 +4067,21 @@ function equipBestGear(){
  saveProgress();sfx("stamp");
  toast(changed?"✨ "+hero.name+" 已換上最佳裝備（"+changed+" 件）":"已經是最佳裝備了！");
  renderGear();renderRoster();renderPrepPanel();
+}
+function cleanCommonGear(){
+ var g=ensureGear();
+ var pool=g.bag.filter(function(it){
+  return it.rarity===0&&!it.plus&&!gearWornBy(it.uid);});
+ if(!pool.length){toast("沒有可分解的普通裝備（未裝備、未強化）。");return;}
+ askConfirm("分解 "+pool.length+" 件普通裝備換素材嗎？<br><small>已裝備或已強化的不會被分解。</small>","分解",function(){
+  var g2=ensureGear(),gain={};
+  pool.forEach(function(it){
+   var v=gearDismantleValue(it);
+   Object.keys(v).forEach(function(k){gain[k]=(gain[k]||0)+v[k];});});
+  var uids=pool.map(function(it){return it.uid;});
+  g2.bag=g2.bag.filter(function(b){return uids.indexOf(b.uid)<0;});
+  addGearMats(g2.mats,gain);saveProgress();sfx("stamp");
+  toast("🧹 分解完成，素材入袋！");renderGear();});
 }
 function fuseGear(){
  var g=ensureGear();
