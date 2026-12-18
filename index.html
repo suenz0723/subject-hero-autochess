@@ -14630,7 +14630,7 @@ function renderHome(){
    +SUBJ[h.subj].color+'">'+portraitHTML(h,false)+'</span><small>'
    +h.name+' Lv.'+progress.heroes[h.id].lv+'</small></span>';}).join("");
  var pb=$("playerBar");
- if(pb)pb.innerHTML='<span>👤 '+esc(playerName())+'</span>'
+ if(pb)pb.innerHTML='<span>👤 '+esc(typeof playerName==="function"?playerName():"遊客")+'</span>'
   +'<button type="button" onclick="backToCover()">回封面</button>';
  var sb=$("startBtn");
  $("homePrepSub").textContent="目前："
