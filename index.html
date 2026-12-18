@@ -4308,18 +4308,15 @@ function gearDropHTML(drop){
  }
  return '<div class="rewardsect gearsect"><h3>🎁 掉寶</h3>'
   +choiceHtml
-  +(itemHtml||(choiceHtml?"":'<div class="rewardnote">這次沒有掉裝備，素材照樣入袋！'
-    +"（連續 5 場沒掉，下一場勝利必掉一件）</div>"))
+  +itemHtml
   +(drop.pity?'<div class="rewardnote">🍀 保底觸發：連續沒掉裝備，這場必掉一件！</div>':"")
   +(drop.autoDismantled?'<div class="rewardnote">背包滿了（'+GEAR_BAG_MAX
     +' 件），新裝備自動分解成素材。</div>':"")
   +(function(){var wt=progress.weekTrack;
     if(!wt||wt.key!==weekKeyNow())return"";
     var next=[20,50,100].filter(function(m){return wt.right<m;})[0];
-    return '<div class="rewardnote">🏆 答對里程碑：本週 '+wt.right+" 題"
-     +(next?"，再 "+(next-wt.right)+" 題領 "+(next/10)+" 顆強化石":"，本週里程碑全達成！")+"</div>";})()
-  +'<div class="rewardnote">🧱 素材入袋：'+matText
-  +'。到首頁「🎒 裝備庫」裝備與強化，強化要答對該科題目喔！</div></div>';
+    return next?'<div class="rewardnote">🏆 本週答對 '+wt.right+"／"+next+" 題</div>":"";})()
+  +'<div class="rewardnote">🧱 '+matText+"</div></div>";
 }
 function enhanceCost(it){
  if(it.plus>=GEAR_PLUS_MAX)return null;
