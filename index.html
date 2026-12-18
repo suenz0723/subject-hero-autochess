@@ -1421,7 +1421,7 @@ body.in-battle .layout{display:grid}
  <div id="homeView" class="appview" aria-label="首頁">
   <img class="home-cover" id="homeCover" width="1792" height="816" fetchpriority="high" alt="科目英雄自走棋封面：五位英雄與標題">
   <script>/* 封面三版（15 位英雄分三組）：在圖片載入前就選好，只下載一張、不閃爍；不與上次重複 */
-  (function(){var covers=["assets/cover-keyvisual-v113-20261218-0908-b7d2.webp","assets/cover-keyvisual-v114b-20261218-0912-c5e9.webp","assets/cover-keyvisual-v114c-20261218-0912-d8a1.webp"];
+  (function(){var covers=["assets/cover-keyvisual-v114b-20261218-0912-c5e9.webp","assets/cover-keyvisual-v114c-20261218-0912-d8a1.webp"];
   var last=-1;try{last=parseInt(localStorage.getItem("subjectHeroLastCover"),10);}catch(e){}
   var i=Math.floor(Math.random()*covers.length);
   if(covers.length>1&&i===last)i=(i+1+Math.floor(Math.random()*(covers.length-1)))%covers.length;
