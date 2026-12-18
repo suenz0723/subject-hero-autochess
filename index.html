@@ -3848,18 +3848,22 @@ function chooseGearDrop(i){
  renderEndRewards();
 }
 function bestUpgradeHero(it){
+ if(gearWornBy(it.uid))return null;
  var cands=teamHeroes().map(function(h){
   var d=it.slot==="necklace"
    ?(equippedGear(h.id,"necklace")?null:1)
    :gearUpgradeDiff(it,h);
   return{h:h,d:d};}).filter(function(c){return c.d!==null&&c.d>0.5;});
  cands.sort(function(a,b){
-  var aa=it.affinity===a.h.id?1:0,bb=it.affinity===b.h.id?1:0;
+  var aa=(it.affinity===a.h.id?2:0)+(it.subj===a.h.subj?1:0);
+  var bb=(it.affinity===b.h.id?2:0)+(it.subj===b.h.subj?1:0);
   return bb-aa||b.d-a.d;});
  return cands.length?cands[0].h:null;}
 function equipDropGear(uid,heroId,btn){
  equipGear(heroId,uid);
- if(btn){btn.disabled=true;btn.textContent="✅ 已裝備";}}
+ var worn=gearWornKey(uid);
+ if(btn&&worn&&worn.heroId===heroId){
+  btn.disabled=true;btn.textContent="✅ 已裝備";}}
 function gearDropHTML(drop){
  if(!drop)return"";
  var matText=Object.keys(drop.mats).map(function(k){
@@ -3874,10 +3878,13 @@ function gearDropHTML(drop){
    +"</small></span>"
    +(rare?'<span class="raretag" style="color:'+rar.color+'">✨ '
      +(it.rarity>=3?"傳說掉寶！":"史詩掉寶！")+"</span>":"")
-   +(function(){var bh=bestUpgradeHero(it);
+   +(function(){var worn=gearWornKey(it.uid);
+     if(worn)return'<span style="margin-left:auto;font-weight:900">✅ 已裝備給'
+      +heroById(worn.heroId).name+"</span>";
+     var bh=bestUpgradeHero(it);
      return bh?'<button type="button" class="cbtn" style="margin-left:auto" '
       +'onclick="equipDropGear(\''+it.uid+"','"+bh.id+'\',this)">▲ 直接裝備給'
-      +bh.name+"</button>":"";})()
+      +bh.name+(it.slot==="necklace"?"（空欄）":"")+"</button>":"";})()
    +"</div>";}).join("");
  var choiceHtml="";
  if(drop.choice&&drop.choice.length&&!drop.choiceDone){
@@ -3985,7 +3992,7 @@ function renderGear(){
    var pg=$("pageGear");
    if(!pg||pg.offsetParent===null)return;
    var em=$("gearEnhModal");
-   if(em&&em.classList.contains("open")){renderGear();return;}
+   if(em&&em.classList.contains("open")){gearNewClearTimer=setTimeout(arguments.callee,10000);return;}
    var g=ensureGear(),changed=false;
    g.bag.forEach(function(it){if(it.isNew){it.isNew=false;changed=true;}});
    if(changed){saveProgress();
