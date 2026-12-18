@@ -1741,6 +1741,12 @@ body.in-battle .layout{display:grid}
 /* v172 季節頁籤用滿寬度 */
 .modesgrid>.seasoncard{grid-column:1/-1;width:100%}
 .seasoncard{width:100%;box-sizing:border-box}
+/* v173 答題彈窗固定大小，答前答後不跳動 */
+#qModal .qbox{width:min(1120px,96vw);height:min(94dvh,840px);box-sizing:border-box}
+#qModal .qgrid{height:100%}
+#qModal .qgrid>div:last-child{display:flex;flex-direction:column;min-height:0}
+#qModal .qfeed{flex:1;min-height:0;overflow:hidden}
+#qModal .qbtns{margin-top:auto}
 </style>
 </head>
 <body>
