@@ -3791,7 +3791,7 @@ function grantGearDrops(win,ctx){
   g.pity=0;
   var subj=(ctx.regionSubj&&Math.random()<0.6)?ctx.regionSubj
    :Object.keys(SUBJ)[Math.floor(Math.random()*5)];
-  var it=makeGearItem(subj,!!ctx.boss,ctx.chapter||1);
+  var it=makeGearItem(subj,!!ctx.boss,ctx.chapter||1);it.isNew=true;
   if(g.bag.length>=GEAR_BAG_MAX){
    addGearMats(out.mats,gearDismantleValue(it));
    out.autoDismantled=1;
@@ -3851,7 +3851,7 @@ function gearCardHTML(it,hero){
  var match=hero&&it.subj===hero.subj&&it.slot!=="necklace";
  return '<div class="gearcard" style="border-color:'+rar.color+'">'
   +'<div class="ghead"><span class="gic">'+GEAR_SLOTS[it.slot].icon+"</span>"
-  +'<b style="color:'+rar.color+'">'+esc(it.name)
+  +'<b style="color:'+rar.color+'">'+(it.isNew?'<span style="background:#cf5a44;color:#fff;border-radius:6px;padding:0 5px;font-size:11px">NEW</span> ':"")+esc(it.name)
   +(it.plus?' <span class="gplus">+'+it.plus+"</span>":"")+"</b></div>"
   +'<div class="gmeta">'+rar.name+"・"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name
   +(match?'・<b style="color:#69a84f">同科目 +25%</b>':"")
@@ -3961,7 +3961,7 @@ function equipGear(heroId,uid){
  var key=it.slot;
  if(it.slot==="ring")
   key=!g.equipped[heroId].ring1?"ring1":!g.equipped[heroId].ring2?"ring2":"ring1";
- g.equipped[heroId][key]=uid;
+ g.equipped[heroId][key]=uid;it.isNew=false;
  saveProgress();sfx("stamp");
  toast("⚔️ "+hero.name+" 裝備了「"+it.name+"」（"+GEAR_KEY_LABEL[key]+"）"
   +(it.slot==="ring"&&it.affinity===heroId?"，專屬加成啟動！💍"
