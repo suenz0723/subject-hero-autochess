@@ -6011,11 +6011,13 @@ function renderBondPanel(){
    +'<small>'+x.desc+'</small></span>'
    +'<span class="bondtag'+(x.on?"":" off")+'">'+(x.on?"✅ 生效中":"未啟動")+'</span></div>';
  }).join("");
- $("bondHeroLine").innerHTML="⭐ 目前啟動 <b>"+bd.activeCount+" / "+bd.list.length
-  +" 種羈絆</b>，開戰自動套用：<br>"
-  +heroes.map(function(h){
-    return (JOB_ICON[JOB_OF[h.id]]||"")+h.name+"（"+SUBJ[h.subj].name+"・"+JOB_OF[h.id]
-     +"）"+bondBonusText(bd.per[h.id]);}).join("<br>");
+ var groups={};
+ heroes.forEach(function(h){var t=bondBonusText(bd.per[h.id]);
+  (groups[t]=groups[t]||[]).push(h.name);});
+ $("bondHeroLine").innerHTML="⭐ 羈絆 <b>"+bd.activeCount+" / "+bd.list.length+"</b>　"
+  +Object.keys(groups).map(function(t){
+    return (groups[t].length===heroes.length?"全隊":groups[t].join("、"))+"："+t;
+   }).join("；");
  /* 相剋與站位提示 */
  var specs=currentEnemySpecs(),tips=[];
  var wth=currentWeather();
