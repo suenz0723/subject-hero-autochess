@@ -3793,7 +3793,13 @@ function grantGearDrops(win,ctx){
   var subj=(ctx.regionSubj&&Math.random()<0.6)?ctx.regionSubj
    :Object.keys(SUBJ)[Math.floor(Math.random()*5)];
   var it=makeGearItem(subj,!!ctx.boss,ctx.chapter||1);it.isNew=true;
-  if(g.bag.length>=GEAR_BAG_MAX){
+  if(ctx.boss&&g.bag.length<GEAR_BAG_MAX){
+   out.choice=[it];
+   for(var ci=0;ci<2;ci++){
+    var cs=Object.keys(SUBJ)[Math.floor(Math.random()*5)];
+    var cit=makeGearItem(cs,true,ctx.chapter||1);cit.isNew=true;
+    out.choice.push(cit);}
+  }else if(g.bag.length>=GEAR_BAG_MAX){
    addGearMats(out.mats,gearDismantleValue(it));
    out.autoDismantled=1;
   }else{
@@ -3802,6 +3808,19 @@ function grantGearDrops(win,ctx){
  }else g.pity=(g.pity|0)+1;
  addGearMats(g.mats,out.mats);
  return out;
+}
+function chooseGearDrop(i){
+ if(!lastRewards||!lastRewards.gear||!lastRewards.gear.choice
+  ||lastRewards.gear.choiceDone)return;
+ var it=lastRewards.gear.choice[i];if(!it)return;
+ var g=ensureGear();
+ if(g.bag.length>=GEAR_BAG_MAX){toast("背包滿了，先分解一些裝備再選。");return;}
+ g.bag.push(it);g.drops=(g.drops|0)+1;
+ lastRewards.gear.choiceDone=true;
+ lastRewards.gear.items=[it];
+ saveProgress();sfx("levelup");
+ toast("🎁 帶走「"+it.name+"」！");
+ renderEndRewards();
 }
 function gearDropHTML(drop){
  if(!drop)return"";
@@ -3814,9 +3833,20 @@ function gearDropHTML(drop){
    +rar.color+'">'+rar.name+"・"+esc(it.name)+"</b><small>"
    +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"｜"+gearStatText(it,null)
    +"</small></span></div>";}).join("");
+ var choiceHtml="";
+ if(drop.choice&&drop.choice.length&&!drop.choiceDone){
+  choiceHtml='<div class="rewardnote"><b>👑 魔王掉寶三選一，選一件帶走：</b></div>'
+   +drop.choice.map(function(it,i){
+    var rar=GEAR_RARITY[it.rarity];
+    return '<button type="button" class="cbtn" style="display:block;width:100%;margin:4px 0;text-align:left" onclick="chooseGearDrop('+i+')">'
+     +GEAR_SLOTS[it.slot].icon+" "+rar.name+"・"+esc(it.name)+"（"
+     +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"） "+gearStatText(it,null)+"</button>";
+   }).join("");
+ }
  return '<div class="rewardsect gearsect"><h3>🎁 掉寶</h3>'
-  +(itemHtml||'<div class="rewardnote">這次沒有掉裝備，素材照樣入袋！'
-    +"（連續 5 場沒掉，下一場勝利必掉一件）</div>")
+  +choiceHtml
+  +(itemHtml||(choiceHtml?"":'<div class="rewardnote">這次沒有掉裝備，素材照樣入袋！'
+    +"（連續 5 場沒掉，下一場勝利必掉一件）</div>"))
   +(drop.pity?'<div class="rewardnote">🍀 保底觸發：連續沒掉裝備，這場必掉一件！</div>':"")
   +(drop.autoDismantled?'<div class="rewardnote">背包滿了（'+GEAR_BAG_MAX
     +' 件），新裝備自動分解成素材。</div>':"")
