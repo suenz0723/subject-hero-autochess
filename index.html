@@ -51,7 +51,7 @@ img.img-fallback{object-fit:contain;background:#f3ead2}
 #banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);pointer-events:none;
  font-size:clamp(26px,5.2vw,52px);font-weight:900;color:#fff;letter-spacing:.08em;text-align:center;
  text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 6px 0 rgba(74,52,40,.4);
- opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
 #banner.show{animation:bannerpop 1.5s ease forwards}
 @keyframes bannerpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-3deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(1deg)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 .dock{display:flex;gap:8px;margin-top:8px;align-items:stretch;flex:none}
@@ -305,7 +305,7 @@ img.img-fallback{object-fit:contain;background:#f3ead2}
  .endstats{grid-template-columns:repeat(3,1fr)}
  .portrait{width:180px;height:176px}
  .cutin-char{height:82%;max-width:96%;left:0;right:0;bottom:6%}
- .cutin-ring{left:-16%;bottom:16%;width:64vw;height:64vw}
+ .cutin-ring{left:-16%;bottom:16%;width:64vw;height:64vw;margin-left:0}
  .cutin-name{right:4%;bottom:11%}
  .cutin-name .skill{white-space:normal}
  .exprow{font-size:13px}
@@ -1221,6 +1221,10 @@ body.a11y-touch .guidecat,body.a11y-touch .guideitem,body.a11y-touch .roadstep{m
 .gearfilter.sel{background:var(--gold)}
 .geardrop{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:8px;text-align:left}
 .geardrop small{display:block;font-weight:800;opacity:.85;margin-top:2px}
+.geardrop.rare{animation:rareGlow 1.1s ease-in-out 3}
+.geardrop .raretag{margin-left:auto;font-weight:900;white-space:nowrap}
+@keyframes rareGlow{0%,100%{box-shadow:0 0 0 rgba(255,190,60,0)}50%{box-shadow:0 0 22px 4px rgba(255,190,60,.75)}}
+@media(prefers-reduced-motion:reduce){.geardrop.rare{animation:none}}
 .gearq{background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:14px;font-size:18px;font-weight:900;line-height:1.6;text-align:center;margin:10px 0}
 .gearopts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .gearopts button{background:#fff;border:2.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-weight:900;color:var(--ink);cursor:pointer;min-height:52px}
@@ -1386,6 +1390,13 @@ body.in-battle .layout{display:grid}
  #soundBtn{flex:none}
  .phase{font-size:14px;padding:7px 13px}
  .topbar .tbtn{padding:7px 11px;font-size:14px}
+ .rcard{grid-template-columns:1fr;grid-template-rows:auto auto auto;text-align:center;padding:5px 3px 6px;column-gap:0}
+ .rcard .face{grid-row:auto;margin:0 auto}
+ .rcard .nm{font-size:12px;margin-top:2px}
+ .rcard .sub{display:none}
+ .fbtn,.wearbtn,.kfam button,.claimbtn,.unitpracticebtn,.gbtns button,.guidecat,.roadstep{min-height:44px}
+ .prepsect summary{padding:10px 0}
+ .chant .portrait{width:150px;height:147px}
 }
 
 </style>
@@ -3828,11 +3839,15 @@ function gearDropHTML(drop){
   return GEAR_MATS[k].icon+GEAR_MATS[k].name+" ×"+drop.mats[k];}).join("・");
  var itemHtml=drop.items.map(function(it){
   var rar=GEAR_RARITY[it.rarity];
-  return '<div class="geardrop" style="border-color:'+rar.color+'">'
+  var rare=it.rarity>=2;
+  return '<div class="geardrop'+(rare?" rare":"")+'" style="border-color:'+rar.color+'">'
    +'<span class="gic">'+GEAR_SLOTS[it.slot].icon+'</span><span><b style="color:'
    +rar.color+'">'+rar.name+"・"+esc(it.name)+"</b><small>"
    +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"｜"+gearStatText(it,null)
-   +"</small></span></div>";}).join("");
+   +"</small></span>"
+   +(rare?'<span class="raretag" style="color:'+rar.color+'">✨ '
+     +(it.rarity>=3?"傳說掉寶！":"史詩掉寶！")+"</span>":"")
+   +"</div>";}).join("");
  var choiceHtml="";
  if(drop.choice&&drop.choice.length&&!drop.choiceDone){
   choiceHtml='<div class="rewardnote"><b>👑 魔王掉寶三選一，選一件帶走：</b></div>'
@@ -10737,8 +10752,8 @@ function castSkill(u,power,revengeMul){
   u.invulnT=Math.max(u.invulnT||0,necklaceValue(u.neck));
   addFloater(u.gx,u.gy-0.55,"🔔 金鐘無敵！","#e9b949",26);
  }
- u.energy=(comboRings.length
-  &&["heal","heal1","shield","buff"].indexOf(skill.type)<0)?15:0;
+ u.energy=comboRings.length
+  ?(["heal","heal1","shield","buff"].indexOf(skill.type)>=0?8:15):0;
  u.fullNotified=false;u.castCount++;u.chantT=1.15;u.castAnim=1.15;
  effects=effects.filter(function(e){return !e.qmark;});
  phase="casting";castTimer=1.35;setPhaseUI();skillGate=5.5;
