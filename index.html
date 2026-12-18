@@ -1707,6 +1707,14 @@ body.in-battle .layout{display:grid}
 .passrow{margin-bottom:0}
 .dailyrow b{font-size:16px}
 .passrow b{font-size:16px}
+/* v164 家長報告 bar 縮短並排一屏 */
+.repexport{display:flex;align-items:center;gap:12px;padding:8px 14px}
+.repexportbtns{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#reportBody .rewardsect{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-content:start}
+#reportBody .rewardsect>h3,#reportBody .rewardsect>.rewardnote{grid-column:1/-1}
+.reprow{padding:6px 10px;margin:0}
+.repgrid{gap:8px}
+.repcard{padding:8px}
 </style>
 </head>
 <body>
