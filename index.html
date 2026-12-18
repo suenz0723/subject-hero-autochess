@@ -1979,7 +1979,7 @@ body.in-battle .layout{display:grid}
      <div id="presetCard"></div>
     </div>
     <div class="sect">
-     <h3>英雄編隊（上場 5 人）</h3>
+     <h3>英雄編隊（上場 1–5 人）</h3>
      <div id="swapHint"></div>
      <div id="teamList"></div>
     </div>
@@ -6255,7 +6255,7 @@ function renderTeamList(){
   var act;
   if(!un)act='<button class="act" disabled>🔒 ⭐'+h.unlockStars+'</button>';
   else if(inTeam&&swapArm)act='<button class="act arm" data-swapout="'+h.id+'">換下</button>';
-  else if(inTeam)act='<button class="act" disabled>上場中</button>';
+  else if(inTeam)act='<button class="act arm" data-remove="'+h.id+'">上場中・換下</button>';
   else act='<button class="act rest" data-swapin="'+h.id+'">'
    +(swapArm===h.id?"取消":"上場")+'</button>';
   return '<div class="herorow'+(h.id===selectedId?" sel":"")+(un?"":" locked")+'">'
@@ -6270,8 +6270,23 @@ function renderTeamList(){
  Array.prototype.forEach.call(el.querySelectorAll("[data-swapin]"),function(b){
   b.addEventListener("click",function(){
    var id=b.getAttribute("data-swapin");
+   if(team.length<5){
+    team.push(id);swapArm=null;selectedId=id;
+    saveProgress();sfx("levelup");resetToPrep();
+    toast("⭐ "+heroById(id).name+" 上場！目前 "+team.length+" 人。");
+    return;}
    swapArm=(swapArm===id)?null:id;
    selectedId=id;sfx("click");renderRoster();renderPrepPanel();
+  });
+ });
+ Array.prototype.forEach.call(el.querySelectorAll("[data-remove]"),function(b){
+  b.addEventListener("click",function(){
+   var id=b.getAttribute("data-remove");
+   if(team.length<=1){toast("至少要 1 位英雄上場喔！");return;}
+   team=team.filter(function(x){return x!==id;});
+   swapArm=null;selectedId=id;
+   saveProgress();sfx("click");resetToPrep();
+   toast("💤 "+heroById(id).name+" 先休息。目前 "+team.length+" 人，經驗由上場者平分。");
   });
  });
  Array.prototype.forEach.call(el.querySelectorAll("[data-swapout]"),function(b){
@@ -10245,8 +10260,9 @@ function grantRewards(win){
  teamExpBase+=streakBonus;
  /* 本場結算後換精英種子：下一場佈陣預告重新抽詞綴 */
  progress.eliteSeed=(Math.imul(eliteSeedBase(),1103515245)+12345)>>>0;
- var teamExp=effectiveExp(teamExpBase); /* 結算顯示實際入帳（含難度/夥伴倍率） */
- teamHeroes().forEach(function(h){gainExp(h.id,teamExpBase);});
+ var perHeroExp=Math.round(teamExpBase*5/Math.max(1,team.length));
+ var teamExp=effectiveExp(perHeroExp); /* 經驗總量固定，由上場者平分：人越少每人越多 */
+ teamHeroes().forEach(function(h){gainExp(h.id,perHeroExp);});
  var affWin=null;
  if(win){affWin={amt:3,unlocked:[]};
   teamHeroes().forEach(function(h){
