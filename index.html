@@ -939,7 +939,8 @@ body.a11y-font1 .opt{font-size:21px;padding:16px 14px}
 body.a11y-font1 .chipbtn{font-size:21px}body.a11y-font1 .qfeed{font-size:18px}
 body.a11y-font1 .qhow{font-size:16.5px}body.a11y-font1 .skillbtn b{font-size:17px}
 body.a11y-font1 .skillbtn small{font-size:13.5px}body.a11y-font1 .counter{font-size:16px}
-body.a11y-font1 .rcard .nm{font-size:15.5px}body.a11y-font1 .rcard .sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.a11y-font1 .rcard .nm{font-size:15.5px}body.a11y-font1 .rcard.full{outline:3px solid var(--gold);box-shadow:0 0 14px rgba(255,190,60,.8)}
+.rcard .sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.a11y-font1 .qbox{font-size:16px}body.a11y-font1 #tutorialCard p{font-size:17.5px}
 body.a11y-font1 .storytext{font-size:19px}
 /* 字體大小：特大 */
@@ -5804,7 +5805,7 @@ function renderRoster(){
   var hpPct=u?Math.max(0,u.hp/u.maxHp*100):100, enPct=u?Math.min(100,u.energy):0;
   var rec=progress.heroes[h.id];
   var expPct=rec.lv>=MAX_LV?100:Math.min(100,rec.exp/expNeed(rec.lv)*100);
-  return '<button class="rcard'+(h.id===selectedId?" sel":"")+(u&&u.hp<=0?" dead":"")+'" data-hero="'+h.id+'" aria-label="選擇'+h.title+'">'
+  return '<button class="rcard'+(h.id===selectedId?" sel":"")+(u&&u.hp<=0?" dead":"")+(enPct>=100?" full":"")+'" data-hero="'+h.id+'" aria-label="選擇'+h.title+'">'
    +'<div class="face">'+portraitHTML(h,false)+'</div>'
    +'<div class="nm">'+h.name+' Lv.'+rec.lv+'</div><div class="sub">'+h.title+'・射程'+h.range+'</div>'
    +'<div class="bars"><div class="bar hp"><i style="width:'+hpPct+'%"></i></div>'
