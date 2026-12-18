@@ -1226,6 +1226,7 @@ body.a11y-touch .guidecat,body.a11y-touch .guideitem,body.a11y-touch .roadstep{m
 .geardrop .raretag{margin-left:auto;font-weight:900;white-space:nowrap}
 @keyframes rareGlow{0%,100%{box-shadow:0 0 0 rgba(255,190,60,0)}50%{box-shadow:0 0 22px 4px rgba(255,190,60,.75)}}
 @media(prefers-reduced-motion:reduce){.geardrop.rare{animation:none}}
+@media(max-width:640px){.geardrop{flex-wrap:wrap}.geardrop .raretag{white-space:normal;margin-left:36px}}
 .gearq{background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:14px;font-size:18px;font-weight:900;line-height:1.6;text-align:center;margin:10px 0}
 .gearopts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .gearopts button{background:#fff;border:2.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-weight:900;color:var(--ink);cursor:pointer;min-height:52px}
@@ -1427,7 +1428,7 @@ body.in-battle .layout{display:grid}
   var i=Math.floor(Math.random()*covers.length);
   if(covers.length>1&&i===last)i=(i+1+Math.floor(Math.random()*(covers.length-1)))%covers.length;
   try{localStorage.setItem("subjectHeroLastCover",String(i));}catch(e){}
-  var el=document.getElementById("homeCover");el.srcset=covers[i].replace(".webp","-900.webp")+" 900w, "+covers[i]+" 1792w";el.sizes="(max-width:640px) 100vw, 1100px";el.src=covers[i];el.onerror=function(){el.onerror=null;el.removeAttribute("srcset");el.src=covers[0];};})();</script>
+  var el=document.getElementById("homeCover");el.srcset=covers[i].replace(".webp","-900.webp")+" 900w, "+covers[i]+" 1792w";el.sizes="(max-width:640px) 100vw, 1100px";el.src=covers[i];el.onerror=function(){el.removeAttribute("srcset");el.onerror=function(){el.onerror=null;if(i!==0)el.src=covers[0];};el.src=covers[i];};})();</script>
   <div class="home-hero">
    <div class="home-teamwrap">
     <div class="home-teamlabel">⭐ 目前上場隊伍</div>
@@ -3961,7 +3962,7 @@ function renderGear(){
  var bag=g.bag.filter(function(it){
   return gearFilter==="all"||it.slot===gearFilter;})
   .slice().sort(function(a,b){
-   return b.rarity-a.rarity||b.plus-a.plus;});
+   return (b.isNew?1:0)-(a.isNew?1:0)||b.rarity-a.rarity||b.plus-a.plus;});
  var filters=[["all","全部"],["weapon","⚔️ 武器"],["armor","🛡️ 防具"],
   ["ring","💍 戒指"],["necklace","📿 項鍊"]].map(function(f){
    return '<button type="button" class="gearfilter'
