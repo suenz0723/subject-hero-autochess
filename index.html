@@ -1545,7 +1545,7 @@ body.in-battle .layout{display:grid}
   <aside class="panel">
    <div id="prepPanel">
     <div class="prepquick"><button type="button" data-nav="team">👥 編隊</button><button type="button" id="prepMapBtn">🗺 關卡地圖</button><button type="button" id="prepGradeBtn">🎓 年級設定</button></div>
-    <div class="lvinfo" id="levelInfo"></div><div style="font-size:12.5px;opacity:.85">📚 隊伍共學：等級較低的英雄會跟上隊伍，不用每隻重練。</div><div id="teamPower" style="font-size:13px;font-weight:900;margin-top:4px"></div>
+    <div class="lvinfo" id="levelInfo"></div><div style="font-size:12.5px;opacity:.85">📚 隊伍共學：等級較低的英雄會跟上隊伍，不用每隻重練。</div><div id="teamPower" style="font-size:13px;font-weight:900;margin-top:4px"></div><button type="button" class="cbtn" onclick="autoFormation()">🧭 一鍵最佳站位（近戰前排・遠程後排）</button>
     <div class="sect"><h3>🌟 戰前祝福（三選一・只限下一場）</h3>
      <div id="relicRow" style="display:flex;gap:6px;flex-wrap:wrap">
       <button type="button" class="cbtn" onclick="chooseRelic('atk')">⚔ 力量祝福<br><small>全隊攻擊 +8%</small></button>
@@ -5862,6 +5862,13 @@ function renderTeamList(){
     +heroById(outId).name+" 先休息。");
   });
  });
+}
+function autoFormation(){
+ var heroes=teamHeroes().slice().sort(function(a,b){return a.range-b.range;});
+ var slots=[[5,4],[4,3],[5,6],[2,4],[1,5]];
+ heroes.forEach(function(h,i){prep[h.id].pos=slots[i].slice();});
+ saveProgress();makeUnits();renderRoster();renderPrepPanel();
+ sfx("stamp");toast("🧭 已排好站位：近戰前排、遠程後排！");
 }
 function renderPrepPanel(){
  var h=heroById(selectedId),p=prep[h.id],st=heroStats(h),s=SUBJ[h.subj];
