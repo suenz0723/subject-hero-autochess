@@ -1633,6 +1633,9 @@ body.in-battle .layout{display:grid}
 #mapBody .region h3{margin:0 0 6px;font-size:19px}
 #mapBody .path{display:flex;justify-content:space-between;padding:0 4%}
 .chaptabs{margin:8px 0}
+/* v152 上場英雄金框標示 */
+.gearhero.fielded{background:#fff3d6;box-shadow:inset 0 0 0 2.5px var(--gold)}
+.gearhero.sel{outline:3px solid #cf5a44;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -4248,8 +4251,9 @@ function renderGear(){
    +" <b>"+(g.mats[k]|0)+"</b></span>";}).join("");
  var heroChips=HEROES.map(function(h){
   return '<button type="button" class="gearhero'+(h.id===hero.id?" sel":"")
+   +(team.indexOf(h.id)>=0?" fielded":"")
    +'" data-gear-hero="'+h.id+'" style="border-color:'+SUBJ[h.subj].color+'">'
-   +h.name+(team.indexOf(h.id)>=0?"⭐":"")+"<small>"+SUBJ[h.subj].name
+   +h.name+"<small>"+SUBJ[h.subj].name
    +" Lv."+heroLevel(h.id)+"</small></button>";}).join("");
  var slotsHtml=GEAR_EQUIP_KEYS.map(function(key){
   var it=equippedGear(hero.id,key);
@@ -4273,7 +4277,7 @@ function renderGear(){
  box.innerHTML=
   '<div class="sect"><h3>🧱 強化素材</h3><div class="matchips">'+matsHtml+"</div>"
     +"</div>"
-  +'<div class="sect"><h3>👥 選擇英雄（⭐＝上場中）</h3><div class="gearheroes">'
+  +'<div class="sect"><h3>👥 選擇英雄（金框＝上場中）</h3><div class="gearheroes">'
   +heroChips+"</div>"
   +'<div class="gearherostats"><b>'+hero.title+"・"+hero.name+"</b>（"
   +SUBJ[hero.subj].name+"）生命 "+st.hp+"・攻擊 "+st.atk+"・防禦 "+st.def
