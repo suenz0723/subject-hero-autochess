@@ -5782,7 +5782,7 @@ function renderPrepPanel(){
   var special=towerMode||examMode||bossRushMode||challengeMode||eventMode;
   var drop=special?"🎁 勝利掉素材與裝備"
    :L&&L.boss?"🎁 魔王關：勝利必掉裝備＋星輝碎片"
-   :L&&!(progress.stars&&progress.stars[currentLevel])?"🎁 首次通關必掉裝備！"
+   :L&&!(progress.levels&&progress.levels.stars&&progress.levels.stars[currentLevel])?"🎁 首次通關必掉裝備！"
    :"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）";
   el.innerHTML="⚔ 隊伍基礎戰力 "+pw+"<br>"+drop;})();
  $("selPortrait").className="portrait";
