@@ -3909,7 +3909,17 @@ function gearCardHTML(it,hero){
   +'<div class="gmeta">'+rar.name+"・"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name
   +(match?'・<b style="color:#69a84f">同科目 +25%</b>':"")
   +(worn?"・"+heroById(worn).name+"裝備中":"")+"</div>"
-  +'<div class="gstats">'+gearStatText(it,hero?hero.subj:null)+"</div>"
+  +'<div class="gstats">'+gearStatText(it,hero?hero.subj:null)
+  +(function(){if(!hero||worn===hero.id||it.slot==="necklace")return"";
+    var key=it.slot==="ring"?"ring1":it.slot;
+    var cur=equippedGear(hero.id,key);
+    var score=function(x){var t=gearStats(x,hero.subj);
+     return t.atk*100+t.hp*100+t.def*2+t.crit*100+t.energy*100+t.heal*100;};
+    if(!cur)return' <b style="color:#69a84f">▲ 裝上變強</b>';
+    var d=score(it)-score(cur);
+    return d>0.5?' <b style="color:#69a84f">▲ 比目前強</b>'
+     :d<-0.5?' <span style="opacity:.6">▼ 比目前弱</span>':"";})()
+  +"</div>"
   +'<div class="gbtns">'
   +(hero&&worn!==hero.id?'<button type="button" data-gear-equip="'+it.uid+'">裝備給'
     +hero.name+"</button>":"")
