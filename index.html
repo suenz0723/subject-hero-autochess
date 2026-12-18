@@ -5776,13 +5776,15 @@ function renderPrepPanel(){
  var h=heroById(selectedId),p=prep[h.id],st=heroStats(h),s=SUBJ[h.subj];
  (function(){var el=$("teamPower");if(!el)return;
   var pw=teamHeroes().reduce(function(a,x){var t=heroStats(x);
-   return a+t.hp+t.atk*8+t.def*20;},0);
+   var hb=(progress.heroBuffs&&progress.heroBuffs[x.id])||{};
+   return a+Math.round((t.hp*(1+0.03*(hb.hp|0))+t.atk*8*(1+0.03*(hb.atk|0))+t.def*20));},0);
   var L=LEVELS[currentLevel];
-  var drop=L&&L.boss?"🎁 魔王關：勝利必掉裝備＋星輝碎片"
-   :"🎁 勝利掉素材，裝備約 35%（連續 5 場沒掉必掉）";
-  var ep=0;try{ep=currentEnemySpecs().reduce(function(a,e){
-   return a+(e.hp||0)+(e.atk||0)*8;},0);}catch(err){}
-  el.innerHTML="⚔ 隊伍戰力 "+pw+(ep?"　敵方約 "+ep:"")+"<br>"+drop;})();
+  var special=towerMode||examMode||bossRushMode||challengeMode||eventMode;
+  var drop=special?"🎁 勝利掉素材與裝備"
+   :L&&L.boss?"🎁 魔王關：勝利必掉裝備＋星輝碎片"
+   :L&&!(progress.stars&&progress.stars[currentLevel])?"🎁 首次通關必掉裝備！"
+   :"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）";
+  el.innerHTML="⚔ 隊伍基礎戰力 "+pw+"<br>"+drop;})();
  $("selPortrait").className="portrait";
  $("selPortrait").innerHTML=portraitHTML(h,true);
  $("selName").textContent=h.title+"・"+h.name;
