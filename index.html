@@ -1403,9 +1403,42 @@ body.in-battle .layout{display:grid}
  .chant .portrait{width:150px;height:147px}
 }
 
+/* v133 封面登入＋單畫面選單 */
+#coverGate{position:fixed;inset:0;z-index:200;background:#1d2a3a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#coverGate.hide{display:none}
+#gateCover{width:min(1100px,96vw);max-height:58dvh;object-fit:cover;border:3px solid var(--line);border-radius:20px;box-shadow:0 10px 0 rgba(0,0,0,.35)}
+.gatecard{background:var(--panel);border:3px solid var(--line);border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.35);padding:16px 20px;width:min(520px,94vw);text-align:center}
+.gatecard h1{margin:0 0 10px;font-size:24px}
+.gatecard input{width:100%;box-sizing:border-box;font-size:18px;font-weight:900;text-align:center;padding:12px;border:3px solid var(--line);border-radius:14px;margin-bottom:10px}
+.gaterow{display:flex;gap:10px}
+.gaterow button{flex:1;font-size:18px;font-weight:900;padding:13px 6px;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.gaterow button.primary{background:var(--gold)}
+.gatenote{font-size:13px;font-weight:700;opacity:.75;margin-top:10px}
+#homeView{overflow:hidden}
+.home-cover{display:none}
+.home-hero{padding:10px 16px;margin-bottom:10px}
+.homeface{width:62px}.homeface .hface{width:54px;height:54px}
+.home-menu{gap:10px;grid-auto-rows:1fr}
+.menubtn{min-height:0;padding:10px 14px}
+#playerBar{flex:1;min-width:200px;font-size:17px;font-weight:900;display:flex;gap:12px;align-items:center;justify-content:flex-end}
+#playerBar button{font-weight:900;padding:8px 14px;border:2.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
+@media(max-height:760px){.menubtn .mtx small{display:none}.homeface .hface{width:44px;height:44px}}
 </style>
 </head>
 <body>
+<div id="coverGate" aria-label="封面登入">
+ <img id="gateCover" alt="科目英雄自走棋封面">
+ <div class="gatecard">
+  <h1>科目英雄自走棋</h1>
+  <input id="playerName" maxlength="12" placeholder="輸入玩家名字" autocomplete="off">
+  <div class="gaterow">
+   <button type="button" class="primary" onclick="enterGame(false)">登入進入</button>
+   <button type="button" onclick="enterGame(true)">註冊新玩家</button>
+   <button type="button" onclick="enterGuest()">遊客進入</button>
+  </div>
+  <div class="gatenote">進度保存在這台裝置，換名字不會刪除原進度</div>
+ </div>
+</div>
 <div class="wrap">
  <div class="topbar">
   <button class="tbtn hidden" id="homeBtn" aria-label="回首頁">🏠 首頁</button>
@@ -1436,7 +1469,7 @@ body.in-battle .layout{display:grid}
     <div class="home-teamlabel">⭐ 目前上場隊伍</div>
     <div class="home-team" id="homeTeam"></div>
    </div>
-   <div class="home-suggest" id="homeSuggest"></div>
+   <div id="playerBar"></div>
   </div>
   <nav class="home-menu" aria-label="主選單">
    <button type="button" class="menubtn primary" data-nav="prep">
@@ -5893,7 +5926,7 @@ function renderTeamList(){
  var stars=totalStars();
  $("swapHint").innerHTML=swapArm
   ?"🔄 <b>"+heroById(swapArm).name+"</b> 準備上場：點一位上場英雄的「換下」跟他交換，或再點一次取消。"
-  :"上場 5 人出戰；休息英雄點「上場」再選要換下的人。🧪 試玩版全開放，15 位英雄都能上場（正式版集星解鎖）；星星 ⭐ "+stars+" / 150，紀錄照常保存。";
+  :"";
  el.innerHTML=HEROES.map(function(h){
   var inTeam=team.indexOf(h.id)>=0,un=heroUnlocked(h),rec=progress.heroes[h.id];
   var act;
@@ -5905,8 +5938,7 @@ function renderTeamList(){
   return '<div class="herorow'+(h.id===selectedId?" sel":"")+(un?"":" locked")+'">'
    +'<div class="face">'+portraitHTML(h,false)+'</div>'
    +'<button class="hn" data-pick="'+h.id+'">'+h.title+"・"+h.name+" Lv."+rec.lv
-   +'<small>'+SUBJ[h.subj].name+'屬性・剋'+SUBJ[SUBJ[h.subj].beats].name
-   +'・射程'+h.range+(h.unlockStars?"・正式版 ⭐"+h.unlockStars+" 解鎖（試玩版全開放）":"")+'</small></button>'
+   +'<small>'+SUBJ[h.subj].name+'・射程'+h.range+'</small></button>'
    +act+'</div>';
  }).join("");
  Array.prototype.forEach.call(el.querySelectorAll("[data-pick]"),function(b){
@@ -14564,11 +14596,9 @@ function renderHome(){
   return '<span class="homeface"><span class="hface" style="border-color:'
    +SUBJ[h.subj].color+'">'+portraitHTML(h,false)+'</span><small>'
    +h.name+' Lv.'+progress.heroes[h.id].lv+'</small></span>';}).join("");
- var t=null;try{t=guideToday();}catch(e){}
- $("homeSuggest").innerHTML=(t
-  ?'<b>📌 今日建議：'+t.title+'</b><span>'+t.desc+'</span>':"")
-  +'<span style="display:block;margin-top:6px">😆 '+funnyLine()+'</span>'
-  +'<span style="display:block;margin-top:6px;line-height:1.7">'+learnWeekHTML()+'<br>'+learnRank()+'</span>';
+ var pb=$("playerBar");
+ if(pb)pb.innerHTML='<span>👤 '+esc(playerName())+'</span>'
+  +'<button type="button" onclick="backToCover()">回封面</button>';
  var sb=$("startBtn");
  $("homePrepSub").textContent="目前："
   +(sb?sb.textContent.replace(/^[^一-鿿A-Za-z0-9]+/,""):"開始戰鬥")
@@ -14669,6 +14699,34 @@ if(appView==="home")renderHome();
 requestAnimationFrame(loop);
 /* 啟動後閒置分批預載其餘動作條，換英雄/進新模式時不用等圖 */
 setTimeout(function(){if(typeof idlePreloadSprites==="function")idlePreloadSprites();},2600);
+</script>
+<script>
+function playerName(){
+ try{return localStorage.getItem("subjectHeroPlayer")||"遊客";}catch(e){return "遊客";}}
+function enterGame(isNew){
+ var inp=document.getElementById("playerName");
+ var name=(inp.value||"").trim();
+ if(!name){inp.focus();inp.placeholder="先輸入名字喔";return;}
+ try{localStorage.setItem("subjectHeroPlayer",name);}catch(e){}
+ document.getElementById("coverGate").classList.add("hide");
+ if(typeof renderHome==="function")renderHome();
+ if(typeof sfx==="function")sfx("stamp");}
+function enterGuest(){
+ try{localStorage.setItem("subjectHeroPlayer","遊客");}catch(e){}
+ document.getElementById("coverGate").classList.add("hide");
+ if(typeof renderHome==="function")renderHome();}
+function backToCover(){
+ var inp=document.getElementById("playerName");
+ var n=playerName();inp.value=n==="遊客"?"":n;
+ document.getElementById("coverGate").classList.remove("hide");}
+(function(){
+ var hc=document.getElementById("homeCover"),gc=document.getElementById("gateCover");
+ if(hc&&gc){if(hc.srcset)gc.srcset=hc.srcset;gc.sizes="96vw";gc.src=hc.src;}
+ var n=playerName();
+ if(n&&n!=="遊客")document.getElementById("playerName").value=n;
+ document.getElementById("playerName").addEventListener("keydown",function(e){
+  if(e.key==="Enter")enterGame(false);});
+})();
 </script>
 </body>
 </html>
