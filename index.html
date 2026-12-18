@@ -10565,11 +10565,8 @@ function renderEndRewards(){
    +(r.level.acc>=0.5?"＋答對率過半 ★":"（答對率過半可再拿一星）")
    +(r.level.aliveHeroes>=3?"＋存活 3 人以上 ★":"（存活 3 人以上可再拿一星）")
    +"・總星星 ⭐ "+r.level.totalStars+" / 150</small>"
-   +(r.level.diff==="easy"?"<br><small style='opacity:.8'>🌱 簡單難度單關最多 2 星，用普通／挑戰重玩可補第 3 星。</small>"
-     :r.level.diff==="hard"?"<br><small style='opacity:.8'>🔥 挑戰難度打贏額外 +1 星（最多 3 星），經驗也較多！</small>":"")
-   +(r.level.newUnlock?'<br>🔓 解鎖下一關「'+LEVELS[r.level.idx+1].name+"」！"
-     :(r.level.idx===49?"<br>🎉 第一章＋第二章全部 50 關都打完了，你是雙章大傳說！"
-       :r.level.idx===24?"<br>🎉 第一章 25 關打完了！到地圖切換「第二章」繼續冒險！":""))
+   +""
+   +(r.level.newUnlock?'<br>🔓 解鎖「'+LEVELS[r.level.idx+1].name+"」":"")
    +"</div></div>";
  }
  var buffBlock="";
@@ -10586,63 +10583,35 @@ function renderEndRewards(){
   +'<div class="rewardsect"><h3>⭐ 經驗與升級'
   +'（全隊 '+(r.win?"勝利":"參戰")+' +'+r.teamExp+'）</h3>'+expRows
   +((r.newHeroes&&r.newHeroes.length)?'<div class="rewardnote" style="background:#d9efc8;border:2px solid #69a84f;border-radius:10px;padding:6px 10px">🎉 新英雄解鎖：'
-    +r.newHeroes.join("、")+'！回佈陣在「英雄編隊」換上場吧！</div>':"")
+    +r.newHeroes.join("、")+'</div>':"")
   +((r.unlocks&&r.unlocks.length)?'<div class="rewardnote" style="background:#fff0c4;border:2px solid var(--gold);border-radius:10px;padding:6px 10px">🔓 新技能解鎖：'
     +r.unlocks.map(function(f){return heroById(f.heroId).name+"「"+f.name+"」";}).join("、")
-    +'！回佈陣面板就能選新招上場！</div>':"")
+    +'</div>':"")
   +(r.masteryUps.length?'<div class="rewardnote">🏅 熟練度稱號提升：'
     +r.masteryUps.map(function(m){return m.title;}).join("、")+'</div>':"")
   +((r.revengeWins||r.cleared)?'<div class="rewardnote" style="margin-top:6px;background:#efe4f7;border:2px solid #9a5fd0">📒 本場復仇成功 '
     +r.revengeWins+' 題'
-    +(r.cleared?'，其中 '+r.cleared+' 題連續答對 2 次，已移出錯題本！🎉':'')
-    +'（錯題本還剩 '+(progress.wrongBook||[]).length+' 題待複習）</div>':"")
+    +(r.cleared?'，'+r.cleared+' 題移出錯題本':'')
+    +'</div>':"")
   +((r.achievements&&r.achievements.length)?'<div class="rewardnote" style="margin-top:6px;background:#fff0c4;border:2px solid var(--gold)">🏆 成就達成：'
     +r.achievements.map(function(a){return a.icon+"「"+a.name+"」";}).join("、")
-    +'！到「📖 圖鑑」佩戴稱號吧！</div>':"")
-  +(r.chest?'<div class="rewardnote" style="margin-top:6px;background:#fdf6df;border:2px solid #b07d10">🎁 <b>每日寶箱！</b>今天第一次打贏，強化石 +'+r.chest.stone+'、'+SUBJ[r.chest.ess].name+'精華 +'+r.chest.essN+'</div>':"")
-  +((r.winStreak>=2)?'<div class="rewardnote" style="margin-top:6px">🔥 <b>'+r.winStreak+' 連勝！</b>連勝獎勵全隊經驗 +'+r.streakBonus+'（已含在上方）</div>':"")
-  +((r.elite&&r.elite.seen)?'<div class="rewardnote" style="margin-top:6px;background:#fdf6df;border:2px solid #b07d10">⭐ 精英怪：本場遇見 <b>'
-     +r.elite.seen+' 隻</b>，擊敗 <b>'+r.elite.killed+' 隻</b>'
-     +(r.elite.affixes.length?"（"+r.elite.affixes.map(function(k){
-        return ELITE_AFFIXES[k].icon+ELITE_AFFIXES[k].name;}).join("、")+"）":"")
-     +(r.elite.killed?"，額外全隊經驗 +"+r.elite.bonusExp
-        +" 已含在上方全隊經驗裡！":"。擊敗精英有額外全隊經驗，下次集火它！")
-     +'累積擊敗精英 <b>'+((progress.eliteStats||{}).kills|0)
-     +' 隻</b>，到「📖 圖鑑 → 👹 小怪與精英」看詞綴圖鑑。</div>':"")
-  +((r.cards&&r.cards.length)?'<div class="rewardnote" style="margin-top:6px;background:#efe4f7;border:2px solid #9a7bb8">🃏 本場獲得知識卡 <b>'
-    +r.cards.length+' 張</b>：'
-    +r.cards.map(function(cd){return "「"+esc(cd.title)+"」"
-      +(cd.dup?"（重複）":"（新卡）");}).join("、")
-    +'。總收集 <b>'+cardOwnedCount()+' / 150</b>，回佈陣到「📖 圖鑑 → 🃏 知識卡」翻卡複習、標記熟悉度，集滿單科 30 張還能領全隊 +90 經驗！</div>':"")
-  +(r.challenge?'<div class="rewardnote" style="margin-top:6px;background:#fff3d6;border:2px solid var(--gold)">📅 每日挑戰「'
-     +r.challenge.name+'」'+(r.challenge.win
-       ?(r.challenge.firstWin?"打贏了！上場全隊各 +"+(r.challenge.expAmt||60)+" 經驗獎勵已發放（含難度倍率），明天換新挑戰！":"又打贏了！今天的獎勵已經領過，明天換新挑戰！")
-       :"這次沒打贏，沒關係，調整佈陣再挑戰，或明天換新的！")+'</div>':"")
-  +(r.tower?'<div class="rewardnote" style="margin-top:6px;background:#e7def5;border:2px solid #7a5fa8">🏯 無盡試煉塔：本場通過 <b>'
-     +r.tower.cleared+' 波</b>（打到第 '+r.tower.wave+' 波），最高紀錄通過 <b>'+r.tower.best
-     +' 波</b>。'+(r.tower.win?"收工領獎，爬得好高！":"失敗不扣任何東西，調整增益選擇再爬一次！")+'</div>':"")
-  +(r.bossRush?'<div class="rewardnote" style="margin-top:6px;background:#fbe3da;border:2px solid #c65b4e">👑 魔王連戰：本場連續擊敗 <b>'
-     +r.bossRush.cleared+' / 6 位魔王</b>，最佳成績 <b>'+r.bossRush.best+' 位</b>'
-     +(r.bossRush.cleared>=6?"，六位魔王全破，太傳奇了！🏆"
-       :r.bossRush.quit?"，中途收工依擊敗數領獎，調整編隊再來挑戰下一位！"
-       :"，失敗不扣任何東西，休整好再來挑戰！")
-     +(r.bossRush.wins?"（累積全破 "+r.bossRush.wins+" 次）":"")+'</div>':"")
+    +'</div>':"")
+  +(r.chest?'<div class="rewardnote" style="margin-top:6px;background:#fdf6df;border:2px solid #b07d10">🎁 每日寶箱：強化石 +'+r.chest.stone+'、'+SUBJ[r.chest.ess].name+'精華 +'+r.chest.essN+'</div>':"")
+  +((r.winStreak>=2)?'<div class="rewardnote" style="margin-top:6px">🔥 '+r.winStreak+' 連勝，全隊經驗 +'+r.streakBonus+'</div>':"")
+  +((r.elite&&r.elite.killed)?'<div class="rewardnote" style="margin-top:6px">⭐ 擊敗精英 '+r.elite.killed+' 隻</div>':"")
+  +((r.cards&&r.cards.length)?'<div class="rewardnote" style="margin-top:6px">🃏 知識卡 +'+r.cards.length+' 張（總 '+cardOwnedCount()+' / 150）</div>':"")
+  +(r.challenge?'<div class="rewardnote" style="margin-top:6px">📅 每日挑戰「'+r.challenge.name+'」'+(r.challenge.win?(r.challenge.firstWin?"勝利，全隊各 +"+(r.challenge.expAmt||60)+" 經驗":"勝利"):"未獲勝")+'</div>':"")
+  +(r.tower?'<div class="rewardnote" style="margin-top:6px">🏯 試煉塔通過 '+r.tower.cleared+' 波（最佳 '+r.tower.best+' 波）</div>':"")
+  +(r.bossRush?'<div class="rewardnote" style="margin-top:6px">👑 魔王連戰擊敗 '+r.bossRush.cleared+' / 6 位（最佳 '+r.bossRush.best+' 位）</div>':"")
   +(r.unit?'<div class="rewardsect" style="margin-top:6px"><h3>🎯 單元練習・'
      +GRADE_LABEL[r.unit.grade]+SUBJ[r.unit.subj].name+"「"+esc(r.unit.unit)+"」</h3>"
      +'<div class="rewardnote">本場第一次就答對 <b>'+r.unit.firstRight+" / "+r.unit.asked+" 題"
      +(r.unit.rate===null?"（本場還沒答到題）":"（答對率 <b>"+r.unit.rate+"%</b>）")
-     +"</b>。"+unitAdvice(r.unit.rate,r.unit.asked)
+     +"</b>"
      +'<br><button class="unitpracticebtn" id="endUnitBtn" style="margin-top:8px">🎯 換一個單元練習</button>'
-     +"　<small>或按下方「再練一次同一單元」馬上重打。</small></div></div>":"")
-  +(r.mirror?'<div class="rewardnote" style="margin-top:6px;background:#e3e6f7;border:2px solid #5b6bb8">🪞 鏡像競技場：'
-     +(r.mirror.win?"你打贏了自己的鏡像隊伍，超越自己了！累積打贏鏡像 <b>"+r.mirror.wins+" 次</b>。"
-       :"鏡像這次贏了，沒關係——答對更多題、放出 100% 威力必殺，就能超越自己！")+'</div>':"")
-  +(r.event?'<div class="rewardnote" style="margin-top:6px;background:#fdf3e3;border:2px solid '+r.event.color+'">'
-     +r.event.icon+' 季節活動「'+r.event.name+'」第 '+r.event.stage+' 關「'+r.event.stageName+'」'
-     +(r.event.win?"打贏了！🎉 已通關 <b>"+r.event.clearedCount+" / 3 關</b>"
-        +(r.event.stage===3?"，活動魔王也打倒了，基地紀念裝飾解鎖（試玩版可直接擺）！":"，按下方「下一活動關」繼續挑戰！")
-       :"這次沒打贏，沒關係，調整佈陣再挑戰，失敗不扣任何東西！")
-     +'活動任務進度回佈陣面板「🎉 季節活動」查看與領獎。</div>':"")
+     +"</div></div>":"")
+  +(r.mirror?'<div class="rewardnote" style="margin-top:6px">🪞 鏡像競技場'+(r.mirror.win?"勝利（累積 "+r.mirror.wins+" 勝）":"未獲勝")+'</div>':"")
+  +(r.event?'<div class="rewardnote" style="margin-top:6px">'+r.event.icon+' 季節活動第 '+r.event.stage+' 關'+(r.event.win?"勝利（通關 "+r.event.clearedCount+" / 3）":"未獲勝")+'</div>':"")
   +(r.coop?'<div class="rewardsect" style="margin-top:6px"><h3>👥 親子共玩・雙人成績</h3>'
      +'<div class="coopend">'+r.coop.players.map(function(pp2,i){
         return '<div class="p'+(i+1)+'">'+COOP_PLAYERS[i].icon+" "+COOP_PLAYERS[i].name
@@ -10650,48 +10619,18 @@ function renderEndRewards(){
          +" / "+pp2.asked+" 題</b>・答對共 "+pp2.right+" 題・最高個人連擊 "
          +pp2.maxCombo+"</div>";}).join("")+'</div>'
      +'<div class="rewardnote" style="margin-top:8px">'
-     +(r.coop.bonus?"🤝 合作獎勵達成：兩個人都第一次答對至少 1 題，上場全隊額外 +"
-        +r.coop.bonusExp+" 經驗（已含在上方全隊經驗裡）！一起合作太棒了！"
-       :"🤝 這場還沒拿到合作獎勵：兩個人都第一次答對至少 1 題，全隊額外 +20 經驗（依難度倍率），下一場一起加油！")
+     +(r.coop.bonus?"🤝 合作獎勵：全隊 +"+r.coop.bonusExp+" 經驗":"")
      +'</div></div>':"")
-  +(function(){
-     var pp3=ensurePassport(),cur3=pp3.current;
-     var ready3=PASS_GOALS.filter(function(m){
-      return !cur3.stamped[m.id]&&m.val(cur3.counters)>=m.goal;});
-     var stamped3=PASS_GOALS.filter(function(m){return cur3.stamped[m.id];}).length;
-     if(ready3.length)return '<div class="rewardnote" style="margin-top:6px;background:#fdf6df;border:2px dashed #b07d10">🛂 學習護照週目標完成：'
-      +ready3.map(function(m){return m.icon+m.name;}).join("、")
-      +'！回佈陣面板蓋章領全隊 +10 經驗。</div>';
-     if(stamped3>=PASS_GOALS.length)
-      return '<div class="rewardnote" style="margin-top:6px">🌙 本週學習護照 4 個章集滿了，休息一下，下週再翻新的一頁！</div>';
-     return '<div class="rewardnote" style="margin-top:6px">🛂 學習護照本週進度：'
-      +PASS_GOALS.map(function(m){
-        return m.icon+m.name+" "+Math.min(m.goal,m.val(cur3.counters))+"/"+m.goal
-         +(cur3.stamped[m.id]?"（已蓋章）":"");}).join("・")+'</div>';
-    })()
-  +(r.difficulty&&r.difficulty!=="normal"?'<div class="rewardnote" style="margin-top:6px">本場難度：'
-     +DIFFS[r.difficulty].icon+" "+DIFFS[r.difficulty].name+"（戰鬥經驗 ×"+DIFFS[r.difficulty].exp
-     +(r.difficulty==="easy"?"，單關最多 2 星":"，打贏關卡額外 +1 星")+'）</div>':"")
-  +(r.linkCount?'<div class="rewardnote" style="margin-top:6px;background:#fff3d6;border:2px solid var(--gold)">🌈 本場觸發五星連攜 '
-    +r.linkCount+' 次！五位英雄心意相通，太帥了！</div>':"")
-  +(r.affection?'<div class="rewardnote" style="margin-top:6px;background:#fdeef2;border:2px solid #e0657f">💗 上場勝利：上場英雄好感度各 +'+r.affection.amt
-    +(r.affection.unlocked.length?'，新解鎖小劇場：<b>'+r.affection.unlocked.join("、")+'</b>！到「📖 圖鑑 → 💗 英雄小劇場」看短對話。':'。答對該科題也會增加好感，累積解鎖每位英雄的小劇場！')
-    +'</div>':"")
-  +(r.maxCombo>=2?'<div class="rewardnote" style="margin-top:6px">🔥 本場最高連擊 '
-    +r.maxCombo+'（連續第一次就答對，連擊 3／5／8 有全隊回復獎勵）</div>':"")
-  +(function(){
-     var d=ensureDaily(),ready=d.missions.map(dailyById).filter(function(m){
-      return m&&!d.claimed[m.id]&&m.val(d.counters)>=m.goal;});
-     var allClaimed=d.missions.every(function(id){return d.claimed[id];});
-     if(ready.length)return '<div class="rewardnote" style="margin-top:6px;background:#eef6df;border:2px solid #69a84f;border-radius:10px;padding:6px 10px">🎯 今日小任務完成：'
-      +ready.map(function(m){return m.icon+m.name;}).join("、")
-      +'！回佈陣面板領全隊 +20 經驗。</div>';
-     if(allClaimed)return '<div class="rewardnote" style="margin-top:6px">🌙 今日小任務全部完成，休息一下，明天再來！</div>';
-     return '<div class="rewardnote" style="margin-top:6px">🎯 今日小任務進度：'
-      +d.missions.map(dailyById).map(function(m){
-        return m.icon+m.name+" "+Math.min(m.goal,m.val(d.counters))+"/"+m.goal;}).join("・")
-      +'</div>';
-    })()
+  +(function(){var pp3=ensurePassport(),cur3=pp3.current;
+     var ready3=PASS_GOALS.some(function(m){return !cur3.stamped[m.id]&&m.val(cur3.counters)>=m.goal;});
+     return ready3?'<div class="rewardnote" style="margin-top:6px">🛂 護照目標完成，可領獎</div>':"";})()
+  +(r.difficulty&&r.difficulty!=="normal"?'<div class="rewardnote" style="margin-top:6px">難度：'+DIFFS[r.difficulty].icon+" "+DIFFS[r.difficulty].name+"（經驗 ×"+DIFFS[r.difficulty].exp+'）</div>':"")
+  +(r.linkCount?'<div class="rewardnote" style="margin-top:6px;background:#fff3d6;border:2px solid var(--gold)">🌈 五星連攜 '+r.linkCount+' 次</div>':"")
+  +(r.affection?'<div class="rewardnote" style="margin-top:6px">💗 好感度各 +'+r.affection.amt+(r.affection.unlocked.length?'，解鎖小劇場：'+r.affection.unlocked.join("、"):"")+'</div>':"")
+  +(r.maxCombo>=2?'<div class="rewardnote" style="margin-top:6px">🔥 最高連擊 '+r.maxCombo+'</div>':"")
+  +(function(){var d=ensureDaily();
+     var ready=d.missions.map(dailyById).some(function(m){return m&&!d.claimed[m.id]&&m.val(d.counters)>=m.goal;});
+     return ready?'<div class="rewardnote" style="margin-top:6px">🎯 今日任務完成，可領獎</div>':"";})()
   +'</div>';
  var eub=$("endUnitBtn");
  if(eub)eub.addEventListener("click",function(){
@@ -10774,13 +10713,7 @@ function showEndInner(){
   $("againBtn").textContent="🎉 錯題全清！自由練習";
  $("examReport").innerHTML=examMode?examReportHTML():"";
  if(examMode)bindExamReportButtons();
- $("wrongBox").classList.toggle("hidden",!!examMode);
- $("wrongBox").innerHTML="<h3>📒 本場錯題（已收進錯題本，待複習 "
-  +(progress.wrongBook||[]).length+" 題）</h3>"+(wrongList.length
-  ?wrongList.map(function(w){
-    return "・<b>"+GRADE_LABEL[w.grade||3]+SUBJ[w.subj].name+"</b> "+w.q+"<br>　正確答案：<b>"+w.answer+"</b>。"+w.explain;
-   }).join("<br>")
-  :"本場沒有錯題，全部都答對了，超棒！🌟");
+ $("wrongBox").classList.add("hidden"); $("wrongBox").innerHTML="";
  $("endModal").classList.add("open");
 }
 
