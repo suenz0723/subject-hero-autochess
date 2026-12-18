@@ -1698,6 +1698,15 @@ body.in-battle .layout{display:grid}
 .warrow{font-size:20px;font-weight:900}
 .wdetail{padding:4px 18px 14px;border-top:2px dashed var(--line)}
 .wpager{display:flex;align-items:center;justify-content:center;gap:16px;font-size:17px}
+/* v163 任務/護照卡片並排，bar 不拉太長 */
+#collectColMain .sect{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
+#collectColMain .sect>h3,#collectColMain .sect>.passportcard,
+#collectColMain .sect>small,#collectColMain .sect>.emptybox{grid-column:1/-1}
+.passportcard{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.passportcard>b,.passportcard>small{grid-column:1/-1}
+.passrow{margin-bottom:0}
+.dailyrow b{font-size:16px}
+.passrow b{font-size:16px}
 </style>
 </head>
 <body>
