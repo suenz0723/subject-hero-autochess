@@ -1721,7 +1721,7 @@ body.in-battle .layout{display:grid}
 #gradeModal .qbox{align-content:start}
 .savecard textarea{min-height:30px}
 /* v166 練習/地圖底部不切 */
-.modesgrid{height:calc(100dvh - 240px)}
+.modesgrid{height:calc(100dvh - 258px)}
 .seasontask{padding:4px 8px;font-size:13px}
 #mapBody .node .ball{width:44px;height:44px;font-size:18px}
 #mapBody .node .nm{font-size:13px}
@@ -1738,6 +1738,9 @@ body.in-battle .layout{display:grid}
 .modesgrid>*:has(.seasoncard){grid-column:1/-1}
 .seasoncard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center}
 .seasoncard .shead{grid-column:1/-1}
+/* v172 季節頁籤用滿寬度 */
+.modesgrid>.seasoncard{grid-column:1/-1;width:100%}
+.seasoncard{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
