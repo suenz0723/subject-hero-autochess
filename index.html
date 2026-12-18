@@ -11184,6 +11184,7 @@ function updateRosterBars(){
   if(!u)return;
   card.querySelector(".bar.hp i").style.width=Math.max(0,u.hp/u.maxHp*100)+"%";
   card.querySelector(".bar.en i").style.width=Math.min(100,u.energy)+"%";
+   card.classList.toggle("full",u.energy>=100&&u.hp>0);
   card.classList.toggle("dead",u.hp<=0);
  });
 }
