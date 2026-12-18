@@ -1426,7 +1426,7 @@ body.in-battle .layout{display:grid}
   var i=Math.floor(Math.random()*covers.length);
   if(covers.length>1&&i===last)i=(i+1+Math.floor(Math.random()*(covers.length-1)))%covers.length;
   try{localStorage.setItem("subjectHeroLastCover",String(i));}catch(e){}
-  document.getElementById("homeCover").src=covers[i];})();</script>
+  var el=document.getElementById("homeCover");el.srcset=covers[i].replace(".webp","-900.webp")+" 900w, "+covers[i]+" 1792w";el.sizes="(max-width:640px) 100vw, 1100px";el.src=covers[i];el.onerror=function(){el.onerror=null;el.removeAttribute("srcset");el.src=covers[0];};})();</script>
   <div class="home-hero">
    <div class="home-teamwrap">
     <div class="home-teamlabel">⭐ 目前上場隊伍</div>
