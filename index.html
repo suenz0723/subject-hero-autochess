@@ -14245,9 +14245,7 @@ function reportCardHTML(rec){
   +"<div><b>"+rec.link+"</b><span>五星連攜 🌈</span></div>"
   +"<div><b>"+Math.floor(rec.durationSec/60)+" 分 "+(rec.durationSec%60)
   +" 秒</b><span>戰鬥時間</span></div>"
-  +'</div><div class="reportmvp">'+reportMvpText(rec)
-  +"<br><small>"+GRADE_LABEL[rec.grade]+"題目・難度 "+d.icon+" "+d.name
-  +"・夥伴 "+pet.icon+pet.kind+"・"+pet.name+"</small></div>"
+  +'</div><div class="reportmvp">'+reportMvpText(rec)+"</div>"
   +'<div class="reportbtns">'
   +'<button class="claimbtn" data-reportdl="'+rec.at+'">📥 下載戰報圖片</button>'
   +'<button class="claimbtn ghost" data-reportcopy="'+rec.at+'">📋 複製戰報文字</button>'
