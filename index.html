@@ -939,7 +939,7 @@ body.a11y-font1 .opt{font-size:21px;padding:16px 14px}
 body.a11y-font1 .chipbtn{font-size:21px}body.a11y-font1 .qfeed{font-size:18px}
 body.a11y-font1 .qhow{font-size:16.5px}body.a11y-font1 .skillbtn b{font-size:17px}
 body.a11y-font1 .skillbtn small{font-size:13.5px}body.a11y-font1 .counter{font-size:16px}
-body.a11y-font1 .rcard .nm{font-size:15.5px}body.a11y-font1 .rcard.full{outline:3px solid var(--gold);box-shadow:0 0 14px rgba(255,190,60,.8)}
+body.a11y-font1 .rcard .nm{font-size:15.5px}.rcard.full{outline:3px solid var(--gold);box-shadow:0 0 14px rgba(255,190,60,.8)}
 .rcard .sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.a11y-font1 .qbox{font-size:16px}body.a11y-font1 #tutorialCard p{font-size:17.5px}
 body.a11y-font1 .storytext{font-size:19px}
@@ -3918,10 +3918,14 @@ function gearCardHTML(it,hero){
   +(worn?"・"+heroById(worn).name+"裝備中":"")+"</div>"
   +'<div class="gstats">'+gearStatText(it,hero?hero.subj:null)
   +(function(){if(!hero||worn===hero.id||it.slot==="necklace")return"";
-    var key=it.slot==="ring"?"ring1":it.slot;
-    var cur=equippedGear(hero.id,key);
     var score=function(x){var t=gearStats(x,hero.subj);
-     return t.atk*100+t.hp*100+t.def*2+t.crit*100+t.energy*100+t.heal*100;};
+     return t.atk*100+t.hp*100+t.def*2+t.crit*100+t.energy*100+t.heal*100
+      +(x.affinity===hero.id?30:0);};
+    var cur;
+    if(it.slot==="ring"){
+     var c1=equippedGear(hero.id,"ring1"),c2=equippedGear(hero.id,"ring2");
+     cur=!c1||!c2?null:(score(c1)<=score(c2)?c1:c2);
+    }else cur=equippedGear(hero.id,it.slot);
     if(!cur)return' <b style="color:#69a84f">▲ 裝上變強</b>';
     var d=score(it)-score(cur);
     return d>0.5?' <b style="color:#69a84f">▲ 比目前強</b>'
@@ -3937,7 +3941,13 @@ function gearCardHTML(it,hero){
   +(!worn?'<button type="button" data-gear-dismantle="'+it.uid+'">分解</button>':"")
   +"</div></div>";
 }
+var gearNewClearTimer=null;
 function renderGear(){
+ if(gearNewClearTimer)clearTimeout(gearNewClearTimer);
+ gearNewClearTimer=setTimeout(function(){
+  var g=ensureGear(),changed=false;
+  g.bag.forEach(function(it){if(it.isNew){it.isNew=false;changed=true;}});
+  if(changed)saveProgress();},4000);
  var box=$("gearBody");if(!box||!progress)return;
  var g=ensureGear();
  if(!gearSelHero||!heroById(gearSelHero))gearSelHero=selectedId||team[0]||"cn";
@@ -4073,7 +4083,7 @@ function equipBestGear(){
 function cleanCommonGear(){
  var g=ensureGear();
  var pool=g.bag.filter(function(it){
-  return it.rarity===0&&!it.plus&&!gearWornBy(it.uid);});
+  return it.rarity===0&&!it.plus&&!it.isNew&&!it.affinity&&!gearWornBy(it.uid);});
  if(!pool.length){toast("沒有可分解的普通裝備（未裝備、未強化）。");return;}
  askConfirm("分解 "+pool.length+" 件普通裝備換素材嗎？<br><small>已裝備或已強化的不會被分解。</small>","分解",function(){
   var g2=ensureGear(),gain={};
@@ -5864,7 +5874,7 @@ function renderTeamList(){
  });
 }
 function autoFormation(){
- var heroes=teamHeroes().slice().sort(function(a,b){return a.range-b.range;});
+ var heroes=teamHeroes().slice().sort(function(a,b){var ra=JOB_OF[a.id]==="德魯伊"?3:a.range;var rb=JOB_OF[b.id]==="德魯伊"?3:b.range;return ra-rb;});
  var slots=[[5,4],[4,3],[5,6],[2,4],[1,5]];
  heroes.forEach(function(h,i){prep[h.id].pos=slots[i].slice();});
  saveProgress();makeUnits();renderRoster();renderPrepPanel();
