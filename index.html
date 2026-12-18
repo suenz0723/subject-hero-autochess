@@ -6288,7 +6288,7 @@ function renderRoster(){
    +'<div class="nm">'+h.name+' Lv.'+rec.lv+'</div><div class="sub">'+h.title+'</div>'
    +'<div class="bars"><div class="bar hp"><i style="width:'+hpPct+'%"></i></div>'
    +'<div class="bar en"><i style="width:'+enPct+'%"></i></div>'
-   +'<div class="bar exp"><i style="width:'+expPct+'%"></i></div></div></button>';
+   +'</div></button>';
  }).join("");
  Array.prototype.forEach.call(document.querySelectorAll(".rcard"),function(el){
   el.addEventListener("click",function(){selectHero(el.getAttribute("data-hero"));});
