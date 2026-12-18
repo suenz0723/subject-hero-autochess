@@ -1627,6 +1627,12 @@ body.in-battle .layout{display:grid}
 .seasontask{padding:4px 8px}
 .seasontask small{display:none}
 .seasonstage small{display:none}
+/* v151 地圖全螢幕一屏 */
+#mapBody{display:flex;flex-direction:column;gap:10px}
+#mapBody .region{padding:10px 18px;margin:0}
+#mapBody .region h3{margin:0 0 6px;font-size:19px}
+#mapBody .path{display:flex;justify-content:space-between;padding:0 4%}
+.chaptabs{margin:8px 0}
 </style>
 </head>
 <body>
@@ -1915,7 +1921,7 @@ body.in-battle .layout{display:grid}
 </div>
 
 <div class="modal" id="mapModal" role="dialog" aria-modal="true" aria-label="關卡地圖" style="z-index:60">
- <div class="qbox mapbox">
+ <div class="qbox bookbox">
   <div class="maphead">
    <h2>🗺 科目大陸冒險地圖</h2>
    <span class="starchip" id="mapStarChip">⭐ 0 / 150</span>
@@ -1923,7 +1929,6 @@ body.in-battle .layout{display:grid}
    <button class="cbtn" id="freeBtn2">自由練習</button>
    <button class="cbtn" id="mapCloseBtn">關閉</button>
   </div>
-  <div style="font-weight:900;font-size:13.5px;line-height:1.7">🧪 試玩版全開放：第一章 25 關＋第二章 25 關共 50 關都能直接挑戰（正式版打贏一關解鎖下一關）。依答對率與我方存活拿 1–3 顆星星，總星星 150 顆，可以重玩刷星。每區第 5 關是守關魔王 👑，要用<b>剋制科目</b>攻擊破防；第二章是五個新地點，敵人組成更豐富（雙治療、刺客群），強化版魔王有分身／反傷／治療光環等新機制，第 50 關最終魔王還有第二形態！</div>
   <div class="chaptabs" id="chapTabs"></div><div id="mapBody"></div>
  </div>
 </div>
@@ -6753,7 +6758,7 @@ function renderMap(){
   return '<div class="region" style="--rbg1:'+r.bg[0]+';--rbg2:'+r.bg[1]+'">'
    +'<h3><span>'+r.icon+" "+r.name+'</span>'
    +'<span class="chip" style="background:'+SUBJ[r.subj].color+'">'+SUBJ[r.subj].name+'屬性</span>'
-   +'<span class="rsub">⭐ '+rStars+" / 15・"+r.desc+"・"+WEATHERS[r.subj].icon+" "+WEATHERS[r.subj].name+"（"+WEATHERS[r.subj].short+"）</span></h3>"
+   +'<span class="rsub">⭐ '+rStars+" / 15</span></h3>"
    +'<div class="path">'+nodes+"</div></div>";
  }).join("");
  Array.prototype.forEach.call($("mapBody").querySelectorAll("[data-level]"),function(el){
