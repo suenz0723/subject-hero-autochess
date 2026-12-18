@@ -1457,6 +1457,16 @@ body.in-battle .layout{display:grid}
 #pageGear .pagebody>.sect:nth-child(1){grid-column:1}
 #pageGear .pagebody>.sect:nth-child(2){grid-column:1;grid-row:2}
 #pageGear .pagebody>.sect:nth-child(3){grid-column:1;grid-row:3}}
+/* v137 錯題本大字雙欄 */
+#wrongModal .bookbox{max-width:1150px;width:96vw}
+#wrongBody{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#wrongBody .emptybox{grid-column:1/3}
+.wrongcard{margin:0;padding:14px 16px}
+.wrongcard .wq{font-size:19px}
+.wrongcard .wa{font-size:16.5px}
+.wrongcard .wmeta{font-size:14px}
+.wrongcard .chip{font-size:13.5px}
+@media(max-width:760px){#wrongBody{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1775,7 +1785,6 @@ body.in-battle .layout{display:grid}
    <span class="sp"></span>
    <button class="cbtn" id="wrongCloseBtn">關閉</button>
   </div>
-  <div style="font-weight:900;font-size:13.5px;line-height:1.7">答錯的題目會自動收進這裡，化身「錯題復仇怪」！普通戰鬥中會間隔幾場再出現（答對一次後隔 2 場或隔天再考），連續第一次就答對 <b>2 次</b>就能把題目移出錯題本。同一場不會重出同一題，第二次連對一定要等間隔到期才算。按「復仇挑戰」隨時可以專門找復仇怪算帳（未到期的錯題本場不會出題，先打其他場或等隔天）：答對復仇題，必殺技對復仇怪造成<b>雙倍傷害</b>，經驗值也<b>雙倍</b>！答錯完全不懲罰，看完解說再試一次就好。</div>
   <div class="filterrow" id="wrongFilters"></div>
   <div id="wrongBody"></div>
   <div class="qbtns">
@@ -6683,16 +6692,15 @@ function renderWrongBook(){
    var due=wrongDue(w);
    var wait=Math.max(0,(w.dueBattle||0)-progress.battles);
    return '<div class="wrongcard">'
-    +'<span class="chip" style="background:'+SUBJ[w.subj].color+'">'+GRADE_LABEL[w.grade||3]+SUBJ[w.subj].name+"錯題"+(w.unit?"・"+esc(w.unit):"")+'</span>'
+    +'<span class="chip" style="background:'+SUBJ[w.subj].color+'">'+SUBJ[w.subj].name+(w.unit?"・"+esc(w.unit):"")+'</span>'
     +'<span class="chip" style="background:#7a6a53">'+(QTYPE_LABEL[w.t||"choice"]||"選擇題")+'</span>'
     +'<span class="chip" style="background:'+(due?"#cf5a44":"#8a94a0")+'">'
-    +(due?"📒 待複習・復仇怪待命":"⏳ 間隔中・還要隔 "+wait+" 場（或隔天）")+"</span>"
+    +(due?"📒 待複習":"⏳ 間隔中（隔 "+wait+" 場）")+"</span>"
     +(w.scene?'<div class="wq" style="font-size:26px">'+esc(w.scene)+"</div>":"")
     +'<div class="wq">'+esc(w.q)+"</div>"
     +'<div class="wa">正確答案：<b>'+esc(w.answer)+"</b><br>💡 "+esc(w.explain)+"</div>"
-    +'<div class="wmeta">答錯 '+w.wrongCount+" 次・最近答錯 "+fmtDate(w.lastWrongAt)
-    +'・連續答對進度 <span class="streakdots">'
-    +(w.streak>=1?"●":"○")+(w.streak>=2?"●":"○")+"</span>（連對 2 次移出）</div>"
+    +'<div class="wmeta">答錯 '+w.wrongCount+' 次・連對 '
+    +(w.streak>=1?"●":"○")+(w.streak>=2?"●":"○")+" 移出</div>"
     +"</div>";
   }).join("");
  }
