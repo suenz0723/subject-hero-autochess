@@ -1884,9 +1884,6 @@ body.in-battle .layout{display:grid}
    <span class="pagehint">選一個模式，就會帶你去佈陣開戰</span>
   </div>
   <div class="pagebody modesgrid" id="modesBody">
-   <button type="button" class="modeentry" id="modesFreeBtn">
-    <b>🎯 自由練習</b><small>不算關卡進度，敵人隨隊伍平均等級成長，隨時打一場練練手。</small>
-    <span class="go">去佈陣・開始練習戰</span></button>
    <button type="button" class="modeentry" id="modesWrongBtn">
     <b>📒 錯題復仇挑戰</b><small>答錯的題目化身復仇怪，答對雙倍傷害與雙倍經驗，連對 2 次移出錯題本。</small>
     <span class="go">開啟錯題本</span></button>
@@ -1919,7 +1916,6 @@ body.in-battle .layout{display:grid}
    <div class="dock">
     <div class="controls" id="prepControls">
      <button class="bigbtn" id="startBtn">⚔ 開始戰鬥</button>
-     <button class="cbtn" id="freeBtn" title="不算關卡進度，隨時打一場">自由練習</button>
     </div>
     <div class="controls hidden" id="battleControls">
      <button class="cbtn" id="pauseBtn">⏸ 暫停</button>
@@ -2068,7 +2064,6 @@ body.in-battle .layout{display:grid}
    <h2>🗺 科目大陸冒險地圖</h2>
    <span class="starchip" id="mapStarChip">⭐ 0 / 150</span>
    <span class="sp"></span>
-   <button class="cbtn" id="freeBtn2">自由練習</button>
    <button class="cbtn" id="mapCloseBtn">關閉</button>
   </div>
   <div class="chaptabs" id="chapTabs"></div><div id="mapBody"></div>
@@ -7028,9 +7023,6 @@ $("gradeCloseBtn").addEventListener("click",function(){
  $("gradeModal").classList.remove("open");sfx("click");});
 $("mapCloseBtn").addEventListener("click",function(){
  $("mapModal").classList.remove("open");sfx("click");});
-$("freeBtn").addEventListener("click",function(){ensureAudio();selectFree();});
-$("freeBtn2").addEventListener("click",function(){
- $("mapModal").classList.remove("open");selectFree();});
 $("mapBtn2").addEventListener("click",function(){
  $("endModal").classList.remove("open");renderMap();
  $("mapModal").classList.add("open");sfx("click");});
@@ -8719,7 +8711,7 @@ function whiteVersion(img){
  g.globalCompositeOperation="source-in";g.fillStyle="#ffffff";g.fillRect(0,0,c.width,c.height);
  ANIM_WHITE[img.src]=c;return c;
 }
-function unitSpriteH(u){return ((u.side==="hero"||u.mirrorHero)?118:85)*(u.scale||1);}
+function unitSpriteH(u){return ((u.side==="hero"||u.mirrorHero)?118:62)*(u.scale||1);}
 /* 血條在腳下：扁平橢圓底座，畫在人物之前，腳步踏在底座上不被遮住。
    我方綠、敵方紅；聚氣是底座外圈的金色弧，集滿閃爍。 */
 function drawFootBars(u,px,py){
@@ -8852,7 +8844,7 @@ function drawDesc(u,d,alpha){
  var img=d.img;
  if(!img||!img.complete||!img.naturalWidth){
   /* 素材未載入/缺失備援：畫科目色小人＋徽章，單位不會隱形 */
-  var big=(u.side==="hero"||u.mirrorHero),H2=(big?118:85)*(u.scale||1);
+  var big=(u.side==="hero"||u.mirrorHero),H2=(big?118:62)*(u.scale||1);
   var col=(SUBJ[u.subj]||{}).color||"#b07d4f";
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*alpha*0.92;
   ctx.fillStyle=col;ctx.strokeStyle="#4a3428";ctx.lineWidth=2.6;
@@ -8867,7 +8859,7 @@ function drawDesc(u,d,alpha){
   ctx.restore();return;
  }
  /* norm/ax：走路幀正規化到與待機/攻擊相同的身體大小與軸心（見 WALK_NORM） */
- var scale=((u.side==="hero"||u.mirrorHero)?156:106)*(u.scale||1)/d.ch*(d.norm||1);
+ var scale=((u.side==="hero"||u.mirrorHero)?156:76)*(u.scale||1)/d.ch*(d.norm||1);
  var dx=-(d.ax||d.cw/2)*scale,dy=-d.base*scale,dw=d.cw*scale,dh=d.ch*scale;
  var baseAlpha=ctx.globalAlpha;
  ctx.globalAlpha=baseAlpha*alpha;
@@ -8890,7 +8882,7 @@ function drawSpriteFrame(u){
  if(u.hurtT>0.18&&u.hp>0&&!d.walk){
   var w=whiteVersion(d.img);
   if(w){
-   var scale=((u.side==="hero"||u.mirrorHero)?156:106)*(u.scale||1)/d.ch*(d.norm||1);
+   var scale=((u.side==="hero"||u.mirrorHero)?156:76)*(u.scale||1)/d.ch*(d.norm||1);
    var ba=ctx.globalAlpha;
    ctx.globalAlpha=ba*Math.min(0.55,(u.hurtT-0.18)/0.16*0.6);
    ctx.drawImage(w,d.frame*d.cw,0,d.cw,d.ch,-(d.ax||d.cw/2)*scale,-d.base*scale,d.cw*scale,d.ch*scale);
@@ -14785,7 +14777,6 @@ var guideCat="adv";
 var GUIDE_CATS=[
  {id:"adv",icon:"🗺",name:"冒險",items:[
   {icon:"🗺",name:"關卡地圖",desc:"兩章 50 關拿星星，每區第 5 關是魔王。",act:"map"},
-  {icon:"⚔",name:"自由練習",desc:"不算進度，隨時打一場練練手。",act:"free"},
   {icon:"📅",name:"每日挑戰",desc:"每天一場特殊規則戰鬥，贏了領經驗。",act:"scroll:challengeCard"},
   {icon:"🎉",name:"季節活動",desc:"節日限定 3 關＋活動魔王與情境題。",act:"scroll:seasonCard"},
   {icon:"📜",name:"劇情回顧",desc:"重看各區與魔王戰的劇情對話。",act:"dex:story"}]},
@@ -14829,7 +14820,6 @@ function guideGo(act){
  if(phase!=="prep"){toast("戰鬥中先專心打完這一場，回佈陣再切換模式！");return;}
  ensureAudio();
  if(act==="map"){$("mapBtn").click();return;}
- if(act==="free"){$("freeBtn").click();return;}
  if(act==="wrong"){$("wrongBtn").click();return;}
  if(act==="report"){$("reportBtn").click();return;}
  if(act==="grade"){$("gradeBtn").click();return;}
@@ -15075,14 +15065,12 @@ function showView(v){
   if(phase!=="prep")return;ensureAudio();sfx("click");showView("home");});
  $("prepMapBtn").addEventListener("click",function(){$("mapBtn").click();});
  $("prepGradeBtn").addEventListener("click",function(){$("gradeBtn").click();});
- $("modesFreeBtn").addEventListener("click",function(){
-  ensureAudio();$("freeBtn").click();showView("prep");});
  $("modesWrongBtn").addEventListener("click",function(){$("wrongBtn").click();});
  /* 選好模式／關卡／回佈陣後，自動帶到佈陣頁按開始 */
  document.addEventListener("click",function(ev){
   var t=ev.target.closest
    ?ev.target.closest("#challengeBtn,#towerBtn,#bossRushBtn,#mirrorBtn,"
-     +"#unitBtn,#examBtn,#revengeBtn,#freeBtn2,#backPrepBtn,#endPrepBtn,"
+     +"#unitBtn,#examBtn,#revengeBtn,#backPrepBtn,#endPrepBtn,"
      +"[data-seasonstage],[data-level]")
    :null;
   if(t)setTimeout(function(){if(phase==="prep")showView("prep");},30);
@@ -15150,7 +15138,7 @@ function backToCover(){
    <div><b>📚 科目相剋</b><p>國語剋自然、自然剋數學、數學剋社會、社會剋英語、英語剋國語，剋到傷害 1.5 倍。</p></div>
    <div><b>🎒 裝備</b><p>打贏掉武器、防具、戒指、項鍊。戒指配專屬英雄強化必殺技，項鍊有復活、無敵等特殊效果。強化裝備要答對題目，答錯不扣素材。</p></div>
    <div><b>📒 錯題本</b><p>答錯的題目會收進錯題本，之後化身復仇怪再出現。連續第一次就答對 2 次就移出，復仇挑戰答對雙倍獎勵。</p></div>
-   <div><b>🎯 練習與挑戰</b><p>自由練習、單元練習、考試衝刺、每日挑戰、試煉塔、魔王連戰、鏡像挑戰、季節活動，都在「練習與挑戰」。</p></div>
+   <div><b>🎯 練習與挑戰</b><p>單元練習、考試衝刺、每日挑戰、試煉塔、魔王連戰、鏡像挑戰、季節活動，都在「練習與挑戰」。</p></div>
    <div><b>🎁 任務與收集</b><p>今日小任務、學習護照、學院基地、歷史戰報在「任務與收集」；英雄、知識卡、成就、小劇場在「圖鑑與成就」。基地裝飾會出現在戰場邊緣（戰鬥中自動隱藏）；英雄小劇場在圖鑑裡，答對該科題與上場勝利累積好感解鎖。</p></div>
    <div><b>👨‍👩‍👧 家長報告</b><p>看各科答對率、錯題單元與陪讀建議，可複製文字或下載圖片。</p></div>
    <div><b>🎓 設定</b><p>年級決定題目難度，另有難度、親子共玩、音樂、無障礙與存檔備份。進度存在這台裝置。第一次答對經驗：三年級 40・四年級 46・五年級 52・六年級 58（錯題復仇雙倍）；連續答對略升難度、連續答錯降難度並給更清楚提示。</p></div>
