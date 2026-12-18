@@ -1534,6 +1534,29 @@ body.in-battle .layout{display:grid}
 .prepsect summary{font-size:14px;padding:2px 0}
 @media(max-width:1100px){.teamgrid{grid-template-columns:1fr 1fr}
 #teamList{grid-template-columns:repeat(2,1fr)}}
+/* v142 說明集中一頁＋版面再壓縮 */
+.menubtn small{display:none}
+.helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.helpgrid>div{background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.helpgrid b{font-size:20px}
+.helpgrid p{font-size:16.5px;line-height:1.7;margin:8px 0 0;font-weight:700}
+#teamList{grid-template-columns:repeat(5,1fr)}
+.herorow .face{width:46px;height:46px}
+.herorow .hn{font-size:13.5px}
+.herorow .hn small{font-size:11.5px}
+.herorow .act{min-height:32px;padding:3px 12px;font-size:13.5px}
+#bondList{grid-template-columns:repeat(3,1fr)}
+#petNote{display:none}
+.modesgrid{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;overflow:hidden}
+.modesgrid small{display:none}
+.modesgrid .claimbtn{min-height:46px!important;font-size:16px!important}
+#guideCard{display:none}
+.hintline{display:none!important}
+.dexcard .dportrait{height:118px}
+#reportBody .rewardsect h3{font-size:17px;margin:0 0 6px}
+.savecard small{display:none}
+@media(max-width:900px){.helpgrid{grid-template-columns:1fr}
+.modesgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1610,6 +1633,8 @@ body.in-battle .layout{display:grid}
    <button type="button" class="menubtn" data-nav="report" style="--mc:#e4f2d8">
     <span class="mic">👨‍👩‍👧</span><span class="mtx"><b>家長報告</b>
     <small>各科答對率・錯題單元・陪讀建議</small></span></button>
+   <button type="button" class="menubtn" id="helpBtn" style="--mc:#e8f2e4">
+    <span class="mic">❓</span><span class="mtx"><b>說明</b></span></button>
    <button type="button" class="menubtn" data-nav="grade" style="--mc:#f3ead2">
     <span class="mic">🎓</span><span class="mtx"><b>設定</b>
     <small id="homeGradeSub">年級・難度・音樂・無障礙・存檔</small></span></button>
@@ -14819,6 +14844,29 @@ function backToCover(){
  document.getElementById("playerName").addEventListener("keydown",function(e){
   if(e.key==="Enter")enterGame(false);});
 })();
+</script>
+
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="說明" style="z-index:66">
+ <div class="qbox bookbox">
+  <div class="maphead"><h2>❓ 說明</h2><span class="sp"></span>
+   <button class="cbtn" id="helpCloseBtn">關閉</button></div>
+  <div class="helpgrid">
+   <div><b>⚔ 怎麼玩</b><p>選 5 位英雄上場，佈陣後自動戰鬥。英雄聚滿能量會出必殺技題目，答對放招、答錯不懲罰，看解說再等下一次。</p></div>
+   <div><b>📚 科目相剋</b><p>國語剋自然、自然剋數學、數學剋社會、社會剋英語、英語剋國語，剋到傷害 1.5 倍。</p></div>
+   <div><b>🎒 裝備</b><p>打贏掉武器、防具、戒指、項鍊。戒指配專屬英雄強化必殺技，項鍊有復活、無敵等特殊效果。強化裝備要答對題目，答錯不扣素材。</p></div>
+   <div><b>📒 錯題本</b><p>答錯的題目會收進錯題本，之後化身復仇怪再出現。連續第一次就答對 2 次就移出，復仇挑戰答對雙倍獎勵。</p></div>
+   <div><b>🎯 練習與挑戰</b><p>自由練習、單元練習、考試衝刺、每日挑戰、試煉塔、魔王連戰、鏡像挑戰、季節活動，都在「練習與挑戰」。</p></div>
+   <div><b>🎁 任務與收集</b><p>今日小任務、學習護照、學院基地、歷史戰報在「任務與收集」；英雄、知識卡、成就、小劇場在「圖鑑與成就」。</p></div>
+   <div><b>👨‍👩‍👧 家長報告</b><p>看各科答對率、錯題單元與陪讀建議，可複製文字或下載圖片。</p></div>
+   <div><b>🎓 設定</b><p>年級決定題目難度，另有難度、親子共玩、音樂、無障礙與存檔備份。進度存在這台裝置。</p></div>
+  </div>
+ </div>
+</div>
+<script>
+document.getElementById("helpBtn").addEventListener("click",function(){
+ document.getElementById("helpModal").classList.add("open");});
+document.getElementById("helpCloseBtn").addEventListener("click",function(){
+ document.getElementById("helpModal").classList.remove("open");});
 </script>
 </body>
 </html>
