@@ -3908,6 +3908,16 @@ function costText(cost){
    +GEAR_MATS[k].icon+GEAR_MATS[k].name+" "+(mats[k]|0)+"/"+cost[k]+"</span>";
  }).join("・");
 }
+function matSourceText(k){
+ if(k==="stone")return "打贏戰鬥、每日寶箱、本週答對里程碑";
+ if(k==="star")return "打贏魔王關";
+ return "打贏"+SUBJ[k].name+"區域的戰鬥，或分解裝備";}
+function missingMatsHTML(cost){
+ var mats=ensureGear().mats;
+ return Object.keys(cost).filter(function(k){
+   return (mats[k]|0)<cost[k];}).map(function(k){
+  return GEAR_MATS[k].icon+GEAR_MATS[k].name+"還缺 "
+   +(cost[k]-(mats[k]|0))+" 個（"+matSourceText(k)+"）";}).join("<br>");}
 function gearScoreFor(x,hero){var t=gearStats(x,hero.subj);
  return t.atk*100+t.hp*100+t.def*2+t.crit*100+t.energy*100+t.heal*100
   +(x.affinity===hero.id?5:0);}
@@ -4201,8 +4211,8 @@ function renderEnhanceQuestion(){
         return '<button type="button" data-enh-opt="'+i+'">'
          +esc(o.text)+"</button>";}).join("")+"</div>"
      +'<div id="gearEnhFeed"></div>'
-   :'<p style="font-weight:900;text-align:center;color:#c0392b">素材還不夠，'
-     +"打贏戰鬥蒐集素材再來強化吧！（魔王會掉星輝碎片）</p>")
+   :'<p style="font-weight:900;text-align:center;color:#c0392b">素材還不夠：<br>'
+     +missingMatsHTML(cost)+"</p>")
   +'<div class="qbtns"><button type="button" class="cbtn" id="gearEnhClose" '
   +'style="font-size:16px">先不強化</button></div>';
  $("gearEnhClose").addEventListener("click",function(){
