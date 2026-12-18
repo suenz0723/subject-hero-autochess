@@ -3906,6 +3906,19 @@ function costText(cost){
    +GEAR_MATS[k].icon+GEAR_MATS[k].name+" "+(mats[k]|0)+"/"+cost[k]+"</span>";
  }).join("・");
 }
+function gearScoreFor(x,hero){var t=gearStats(x,hero.subj);
+ return t.atk*100+t.hp*100+t.def*2+t.crit*100+t.energy*100+t.heal*100
+  +(x.affinity===hero.id?30:0);}
+function gearUpgradeDiff(it,hero){
+ if(!hero||it.slot==="necklace")return null;
+ var cur;
+ if(it.slot==="ring"){
+  var c1=equippedGear(hero.id,"ring1"),c2=equippedGear(hero.id,"ring2");
+  if(!c1||!c2)return 999;
+  cur=gearScoreFor(c1,hero)<=gearScoreFor(c2,hero)?c1:c2;
+ }else cur=equippedGear(hero.id,it.slot);
+ if(!cur)return 999;
+ return gearScoreFor(it,hero)-gearScoreFor(cur,hero);}
 function gearCardHTML(it,hero){
  var rar=GEAR_RARITY[it.rarity],worn=gearWornBy(it.uid);
  var match=hero&&it.subj===hero.subj&&it.slot!=="necklace";
@@ -3917,17 +3930,10 @@ function gearCardHTML(it,hero){
   +(match?'・<b style="color:#69a84f">同科目 +25%</b>':"")
   +(worn?"・"+heroById(worn).name+"裝備中":"")+"</div>"
   +'<div class="gstats">'+gearStatText(it,hero?hero.subj:null)
-  +(function(){if(!hero||worn===hero.id||it.slot==="necklace")return"";
-    var score=function(x){var t=gearStats(x,hero.subj);
-     return t.atk*100+t.hp*100+t.def*2+t.crit*100+t.energy*100+t.heal*100
-      +(x.affinity===hero.id?30:0);};
-    var cur;
-    if(it.slot==="ring"){
-     var c1=equippedGear(hero.id,"ring1"),c2=equippedGear(hero.id,"ring2");
-     cur=!c1||!c2?null:(score(c1)<=score(c2)?c1:c2);
-    }else cur=equippedGear(hero.id,it.slot);
-    if(!cur)return' <b style="color:#69a84f">▲ 裝上變強</b>';
-    var d=score(it)-score(cur);
+  +(function(){if(!hero||worn===hero.id)return"";
+    var d=gearUpgradeDiff(it,hero);
+    if(d===null)return"";
+    if(d>=999)return' <b style="color:#69a84f">▲ 裝上變強</b>';
     return d>0.5?' <b style="color:#69a84f">▲ 比目前強</b>'
      :d<-0.5?' <span style="opacity:.6">▼ 比目前弱</span>':"";})()
   +"</div>"
@@ -3970,11 +3976,13 @@ function renderGear(){
        +GEAR_SLOTS[slot].name+"裝上</small></div>")
    +"</div>";}).join("");
  var bag=g.bag.filter(function(it){
+  if(gearFilter==="up")return !gearWornBy(it.uid)
+   &&(gearUpgradeDiff(it,hero)||0)>0.5;
   return gearFilter==="all"||it.slot===gearFilter;})
   .slice().sort(function(a,b){
    return (b.isNew?1:0)-(a.isNew?1:0)||b.rarity-a.rarity||b.plus-a.plus;});
- var filters=[["all","全部"],["weapon","⚔️ 武器"],["armor","🛡️ 防具"],
-  ["ring","💍 戒指"],["necklace","📿 項鍊"]].map(function(f){
+ var filters=[["all","全部"],["up","▲ 只看變強"],["weapon","⚔️ 武器"],
+  ["armor","🛡️ 防具"],["ring","💍 戒指"],["necklace","📿 項鍊"]].map(function(f){
    return '<button type="button" class="gearfilter'
     +(gearFilter===f[0]?" sel":"")+'" data-gear-filter="'+f[0]+'">'
     +f[1]+"</button>";}).join("");
@@ -4001,8 +4009,10 @@ function renderGear(){
   +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成（3 件同稀有度→高一級）</button><button type="button" class="gearfilter" id="gearCleanBtn">🧹 分解全部普通裝備</button></div>'
   +(bag.length?'<div class="geargrid">'+bag.map(function(it){
       return gearCardHTML(it,hero);}).join("")+"</div>"
-    :'<div class="gearempty">背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！'
-      +"魔王關和第一次通關必掉一件。</div>")
+    :'<div class="gearempty">'+(gearFilter==="up"
+      ?"目前沒有比"+hero.name+"身上更強的裝備。打魔王關或合成裝備，就有機會變強！"
+      :"背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！"
+      +"魔王關和第一次通關必掉一件。")+"</div>")
   +"</div>";
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-hero]"),
   function(b){b.addEventListener("click",function(){
