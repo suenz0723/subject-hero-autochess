@@ -12367,7 +12367,7 @@ $("tutNext").addEventListener("click",function(){
 $("tutPrev").addEventListener("click",function(){
  sfx("click");if(tutIndex>0){tutIndex--;showTutStep();}});
 $("tutSkip").addEventListener("click",function(){sfx("click");endTutorial(false);});
-$("tutorialBtn").addEventListener("click",function(){
+if($("tutorialBtn"))$("tutorialBtn").addEventListener("click",function(){
  $("gradeModal").classList.remove("open");sfx("click");startTutorial();});
 
 
