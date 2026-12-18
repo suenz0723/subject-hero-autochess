@@ -1613,6 +1613,11 @@ body.in-battle .layout{display:grid}
 #gradeModal .qbox{overflow:hidden}
 .a11ycard small,.soundcard small{display:none}
 #soundScene{display:none}
+/* v149 裝備卡精簡 */
+.gearcard .gstats{font-size:13.5px;line-height:1.5}
+.gearcard .gmeta{font-size:12.5px}
+#pageGear .gearslot .gearcard{padding:7px 8px}
+#pageGear .gearslot .gbtns button{padding:5px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -3800,13 +3805,13 @@ var GEAR_KEY_LABEL={weapon:"武器",armor:"防具",ring1:"戒指一",ring2:"戒�
 /* 項鍊特殊效果：復活/絕招後無敵/擴散攻擊/連擊 */
 var GEAR_NECKLACE={
  revive:{name:"鳳凰項鍊",icon:"🔥",desc:function(v){
-   return "被擊倒時原地復活，回復 "+Math.round(v*100)+"% 生命（每場一次）";}},
+   return "復活回復 "+Math.round(v*100)+"% 生命";}},
  invincible:{name:"金鐘項鍊",icon:"🔔",desc:function(v){
-   return "施放必殺技後無敵 "+v.toFixed(1)+" 秒";}},
+   return "必殺後無敵 "+v.toFixed(1)+" 秒";}},
  splash:{name:"擴散項鍊",icon:"💥",desc:function(v){
-   return "普通攻擊擴散：附近敵人受 "+Math.round(v*100)+"% 傷害";}},
+   return "普攻擴散 "+Math.round(v*100)+"%";}},
  double:{name:"連擊項鍊",icon:"⚡",desc:function(v){
-   return "普通攻擊 "+Math.round(v*100)+"% 機率再打一下（60% 傷害）";}}};
+   return "普攻 "+Math.round(v*100)+"% 連擊";}}};
 function necklaceValue(it){
  if(!it||it.slot!=="necklace")return 0;
  var r=it.rarity,p=it.plus;
@@ -3820,8 +3825,8 @@ function necklaceValue(it){
 function ringComboText(it){
  if(!it||it.slot!=="ring"||!it.affinity)return"";
  var h=heroById(it.affinity);
- return "💍 專屬「"+(h?h.name:"")+"」：戴在該英雄身上，必殺技威力 +"
-  +Math.round(ringComboMul(it)*100-100)+"%，治療/護盾/增益技讓全隊聚氣 +8，其他技能自己保留聚氣 15";
+ return "💍 專屬"+(h?h.name:"")+"：必殺 +"
+  +Math.round(ringComboMul(it)*100-100)+"%";
 }
 function ringComboMul(it){
  return 1+0.12+0.04*it.rarity+0.01*it.plus;
@@ -3969,9 +3974,9 @@ function gearStatText(it,heroSubj){
  if(s.atk)parts.push("攻擊 +"+pc(s.atk));
  if(s.hp)parts.push("生命 +"+pc(s.hp));
  if(s.def)parts.push("防禦 +"+s.def);
- if(s.crit)parts.push("暴擊率 +"+pc(s.crit));
- if(s.energy)parts.push("聚氣速度 +"+pc(s.energy));
- if(s.heal)parts.push("治療效果 +"+pc(s.heal));
+ if(s.crit)parts.push("暴擊 +"+pc(s.crit));
+ if(s.energy)parts.push("聚氣 +"+pc(s.energy));
+ if(s.heal)parts.push("治療 +"+pc(s.heal));
  if(it.slot==="necklace"&&GEAR_NECKLACE[it.effect])
   parts.push(GEAR_NECKLACE[it.effect].icon
    +GEAR_NECKLACE[it.effect].desc(necklaceValue(it)));
