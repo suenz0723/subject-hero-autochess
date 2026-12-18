@@ -1690,6 +1690,14 @@ body.in-battle .layout{display:grid}
 .modeentry{display:grid;place-items:center;text-align:center}
 .modeentry b{font-size:34px}
 .modesgrid .unitcard,.modesgrid .examcard{display:flex;flex-direction:column;justify-content:center}
+/* v162 錯題本列表＋點開詳細＋分頁 */
+#wrongBody{display:flex;flex-direction:column;gap:8px}
+.wrongcard{padding:0;overflow:hidden}
+.wrow{display:flex;align-items:center;gap:8px;width:100%;padding:12px 16px;background:none;border:none;cursor:pointer;font:inherit;text-align:left;color:var(--ink)}
+.wq1{flex:1;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warrow{font-size:20px;font-weight:900}
+.wdetail{padding:4px 18px 14px;border-top:2px dashed var(--line)}
+.wpager{display:flex;align-items:center;justify-content:center;gap:16px;font-size:17px}
 </style>
 </head>
 <body>
@@ -6882,6 +6890,7 @@ function fmtDate(ts){
  return (d.getMonth()+1)+"/"+d.getDate()+" "
   +("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
 }
+var wrongPage=0;
 function renderWrongBook(){
  var book=progress.wrongBook||[];
  $("wrongCountChip").textContent="待複習 "+book.length+" 題";
@@ -6896,7 +6905,7 @@ function renderWrongBook(){
  }).join("");
  Array.prototype.forEach.call($("wrongFilters").querySelectorAll("[data-wf]"),function(b){
   b.addEventListener("click",function(){
-   wrongFilter=b.getAttribute("data-wf");sfx("click");renderWrongBook();});
+   wrongFilter=b.getAttribute("data-wf");wrongPage=0;sfx("click");renderWrongBook();});
  });
  var list=book.filter(function(w){
   return wrongFilter==="all"||w.subj===wrongFilter;})
@@ -6907,21 +6916,38 @@ function renderWrongBook(){
      :"錯題本是空的，全部都答對了，超棒！🌟<br><small>之後答錯的題目會自動收進來，化身復仇怪等你挑戰。</small>")
    +"</div>";
  }else{
-  $("wrongBody").innerHTML=list.map(function(w){
+  var per=12,pages=Math.max(1,Math.ceil(list.length/per));
+  if(wrongPage>=pages)wrongPage=pages-1;if(wrongPage<0)wrongPage=0;
+  var pageList=list.slice(wrongPage*per,wrongPage*per+per);
+  $("wrongBody").innerHTML=pageList.map(function(w){
    var due=wrongDue(w);
    var wait=Math.max(0,(w.dueBattle||0)-progress.battles);
    return '<div class="wrongcard">'
+    +'<button type="button" class="wrow">'
     +'<span class="chip" style="background:'+SUBJ[w.subj].color+'">'+SUBJ[w.subj].name+(w.unit?"・"+esc(w.unit):"")+'</span>'
-    +'<span class="chip" style="background:#7a6a53">'+(QTYPE_LABEL[w.t||"choice"]||"選擇題")+'</span>'
     +'<span class="chip" style="background:'+(due?"#cf5a44":"#8a94a0")+'">'
-    +(due?"📒 待複習":"⏳ 間隔中（隔 "+wait+" 場）")+"</span>"
+    +(due?"待複習":"間隔中")+"</span>"
+    +'<span class="wq1">'+esc(w.q)+"</span><span class=\"warrow\">▸</span></button>"
+    +'<div class=\"wdetail\" style=\"display:none\">'
     +(w.scene?'<div class="wq" style="font-size:26px">'+esc(w.scene)+"</div>":"")
     +'<div class="wq">'+esc(w.q)+"</div>"
     +'<div class="wa">正確答案：<b>'+esc(w.answer)+"</b><br>💡 "+esc(w.explain)+"</div>"
     +'<div class="wmeta">答錯 '+w.wrongCount+' 次・連對 '
-    +(w.streak>=1?"●":"○")+(w.streak>=2?"●":"○")+" 移出</div>"
+    +(w.streak>=1?"●":"○")+(w.streak>=2?"●":"○")+" 移出</div></div>"
     +"</div>";
-  }).join("");
+  }).join("")
+  +(pages>1?'<div class="wpager"><button type="button" class="cbtn" data-wp="-1"'
+   +(wrongPage===0?" disabled":"")+'>◀ 上一頁</button><b>第 '+(wrongPage+1)+" / "+pages+' 頁</b>'
+   +'<button type="button" class="cbtn" data-wp="1"'
+   +(wrongPage>=pages-1?" disabled":"")+'>下一頁 ▶</button></div>':"");
+  Array.prototype.forEach.call($("wrongBody").querySelectorAll(".wrow"),function(b){
+   b.addEventListener("click",function(){
+    var d=b.nextElementSibling,open=d.style.display!=="none";
+    d.style.display=open?"none":"";
+    b.querySelector(".warrow").textContent=open?"▸":"▾";sfx("click");});});
+  Array.prototype.forEach.call($("wrongBody").querySelectorAll("[data-wp]"),function(b){
+   b.addEventListener("click",function(){
+    wrongPage+=+b.getAttribute("data-wp");sfx("click");renderWrongBook();});});
  }
  var rb=$("revengeBtn");
  rb.disabled=!book.length;
