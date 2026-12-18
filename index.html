@@ -1665,6 +1665,10 @@ body.in-battle .layout{display:grid}
 .modesgrid .chipbtn,.modesgrid .unitbtn,.modesgrid .exambtn{padding:5px 12px;min-height:36px;font-size:14px}
 .seasoncard{padding:8px}
 .seasontask{font-size:13.5px}
+/* v157 編隊小頁籤 */
+.teamtabs{display:flex;gap:8px}
+.teamtabs button{flex:1;font-weight:900;font-size:16px;padding:9px;border:2.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink)}
+.teamtabs button.on{background:var(--gold)}
 </style>
 </head>
 <body>
@@ -14963,6 +14967,28 @@ document.getElementById("helpBtn").addEventListener("click",function(){
  document.getElementById("helpModal").classList.add("open");});
 document.getElementById("helpCloseBtn").addEventListener("click",function(){
  document.getElementById("helpModal").classList.remove("open");});
+</script>
+
+<script>
+(function(){
+ var side=document.getElementById("teamColSide");if(!side)return;
+ var secs=Array.prototype.slice.call(side.querySelectorAll(":scope > .sect"));
+ if(secs.length<4)return;
+ var panels=secs.slice(1,4);
+ var bar=document.createElement("div");bar.className="teamtabs";
+ var labels=["🌈 隊伍羈絆","🐾 夥伴寵物","💾 編隊預設組"];
+ labels.forEach(function(t,i){
+  var b=document.createElement("button");b.type="button";b.textContent=t;
+  if(i===0)b.className="on";
+  b.addEventListener("click",function(){
+   Array.prototype.forEach.call(bar.children,function(x){x.classList.remove("on");});
+   b.classList.add("on");
+   panels.forEach(function(p,j){p.style.display=j===i?"":"none";});
+  });
+  bar.appendChild(b);});
+ side.insertBefore(bar,panels[0]);
+ panels.forEach(function(p,i){if(i>0)p.style.display="none";});
+})();
 </script>
 </body>
 </html>
