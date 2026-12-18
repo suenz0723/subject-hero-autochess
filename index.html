@@ -14990,5 +14990,44 @@ document.getElementById("helpCloseBtn").addEventListener("click",function(){
  panels.forEach(function(p,i){if(i>0)p.style.display="none";});
 })();
 </script>
+
+<script>
+(function(){
+ function makeTabs(bar,labels,onPick){
+  labels.forEach(function(t,i){
+   var b=document.createElement("button");b.type="button";b.textContent=t;
+   if(i===0)b.className="on";
+   b.addEventListener("click",function(){
+    Array.prototype.forEach.call(bar.children,function(x){x.classList.remove("on");});
+    b.classList.add("on");onPick(i);});
+   bar.appendChild(b);});
+ }
+ /* 練習與挑戰：練習/挑戰頁籤 */
+ var modes=document.getElementById("modesBody");
+ if(modes){
+  var practice=["modesFreeBtn","modesWrongBtn"];
+  var bar=document.createElement("div");bar.className="teamtabs";bar.style.marginBottom="8px";
+  modes.parentNode.insertBefore(bar,modes);
+  makeTabs(bar,["🎯 練習","🏆 挑戰"],function(i){
+   Array.prototype.forEach.call(modes.children,function(c){
+    var isP=practice.indexOf(c.id)>=0||/unitcard|examcard/.test(c.className);
+    c.style.display=(i===0)===isP?"":"none";});});
+  Array.prototype.forEach.call(modes.children,function(c){
+   var isP=practice.indexOf(c.id)>=0||/unitcard|examcard/.test(c.className);
+   if(!isP)c.style.display="none";});
+ }
+ /* 任務與收集：任務/基地與戰報頁籤 */
+ var cm=document.getElementById("collectColMain"),cs=document.getElementById("collectColSide");
+ if(cm&&cs){
+  var grid=cm.parentNode;
+  var bar2=document.createElement("div");bar2.className="teamtabs";bar2.style.marginBottom="8px";
+  grid.parentNode.insertBefore(bar2,grid);
+  grid.style.gridTemplateColumns="1fr";
+  cs.style.display="none";
+  makeTabs(bar2,["🎁 今日任務・學習護照","🏫 學院基地・歷史戰報"],function(i){
+   cm.style.display=i===0?"":"none";cs.style.display=i===1?"":"none";});
+ }
+})();
+</script>
 </body>
 </html>
