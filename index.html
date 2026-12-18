@@ -1758,6 +1758,13 @@ body.in-battle .layout{display:grid}
 /* v177 大招答題彈窗：半透明背景看得到戰鬥 */
 #qModal.open{background:rgba(58,40,28,.45)}
 #qModal .qbox{width:min(1040px,92vw);height:min(88dvh,780px);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+/* v190 練習分頁一屏：高度交給 flex 均分，不用固定 calc 撐出畫面 */
+.modesgrid{height:auto;flex:1;min-height:0;box-sizing:border-box}
+.modesgrid[data-tab="0"]{grid-template-rows:minmax(0,.62fr) minmax(0,1.38fr)}
+.modesgrid[data-tab="0"]>#modesWrongBtn{grid-column:1/-1}
+.modesgrid[data-tab="0"]>#unitCard,.modesgrid[data-tab="0"]>#examCard{min-height:0}
+.modesgrid[data-tab="0"] .unitcard,.modesgrid[data-tab="0"] .examcard{height:100%;box-sizing:border-box;justify-content:center;gap:10px}
+.modesgrid[data-tab="0"] .modeentry b{font-size:30px}
 /* v179 大地圖+子地圖 */
 #mapBody{flex:1;min-height:0;display:block}
 .worldmap{position:relative;width:100%;height:100%;border-radius:18px;background-size:cover;background-position:center;overflow:hidden;border:3px solid var(--line)}
@@ -15195,7 +15202,9 @@ document.getElementById("helpCloseBtn").addEventListener("click",function(){
    if(practice.indexOf(c.id)>=0||c.querySelector(".unitcard,.examcard"))return 0;
    if(c.querySelector(".seasoncard"))return 2;
    return 1;}
+  modes.dataset.tab="0";
   makeTabs(bar,["🎯 練習","🏆 挑戰","🎄 季節活動"],function(i){
+   modes.dataset.tab=String(i);
    Array.prototype.forEach.call(modes.children,function(c){
     c.style.display=cat(c)===i?"":"none";});});
   Array.prototype.forEach.call(modes.children,function(c){
