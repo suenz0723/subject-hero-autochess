@@ -1678,6 +1678,12 @@ body.in-battle .layout{display:grid}
 #gradeModal .qbox{gap:8px;padding:10px 20px}
 #gradeModal textarea{min-height:34px}
 #gradeModal .resetbtn{padding:8px}
+/* v160 地圖均分高度/設定去小提醒/報告頁籤 */
+#mapModal .qbox{display:flex;flex-direction:column}
+#mapBody{flex:1;min-height:0}
+#mapBody .region{flex:1;display:flex;flex-direction:column;justify-content:center}
+#gradeModal .hintline{display:none!important}
+#reportBody{overflow:hidden}
 </style>
 </head>
 <body>
@@ -15019,10 +15025,10 @@ document.getElementById("helpCloseBtn").addEventListener("click",function(){
   modes.parentNode.insertBefore(bar,modes);
   makeTabs(bar,["🎯 練習","🏆 挑戰"],function(i){
    Array.prototype.forEach.call(modes.children,function(c){
-    var isP=practice.indexOf(c.id)>=0||/unitcard|examcard/.test(c.className);
+    var isP=practice.indexOf(c.id)>=0||!!c.querySelector(".unitcard,.examcard");
     c.style.display=(i===0)===isP?"":"none";});});
   Array.prototype.forEach.call(modes.children,function(c){
-   var isP=practice.indexOf(c.id)>=0||/unitcard|examcard/.test(c.className);
+   var isP=practice.indexOf(c.id)>=0||!!c.querySelector(".unitcard,.examcard");
    if(!isP)c.style.display="none";});
  }
  /* 任務與收集：任務/基地與戰報頁籤 */
@@ -15036,6 +15042,30 @@ document.getElementById("helpCloseBtn").addEventListener("click",function(){
   makeTabs(bar2,["🎁 今日任務・學習護照","🏫 學院基地・歷史戰報"],function(i){
    cm.style.display=i===0?"":"none";cs.style.display=i===1?"":"none";});
  }
+})();
+</script>
+
+<script>
+(function(){
+ var body=document.getElementById("reportBody");if(!body)return;
+ var bar=document.createElement("div");bar.className="teamtabs";bar.style.margin="6px 0";
+ body.parentNode.insertBefore(bar,body);
+ var cur=0;
+ ["📊 表現總覽","💡 建議與弱點"].forEach(function(t,i){
+  var b=document.createElement("button");b.type="button";b.textContent=t;
+  if(i===0)b.className="on";
+  b.addEventListener("click",function(){
+   Array.prototype.forEach.call(bar.children,function(x){x.classList.remove("on");});
+   b.classList.add("on");cur=i;apply();});
+  bar.appendChild(b);});
+ function apply(){
+  Array.prototype.forEach.call(body.querySelectorAll(":scope > .rewardsect"),function(sec){
+   var h=sec.querySelector("h3");var t=h?h.textContent:"";
+   var second=/弱科|單元弱點|錯題單元/.test(t);
+   sec.style.display=(cur===1)===second?"":"none";});
+ }
+ new MutationObserver(apply).observe(body,{childList:true});
+ apply();
 })();
 </script>
 </body>
