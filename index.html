@@ -1423,6 +1423,20 @@ body.in-battle .layout{display:grid}
 #playerBar{flex:1;min-width:200px;font-size:17px;font-weight:900;display:flex;gap:12px;align-items:center;justify-content:flex-end}
 #playerBar button{font-weight:900;padding:8px 14px;border:2.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
 @media(max-height:760px){.menubtn .mtx small{display:none}.homeface .hface{width:44px;height:44px}}
+/* v134 單畫面：裝備庫左右欄、編隊緊湊 */
+#pageGear .pagebody{display:grid;grid-template-columns:430px 1fr;grid-template-rows:auto 1fr;gap:12px;overflow:hidden;padding-bottom:4px}
+#pageGear .pagebody>.sect{margin:0;min-height:0}
+#pageGear .pagebody>.sect:nth-child(1){grid-column:1;grid-row:1}
+#pageGear .pagebody>.sect:nth-child(2){grid-column:1;grid-row:2;overflow-y:auto}
+#pageGear .pagebody>.sect:nth-child(3){grid-column:2;grid-row:1/3;overflow-y:auto}
+.herorow{grid-template-columns:48px 1fr auto;padding:5px 10px;margin-bottom:6px}
+.herorow .face{width:48px;height:48px}
+.herorow .act{min-height:40px;padding:6px 14px}
+.pagehead{margin-bottom:8px}.pagehead h2{font-size:24px}
+.backbtn{min-height:44px;padding:7px 18px}
+@media(max-width:900px){#pageGear .pagebody{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+#pageGear .pagebody>.sect:nth-child(2){grid-column:1;grid-row:2}
+#pageGear .pagebody>.sect:nth-child(3){grid-column:1;grid-row:3}}
 </style>
 </head>
 <body>
@@ -1602,12 +1616,12 @@ body.in-battle .layout{display:grid}
     <div class="statgrid" id="selStats"></div>
     <div class="masteryline" id="selMastery"></div>
     <div class="sect">
-     <h3>🌈 隊伍羈絆（換編隊即時變化・開戰自動生效）</h3>
+     <h3>🌈 隊伍羈絆</h3>
      <div id="bondList"></div>
      <div id="bondHeroLine"></div>
     </div>
     <div class="sect">
-     <h3>🐾 夥伴寵物（選 1 隻上場跟隨・🧪 試玩版全開放）</h3>
+     <h3>🐾 夥伴寵物</h3>
      <div class="petgrid" id="petList"></div>
      <div id="petNote"></div>
     </div>
@@ -1616,7 +1630,7 @@ body.in-battle .layout{display:grid}
      <div id="tipList"></div>
     </div>
     <div class="sect">
-     <h3>🎯 今日小任務（完成領全隊經驗・不用趕，慢慢來）</h3>
+     <h3>🎯 今日小任務</h3>
      <div id="dailyList"></div>
      <div id="dailyNote"></div>
      <div id="challengeCard"></div>
@@ -1627,31 +1641,31 @@ body.in-battle .layout{display:grid}
      <div id="examCard"></div>
     </div>
     <div class="sect">
-     <h3>🎉 季節活動（依日期自動換主題・3 關＋活動魔王・🧪 試玩版可手動預覽）</h3>
+     <h3>🎉 季節活動</h3>
      <div id="seasonCard"></div>
     </div>
     <div class="sect">
-     <h3>🛂 學習護照（本週目標・完成蓋章收集）</h3>
+     <h3>🛂 學習護照</h3>
      <div id="passportCard"></div>
     </div>
     <div class="sect">
-     <h3>🏫 學院基地（選主題・擺裝飾，佈置主畫面・🧪 試玩版全開放預覽）</h3>
+     <h3>🏫 學院基地</h3>
      <div id="baseCard"></div>
     </div>
     <div class="sect">
-     <h3>本場攜帶必殺技（選 1 個・🧪 試玩版全開放，正式版升級解鎖）</h3>
+     <h3>必殺技（選 1 個）</h3>
      <div id="skillList"></div>
     </div>
     <div class="sect">
-     <h3>被動技能（🧪 試玩版全開放，正式版升級自動學會）</h3>
+     <h3>被動技能</h3>
      <div id="passiveList"></div>
     </div>
     <div class="sect">
-     <h3>💾 編隊預設組（保存 3 組・一鍵切換・含站位/必殺/夥伴）</h3>
+     <h3>💾 編隊預設組</h3>
      <div id="presetCard"></div>
     </div>
     <div class="sect">
-     <h3>英雄編隊（上場 5 人・🧪 試玩版全開放，正式版收集星星解鎖）</h3>
+     <h3>英雄編隊（上場 5 人）</h3>
      <div id="swapHint"></div>
      <div id="teamList"></div>
     </div>
@@ -1668,12 +1682,12 @@ body.in-battle .layout{display:grid}
      <div class="enemyrow" id="enemyRow"></div>
     </div>
     <div class="sect">
-     <h3>📰 歷史戰報（每場結算自動生成・可下載圖片保存分享）</h3>
+     <h3>📰 歷史戰報</h3>
      <div id="reportHistory"></div>
     </div>
     <div class="sect"><button class="resetbtn" id="resetBtn">重置全部進度（等級・技能・熟練度・關卡・錯題本・圖鑑・今日任務・每日挑戰・家長報告・學習護照・單元練習・考試衝刺紀錄・編隊預設・歷史戰報・季節活動・知識卡）</button>
     <div style="font-size:12px;font-weight:700;opacity:.75;margin-top:5px;text-align:center">進度存在這台裝置的瀏覽器裡，重新整理不會消失。換裝置前可到上方「年級設定」匯出存檔碼備份。</div></div>
-    <div class="sect hintline">🧪 試玩版全開放：15 位英雄、50 關、圖鑑都能直接玩。佈陣：點英雄再點左上虛線格，或直接拖曳；近戰放前排、遠程放後排。開戰後自動戰鬥，聚氣滿暫停答題，答對放必殺技。答錯進錯題本，復仇成功有雙倍獎勵。打贏掉裝備與素材，到「🎒 裝備庫」強化（答對才扣素材）。換裝置前記得在「年級設定」匯出存檔備份。</div>
+    <div class="sect hintline" style="display:none"></div>
    </div>
   </aside>
  </div>
@@ -6010,7 +6024,7 @@ function renderPrepPanel(){
   +(team.indexOf(h.id)>=0
     ?'<span class="chip" style="background:#69a84f">上場中</span>'
     :'<span class="chip" style="background:#8a94a0">休息中</span>')
-  +(h.unlockStars?'<span class="chip" style="background:#5b4232">🧪 試玩版全開放・正式版 ⭐'+h.unlockStars+' 解鎖</span>':"");
+  +"";
  $("selDesc").textContent=h.desc;
  var need=expNeed(rec.lv);
  $("selExp").innerHTML='<div class="explab"><span>⭐ 經驗值</span><span>'
@@ -6834,11 +6848,11 @@ function renderDex(){
   +"・小劇場 "+(progress.theaterSeen||[]).length+"/45"
   +"・知識卡 "+cardOwnedCount()+"/150"
   +"・成就 "+achN+"/"+ACHIEVEMENTS.length
-  +(TRIAL_OPEN?"（🧪 試玩版全開放）":"");
+  +"";
  Array.prototype.forEach.call($("dexTabs").querySelectorAll("[data-dex]"),function(b){
   b.classList.toggle("on",b.getAttribute("data-dex")===dexTab);});
  if(dexTab==="heroes"){
-  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">🧪 試玩版全開放：15 位英雄全部點亮、都能編隊上場（正式版收集關卡星星解鎖，星星紀錄照常保存）。</div>'
+  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7"></div>'
    +'<div class="dexgrid">'+HEROES.map(function(h){
     var un=heroUnlocked(h),rec=progress.heroes[h.id];
     if(!un)return '<div class="dexcard locked"><div class="dportrait">'
@@ -6873,7 +6887,7 @@ function renderDex(){
   bindTheaterButtons($("dexBody"));
  }else if(dexTab==="pets"){
   var curPet=selectedPet();
-  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">🧪 試玩版全開放：10 隻科目夥伴全部點亮（第一波＋第二波、每科 2 隻），選 1 隻上場跟隨隊伍（編隊頁也能換）。夥伴不會被攻擊，答對題目時會歡呼跳躍；每隻被動都不同，依隊伍需要搭配！</div>'
+  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">選 1 隻上場跟隨隊伍。</div>'
    +'<div class="dexgrid">'+PETS.map(function(pet){
     var on=pet.id===curPet.id;
     return '<div class="dexcard petcard"><div class="dportrait">'
@@ -6900,7 +6914,7 @@ function renderDex(){
     toast(pet.icon+" 夥伴換成「"+pet.kind+"・"+pet.name+"」！"+pet.passive+"："+pet.effect);
    });});
  }else if(dexTab==="bosses"){
-  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">🧪 試玩版全開放：6 位魔王全部點亮可看（正式版實際遇見才點亮）。魔王都有護盾，要用剋制科目攻擊破防！</div>'
+  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">魔王都有護盾，要用剋制科目攻擊破防！</div>'
    +'<div class="dexgrid">'+BOSS_DEX.map(function(b){
     var seen=TRIAL_OPEN||(progress.bossesSeen||[]).indexOf(b.kind)>=0;
     var img="assets/anim-boss-"+b.kind+"-v20-20261217-r5k9.webp";
@@ -6920,7 +6934,7 @@ function renderDex(){
    }).join("")+"</div>";
  }else if(dexTab==="mons"){
   var es=progress.eliteStats||{kills:0,seen:{},killed:{}};
-  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">🧪 試玩版全開放：10 種小怪全部點亮可看（正式版遇見才點亮，遇見次數照常記錄）。小怪會出現在各科目、各模式，腳下徽章是它的科目屬性，用剋制科目打 1.5 倍傷害！</div>'
+  $("dexBody").innerHTML='<div style="font-weight:900;font-size:13.5px;line-height:1.7">腳下徽章是科目屬性，剋制攻擊 1.5 倍傷害。</div>'
    +'<div class="dexgrid">'+MON_DEX.map(function(m){
     var kt=KIND_TEMPLATES[m.kind];
     var seen=(progress.monSeen||{})[m.kind]|0;
