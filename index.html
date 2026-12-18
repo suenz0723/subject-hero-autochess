@@ -6288,7 +6288,7 @@ function renderRoster(){
   var expPct=rec.lv>=MAX_LV?100:Math.min(100,rec.exp/expNeed(rec.lv)*100);
   return '<button class="rcard'+(h.id===selectedId?" sel":"")+(u&&u.hp<=0?" dead":"")+(enPct>=100?" full":"")+'" data-hero="'+h.id+'" aria-label="選擇'+h.title+'">'
    +'<div class="face">'+portraitHTML(h,false)+'</div>'
-   +'<div class="nm">'+h.name+' Lv.'+rec.lv+'</div><div class="sub">'+h.title+'・射程'+h.range+'</div>'
+   +'<div class="nm">'+h.name+' Lv.'+rec.lv+'</div><div class="sub">'+h.title+'</div>'
    +'<div class="bars"><div class="bar hp"><i style="width:'+hpPct+'%"></i></div>'
    +'<div class="bar en"><i style="width:'+enPct+'%"></i></div>'
    +'<div class="bar exp"><i style="width:'+expPct+'%"></i></div></div></button>';
@@ -6315,7 +6315,7 @@ function renderTeamList(){
   return '<div class="herorow'+(h.id===selectedId?" sel":"")+(un?"":" locked")+'">'
    +'<div class="face">'+portraitHTML(h,false)+'</div>'
    +'<button class="hn" data-pick="'+h.id+'">'+h.name+" Lv."+rec.lv
-   +'<small>'+SUBJ[h.subj].name+'・射程'+h.range+'</small></button>'
+   +'<small>'+SUBJ[h.subj].name+'・'+JOB_OF[h.id]+'</small></button>'
    +act+'</div>';
  }).join("");
  Array.prototype.forEach.call(el.querySelectorAll("[data-pick]"),function(b){
