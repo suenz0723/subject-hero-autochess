@@ -1768,6 +1768,13 @@ body.in-battle .layout{display:grid}
 .mapnode{position:absolute;transform:translate(-50%,-50%);background:rgba(255,251,238,.92);border:2.5px solid var(--line);border-radius:14px;padding:6px 10px}
 .mapback{position:absolute;left:14px;top:14px;z-index:2}
 .mapregiontitle{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:24px;font-weight:900;background:rgba(255,251,238,.94);border:3px solid var(--line);border-radius:999px;padding:6px 26px}
+/* v180 cutin 手繪粒子 */
+.cutin-particles span{background-size:contain;background-repeat:no-repeat;background-position:center}
+.cutin-particles span.p-petal{background-image:url(assets/fx-petal-v180-20261218-1020-6b07.webp);background-color:transparent;border-radius:0}
+.cutin-particles span.p-star{background-image:url(assets/fx-star-v180-20261218-1020-6b07.webp);background-color:transparent;clip-path:none}
+.cutin-particles span.p-feather{background-image:url(assets/fx-petal-v180-20261218-1020-6b07.webp);background-color:transparent;border-radius:0}
+.cutin-particles span.p-leaf{background-image:url(assets/fx-leaf-v180-20261218-1020-6b07.webp);background-color:transparent;border-radius:0}
+.cutin-particles span.p-shard{background-image:url(assets/fx-snow-v180-20261218-1020-6b07.webp);background-color:transparent;clip-path:none}
 </style>
 </head>
 <body>
@@ -3912,6 +3919,21 @@ function collectHeroUnlocks(){
 }
 var phase="prep"; /* prep battle question casting end */
 var units=[],projectiles=[],particles=[],floaters=[],effects=[],pendings=[];
+/* v180 手繪特效圖 */
+var FX_IMG={};
+["arrow","orb","slash","leaf","star","splash","petal","snow","heal","shield","boom","bolt"].forEach(function(n){
+ var im=new Image();im.src="assets/fx-"+n+"-v180-20261218-1020-6b07.webp";FX_IMG[n]=im;});
+function drawFx(name,x,y,size,alpha,rot){
+ var im=FX_IMG[name];if(!im||!im.complete||!im.naturalWidth)return false;
+ ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;
+ ctx.translate(x,y);if(rot)ctx.rotate(rot);
+ var sc=size/Math.max(im.naturalWidth,im.naturalHeight);
+ ctx.drawImage(im,-im.naturalWidth*sc/2,-im.naturalHeight*sc/2,
+  im.naturalWidth*sc,im.naturalHeight*sc);
+ ctx.restore();return true;
+}
+function imgFx(name,gx,gy,size,dur){
+ effects.push({kind:"imgfx",img:name,gx:gx,gy:gy,size:size||110,t:0,dur:dur||0.45});}
 var speedMul=1,paused=false,castTimer=0,endTimer=-1,endResult=null,skillGate=0;
 var stats={},wrongList=[],usedQ={},askedWrongIds={}; /* 本場已出過的錯題 id，同一場絕不重出 */
 var battleHero={}; /* 本場每位英雄貢獻（傷害/治療/擊倒/答對），結算算 MVP 與戰報用 */
@@ -8120,11 +8142,12 @@ function drawSceneryAnim(w,h,th){
   ctx.globalAlpha=1;
  }else if(th.decor==="mountain"){
   /* 雪峰飄雪點 */
-  ctx.fillStyle="rgba(255,255,255,0.85)";
   for(i=0;i<26;i++){
    var sx=((i*41)%101)/101*w+Math.sin(globalT+i)*9*u;
    var sy=((i*29)/101+globalT*0.018*(1+(i%3)*0.3))%0.42*h;
-   ctx.beginPath();ctx.arc(sx,sy,(1.6+(i%3)*0.7)*u,0,7);ctx.fill();
+   if(!drawFx("snow",sx,sy,(13+(i%3)*7)*u,0.9,globalT*0.6+i)){
+    ctx.fillStyle="rgba(255,255,255,0.85)";ctx.beginPath();
+    ctx.arc(sx,sy,(1.6+(i%3)*0.7)*u,0,7);ctx.fill();}
   }
  }else if(th.decor==="lab"){
   /* 上升泡泡 */
@@ -8356,30 +8379,24 @@ function drawBoard(){
   drawUnit(u);});
  if(!petDrawn)drawPet();
  drawNamePlates(sorted);
- /* 投射物 */
+ /* 投射物（v180 手繪圖） */
  projectiles.forEach(function(pr){
   var p=g2p(pr.x+0.5,pr.y+0.5);p.y-=62;
+  var fx=pr.kind==="arrow"?"arrow":pr.kind==="leaf"?"leaf"
+   :pr.subj==="math"?"star":pr.subj==="cn"?"slash"
+   :pr.subj==="nat"?"leaf":pr.subj==="soc"?"star":"orb";
+  var sz=fx==="arrow"?86:fx==="slash"?72:62;
+  if(drawFx(fx,p.x,p.y,sz,1,pr.ang))return;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(pr.ang);
-  if(pr.kind==="arrow"){
-   ctx.strokeStyle="#7a5a36";ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(15,0);ctx.stroke();
-   ctx.fillStyle="#e8e2d4";ctx.beginPath();ctx.moveTo(15,-5);ctx.lineTo(24,0);ctx.lineTo(15,5);ctx.closePath();ctx.fill();
-   ctx.fillStyle=pr.color;ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(-25,-6);ctx.lineTo(-22,0);ctx.lineTo(-25,6);ctx.closePath();ctx.fill();
-  }else if(pr.kind==="orb"){
-   ctx.fillStyle=pr.color;ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();
-   ctx.strokeStyle="#4a3428";ctx.lineWidth=2;ctx.stroke();
-   ctx.fillStyle="#fff";ctx.font="900 14px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-   ctx.fillText(pr.label||"÷",0,1);
-  }else if(pr.kind==="leaf"){
-   ctx.fillStyle=pr.color;ctx.beginPath();ctx.ellipse(0,0,14,7,0,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle="#4a3428";ctx.lineWidth=2;ctx.stroke();
-  }
-  ctx.restore();
+  ctx.fillStyle=pr.color;ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();
+  ctx.strokeStyle="#4a3428";ctx.lineWidth=2;ctx.stroke();ctx.restore();
  });
  /* 斬擊弧光 */
  effects.forEach(function(e){
   if(e.kind==="slash"){
    var p=cellCenter(e.gx,e.gy);p.y-=50;
    var pr=e.t/e.dur,base=e.ang||0;
+   if(drawFx("slash",p.x,p.y,96+pr*36,1-pr,base+pr*1.4))return;
    ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=1-pr;
    ctx.beginPath();ctx.arc(0,0,40,base-1.5+pr*2.0,base-0.4+pr*2.0);
    ctx.strokeStyle=e.color;ctx.lineWidth=11;ctx.lineCap="round";ctx.stroke();
@@ -8413,6 +8430,7 @@ function drawBoard(){
    ctx.strokeStyle="#ffffff";ctx.lineWidth=1.8;
    ctx.beginPath();ctx.ellipse(p2.x,p2.y+12,r*0.78,r*0.98,0,Math.PI,Math.PI*2);ctx.stroke();
    ctx.restore();
+   drawFx("shield",p2.x,p2.y-46,86,(1-pr)*0.95,0);
   }else if(e.kind==="vine"){
    var p3=cellCenter(e.gx,e.gy);
    ctx.save();ctx.globalAlpha=1-pr*0.7;ctx.lineCap="round";
@@ -8428,6 +8446,7 @@ function drawBoard(){
    ctx.restore();
   }else if(e.kind==="slashbig"){
    var p4=cellCenter(e.gx,e.gy);p4.y-=52;
+   drawFx("slash",p4.x,p4.y,190+pr*70,1-pr,(e.ang||-0.5)+pr*1.2);
    ctx.save();ctx.translate(p4.x,p4.y);ctx.rotate(e.ang||-0.5);
    ctx.globalAlpha=1-pr;
    ctx.beginPath();ctx.arc(0,0,86,-1.25+pr*1.9,-0.15+pr*1.9);
@@ -8452,6 +8471,7 @@ function drawBoard(){
     ctx.lineTo(bp2.x,bp2.y);ctx.stroke();
    }
    ctx.restore();
+   drawFx("bolt",bp2.x,bp2.y,110,1-pr,0);
   }else if(e.kind==="shock"){
    var sp=cellCenter(e.gx,e.gy);
    ctx.save();ctx.globalAlpha=(1-pr)*0.9;
@@ -8475,10 +8495,17 @@ function drawBoard(){
     ctx.arc(Math.cos(pan)*58*(0.5+pr*0.7),Math.sin(pan)*82*(0.5+pr*0.7),4.5,0,7);
     ctx.fill();}
    ctx.restore();
+  }else if(e.kind==="imgfx"){
+   var ip=cellCenter(e.gx,e.gy);ip.y-=54;
+   drawFx(e.img,ip.x,ip.y,e.size*(0.65+0.55*Math.min(1,pr*2.4)),
+    Math.min(1,(1-pr)*2.4),e.img==="slash"?pr*1.2:0);
   }else if(e.kind==="rain"){
    ctx.save();ctx.globalAlpha=Math.min(1,(1-pr)*2.2);
    e.items.forEach(function(it){
     var p5=g2p(it.x+0.5,it.y+0.5);p5.y+=it.z;
+    var rainFx=e.rainKind==="arrow"?"arrow":e.rainKind==="meteor"?"boom"
+     :e.rainKind==="spark"?"star":"leaf";
+    if(drawFx(rainFx,p5.x,p5.y,e.rainKind==="arrow"?64:52,1,it.ang))return;
     ctx.save();ctx.translate(p5.x,p5.y);ctx.rotate(it.ang);
     if(e.rainKind==="arrow"){
      ctx.strokeStyle="#5b4232";ctx.lineWidth=3;
@@ -8511,7 +8538,9 @@ function drawBoard(){
  particles.forEach(function(pt){
   var p=g2p(pt.x+0.5,pt.y+0.5);
   ctx.globalAlpha=Math.max(0,1-pt.t/pt.dur);ctx.fillStyle=pt.color;
-  if(pt.star){
+  if(pt.star&&drawFx(pt.img||"star",p.x,p.y+pt.z,pt.r*5.2,
+    Math.max(0,1-pt.t/pt.dur),pt.t*5)){
+  }else if(pt.star){
    ctx.save();ctx.translate(p.x,p.y+pt.z);ctx.rotate(pt.t*6);
    ctx.beginPath();for(var i=0;i<8;i++){var r=i%2?pt.r*0.45:pt.r,an=i*Math.PI/4;
     ctx[i?"lineTo":"moveTo"](Math.cos(an)*r,Math.sin(an)*r);}
@@ -9262,10 +9291,10 @@ function triggerWeather(){
   }
  }else if(r.subj==="eng"){
   heroes.forEach(function(u){var amt=Math.round(u.maxHp*0.02);
-   u.hp=Math.min(u.maxHp,u.hp+amt);burstParticles(u.gx,u.gy,"#9fd0da",6,true);});
+   u.hp=Math.min(u.maxHp,u.hp+amt);burstParticles(u.gx,u.gy,"#9fd0da",6,true);imgFx("heal",u.gx,u.gy,74,0.6);});
   addFloater(cx,cy-0.6,"🌊 港灣海浪・全隊回復2%","#5b9db8",24);sfx("heal");
  }else if(r.subj==="nat"){
-  heroes.forEach(function(u){u.shield=Math.min(140,u.shield+18);
+  heroes.forEach(function(u){u.shield=Math.min(140,u.shield+18);imgFx("shield",u.gx,u.gy,74,0.6);
    burstParticles(u.gx,u.gy,"#bfe0c6",6,false);});
   addFloater(cx,cy-0.6,"🫧 實驗室泡泡・全隊護盾+18","#7fa36b",24);
  }else{
@@ -9494,7 +9523,7 @@ function burstParticles(gx,gy,color,n,star){
   var an=Math.random()*Math.PI*2,sp=0.6+Math.random()*2.2;
   particles.push({x:gx+Math.cos(an)*0.15,y:gy+Math.sin(an)*0.15,
    vx:Math.cos(an)*sp,vy:Math.sin(an)*sp*0.6,z:-50-Math.random()*30,vz:-30-Math.random()*70,
-   t:0,dur:0.55+Math.random()*0.5,r:3+Math.random()*5,color:color,star:!!star&&i%3===0});
+   t:0,dur:0.55+Math.random()*0.5,r:3+Math.random()*5,color:color,star:!!star&&i%3===0,img:i%6===0?"petal":"star"});
  }
 }
 function addFloater(gx,gy,text,color,size){
@@ -9720,6 +9749,9 @@ function applyDamage(src,dst,raw,isSkill){
  dst.kb=src?(screenDir(src,dst).rawX>=0?1:-1)*(isSkill?16:7):0;
  if(isSkill&&dmg>0)hitstopT=Math.max(hitstopT,0.045);
  burstParticles(dst.gx,dst.gy,counter?"#e9b949":"#f2a48f",counter?16:9,counter);
+ if(dmg>0&&!reduceMotionOn())imgFx(!src?"boom":src.subj==="nat"?"splash"
+  :src.subj==="eng"?"bolt":src.subj==="math"?"star":"boom",
+  dst.gx,dst.gy,isSkill?150:92,isSkill?0.55:0.38);
  if(absorbed>0&&dmg===0)addFloater(dst.gx,dst.gy,"護盾擋下！","#7fc4d8",20);
  else addFloater(dst.gx,dst.gy,"-"+dmg,crit?"#ff8a5c":counter?"#e9b949":"#ffffff",crit?40:counter?38:(isSkill?37:23));
  if(crit){addFloater(dst.gx,dst.gy-0.55,"🎯 暴擊！","#ff8a5c",24);sfx("crit");}
@@ -9995,7 +10027,7 @@ function attack(u,target){
    var projCol=SUBJ[u.subj].color;
    projectiles.push({x:u.gx+(target.gx-u.gx)/gd*0.35,
     y:u.gy+(target.gy-u.gy)/gd*0.35,target:target,src:u,raw:raw,kind:pk,
-    color:projCol,label:u.subj==="math"?"÷":SUBJ[u.subj].badge,
+    color:projCol,subj:u.subj,label:u.subj==="math"?"÷":SUBJ[u.subj].badge,
     speed:(kind==="bow"||kind==="geobow"||kind==="cnbow")?9:6.5,ang:0});
   }});
  }
@@ -10048,7 +10080,7 @@ function unitStep(u,dt){
     if(pulled){
      if(!u.tauntShown){u.tauntShown=true;addFloater(u.gx,u.gy-0.7,"🛡 嘲諷！敵人衝我來","#c9a86a",24);}
      effects.push({kind:"ring",gx:u.gx,gy:u.gy,color:"#e9b949",r:120,t:0,dur:0.55});
-     burstParticles(u.gx,u.gy,"#e9b949",18,true);sfx("shieldHit");}
+     burstParticles(u.gx,u.gy,"#e9b949",18,true);imgFx("shield",u.gx,u.gy,96,0.6);sfx("shieldHit");}
    }
   }
   /* 刺客：瞬閃到敵方後排遠程/治療身邊切輸出 */
@@ -11248,7 +11280,7 @@ function startCutin(u,power,revengeMul){
  var html="";
  for(var i=0;i<(reduceMotionOn()?0:44);i++){
   html+='<span class="'+m.cls+'" style="--x:'+(Math.random()*100).toFixed(1)
-   +'%;--s:'+(9+Math.random()*17).toFixed(0)+'px;--d:'+(1.5+Math.random()*1.6).toFixed(2)
+   +'%;--s:'+(20+Math.random()*30).toFixed(0)+'px;--d:'+(1.5+Math.random()*1.6).toFixed(2)
    +'s;--delay:'+(Math.random()*1.1).toFixed(2)+'s;--drift:'
    +((Math.random()-0.5)*190).toFixed(0)+'px"></span>';
  }
