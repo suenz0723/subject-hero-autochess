@@ -8981,6 +8981,12 @@ function setPhaseUI(){
  updateAliveLabel();
 }
 function resetToPrep(){
+ /* 魔王三選一沒選就離開：自動帶走第一件，不讓獎勵消失 */
+ try{if(lastRewards&&lastRewards.gear&&lastRewards.gear.choice
+  &&!lastRewards.gear.choiceDone){
+  var g0=ensureGear();
+  if(g0.bag.length<GEAR_BAG_MAX)g0.bag.push(lastRewards.gear.choice[0]);
+  lastRewards.gear.choiceDone=true;saveProgress();}}catch(e){}
  phase="prep";paused=false;endTimer=-1;endResult=null;skillGate=0;closeCutin();closeLinkCutin();resetLink();
  var tm=$("towerModal");if(tm)tm.classList.remove("open");
  var bm=$("bossRushModal");if(bm)bm.classList.remove("open");
