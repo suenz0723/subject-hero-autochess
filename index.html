@@ -1476,6 +1476,14 @@ body.in-battle .layout{display:grid}
 .dexcard .chip{font-size:12.5px}
 @media(max-width:1000px){.dexgrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.dexgrid{grid-template-columns:repeat(2,1fr)}}
+/* v139 大視窗：圖鑑/錯題/報告/地圖/設定全屏呈現 */
+.modal .qbox.bookbox{width:min(1500px,97vw);max-width:1500px;height:94dvh;max-height:94dvh}
+#reportBody{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#reportBody>.repgrid,#reportBody>.emptybox{grid-column:1/3}
+#reportBody .rewardsect{margin:0}
+.repgrid div b{font-size:22px}
+@media(max-width:900px){#reportBody{grid-template-columns:1fr}
+#reportBody>.repgrid,#reportBody>.emptybox{grid-column:1}}
 </style>
 </head>
 <body>
@@ -1874,14 +1882,13 @@ body.in-battle .layout{display:grid}
    <span class="sp"></span>
    <button class="cbtn" id="reportCloseBtn">關閉</button>
   </div>
-  <div style="font-weight:900;font-size:13.5px;line-height:1.7">紀錄只存在這台裝置的瀏覽器裡。答對率以「第一次就答對」計算；答錯不懲罰，錯題會進錯題本間隔複習。</div>
   <div class="filterrow">
    <button class="fbtn on" data-repscope="today">今日</button>
    <button class="fbtn" data-repscope="total">累計</button>
   </div>
   <div class="repexport">
    <b>📤 匯出家長報告</b>
-   <small>把目前看的「<span id="repExportScope">今日</span>」報告帶走：複製文字貼到訊息裡、下載圖片保存，或開啟列印版面用瀏覽器列印。內容含各科答對率、錯題單元、學習護照、考試衝刺成績與陪讀建議。</small>
+   <small>目前：<span id="repExportScope">今日</span></small>
    <div class="repexportbtns">
     <button class="claimbtn" id="repCopyBtn">📋 複製文字版</button>
     <button class="claimbtn" id="repImgBtn">📥 下載圖片版</button>
