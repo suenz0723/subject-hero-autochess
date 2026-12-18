@@ -3847,6 +3847,19 @@ function chooseGearDrop(i){
  toast("🎁 帶走「"+it.name+"」！");
  renderEndRewards();
 }
+function bestUpgradeHero(it){
+ var cands=teamHeroes().map(function(h){
+  var d=it.slot==="necklace"
+   ?(equippedGear(h.id,"necklace")?null:1)
+   :gearUpgradeDiff(it,h);
+  return{h:h,d:d};}).filter(function(c){return c.d!==null&&c.d>0.5;});
+ cands.sort(function(a,b){
+  var aa=it.affinity===a.h.id?1:0,bb=it.affinity===b.h.id?1:0;
+  return bb-aa||b.d-a.d;});
+ return cands.length?cands[0].h:null;}
+function equipDropGear(uid,heroId,btn){
+ equipGear(heroId,uid);
+ if(btn){btn.disabled=true;btn.textContent="✅ 已裝備";}}
 function gearDropHTML(drop){
  if(!drop)return"";
  var matText=Object.keys(drop.mats).map(function(k){
@@ -3861,6 +3874,10 @@ function gearDropHTML(drop){
    +"</small></span>"
    +(rare?'<span class="raretag" style="color:'+rar.color+'">✨ '
      +(it.rarity>=3?"傳說掉寶！":"史詩掉寶！")+"</span>":"")
+   +(function(){var bh=bestUpgradeHero(it);
+     return bh?'<button type="button" class="cbtn" style="margin-left:auto" '
+      +'onclick="equipDropGear(\''+it.uid+"','"+bh.id+'\',this)">▲ 直接裝備給'
+      +bh.name+"</button>":"";})()
    +"</div>";}).join("");
  var choiceHtml="";
  if(drop.choice&&drop.choice.length&&!drop.choiceDone){
