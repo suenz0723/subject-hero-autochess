@@ -3909,8 +3909,8 @@ function costText(cost){
  }).join("・");
 }
 function matSourceText(k){
- if(k==="stone")return "打贏戰鬥、每日寶箱、本週答對里程碑";
- if(k==="star")return "打贏魔王關";
+ if(k==="stone")return "打贏戰鬥、每日寶箱、本週答對里程碑，或分解裝備";
+ if(k==="star")return "打贏魔王關，或分解史詩以上裝備";
  return "打贏"+SUBJ[k].name+"區域的戰鬥，或分解裝備";}
 function missingMatsHTML(cost){
  var mats=ensureGear().mats;
@@ -3967,6 +3967,8 @@ function renderGear(){
   gearNewClearTimer=setTimeout(function(){
    var pg=$("pageGear");
    if(!pg||pg.offsetParent===null)return;
+   var em=$("gearEnhModal");
+   if(em&&em.classList.contains("open")){renderGear();return;}
    var g=ensureGear(),changed=false;
    g.bag.forEach(function(it){if(it.isNew){it.isNew=false;changed=true;}});
    if(changed){saveProgress();
@@ -5909,13 +5911,22 @@ function renderTeamList(){
 }
 function autoFormation(){
  var all=teamHeroes();
- var healers=all.filter(function(h){return JOB_OF[h.id]==="德魯伊";});
- var others=all.filter(function(h){return JOB_OF[h.id]!=="德魯伊";})
-  .sort(function(a,b){return a.range-b.range;});
- var back=[[2,4],[1,5],[0,4]],front=[[5,4],[4,3],[5,6],[4,5],[5,2]];
- healers.forEach(function(h,i){prep[h.id].pos=back[i%back.length].slice();});
- var rest=front.concat(back.slice(healers.length));
- others.forEach(function(h,i){prep[h.id].pos=rest[i].slice();});
+ var front=[[5,4],[4,3],[5,6],[4,5],[5,2]];
+ var mid=[[3,4],[3,6],[3,3],[3,5]];
+ var back=[[2,4],[1,5],[0,4],[1,3],[0,6]];
+ var used={};
+ function take(list){
+  for(var i=0;i<list.length;i++){
+   var k=list[i][0]+","+list[i][1];
+   if(!used[k]){used[k]=1;return list[i].slice();}}
+  return null;}
+ all.filter(function(h){return JOB_OF[h.id]==="德魯伊";})
+  .forEach(function(h){prep[h.id].pos=take(back)||take(mid);});
+ all.filter(function(h){return JOB_OF[h.id]!=="德魯伊"&&h.range===1;})
+  .forEach(function(h){prep[h.id].pos=take(front)||take(mid)||take(back);});
+ all.filter(function(h){return JOB_OF[h.id]!=="德魯伊"&&h.range>=2;})
+  .sort(function(a,b){return b.range-a.range;})
+  .forEach(function(h){prep[h.id].pos=take(back)||take(mid)||take(front);});
  saveProgress();makeUnits();renderRoster();renderPrepPanel();
  sfx("stamp");toast("🧭 已排好站位：近戰前排、遠程後排！");
 }
