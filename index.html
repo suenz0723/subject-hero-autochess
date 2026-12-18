@@ -1484,6 +1484,17 @@ body.in-battle .layout{display:grid}
 .repgrid div b{font-size:22px}
 @media(max-width:900px){#reportBody{grid-template-columns:1fr}
 #reportBody>.repgrid,#reportBody>.emptybox{grid-column:1}}
+/* v140 設定大視窗雙欄 */
+#gradeModal .qbox{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;overflow-y:auto}
+#gradeModal .maphead{grid-column:1/3}
+#gradeBtns{grid-template-columns:repeat(4,1fr);margin:0}
+#gradeModal #gradeBtns{grid-column:1/3}
+.diffbtn{white-space:normal;font-size:16px;padding:12px 6px}
+.diffbtn small{font-size:13px}
+.gradebtn{font-size:20px}
+@media(max-width:900px){#gradeModal .qbox{grid-template-columns:1fr}
+#gradeModal .maphead,#gradeModal #gradeBtns{grid-column:1}
+#gradeBtns{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1833,13 +1844,12 @@ body.in-battle .layout{display:grid}
 </div>
 
 <div class="modal" id="gradeModal" role="dialog" aria-modal="true" aria-label="年級設定" style="z-index:60">
- <div class="qbox" style="max-width:560px">
+ <div class="qbox bookbox">
   <div class="maphead">
-   <h2>🎓 年級、難度、音樂、無障礙與存檔設定</h2>
+   <h2>🎓 設定</h2>
    <span class="sp"></span>
    <button class="cbtn" id="gradeCloseBtn">關閉</button>
   </div>
-  <div style="font-weight:900;font-size:14px;line-height:1.7">選擇你的年級，英雄聚氣答題時會出<b>該年級、該科目</b>的題目（每科 40 題、共 200 題，含是非、填空、排序、配對、情境等題型；題庫總共 800 題）。年級越高，答對的經驗值越多。設定會保存，隨時可以回來更改；錯題本會記住原年級，復仇時出原年級的題目。</div>
   <div class="gradebtns" id="gradeBtns"></div>
   <div class="diffbar" id="diffBarGrade" style="margin:4px 0 12px"></div>
   <div id="coopCardGrade"></div>
@@ -1847,7 +1857,7 @@ body.in-battle .layout{display:grid}
   <div id="a11yCard"></div>
   <div class="savecard" id="saveCard">
    <b>💾 存檔備份與還原</b>
-   <small>進度存在這台裝置的瀏覽器裡。換手機、換電腦或清瀏覽器資料前，先匯出存檔碼保存起來；到新裝置貼上存檔碼，就能還原全部進度。匯入與重置前都會自動備份目前存檔，弄錯了還能還原回來。</small>
+   
    <div class="savesummary" id="saveSummary"></div>
    <div class="savebtns">
     <button class="claimbtn" id="saveCopyBtn">📋 複製存檔碼</button>
@@ -1856,7 +1866,7 @@ body.in-battle .layout{display:grid}
    <textarea id="saveCodeOut" class="hidden" readonly aria-label="存檔碼（可全選複製）"></textarea>
    <div class="saveimport">
     <b>📥 匯入還原</b>
-    <small>貼上存檔碼，或選擇之前下載的存檔檔。匯入會覆蓋目前進度（會先自動備份目前存檔，並跳出確認讓你核對）。</small>
+    
     <textarea id="saveCodeIn" aria-label="貼上存檔碼" placeholder="把存檔碼貼在這裡（開頭是 SHSAVE1.）…"></textarea>
     <div class="savebtns" style="margin-top:9px">
      <button class="claimbtn ghost" id="saveFileBtn">📂 選擇存檔檔</button>
@@ -12659,8 +12669,7 @@ $("towerQuitBtn").addEventListener("click",function(){
 function renderDifficulty(){
  var cur=diffKey(),d=diffOf();
  var html="<b>難度選擇（目前："+d.icon+" "+d.name+"）</b>"
-  +"<small>"+d.desc+"設定會保存，關卡、每日挑戰、試煉塔、魔王連戰、鏡像競技場都通用；"
-  +"簡單模式適合低年級與第一次玩，答錯一樣不懲罰。</small>"
+  +""
   +'<div class="diffbtns">'
   +["easy","normal","hard"].map(function(k){
     var x=DIFFS[k];
