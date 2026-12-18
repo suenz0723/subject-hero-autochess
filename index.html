@@ -4182,7 +4182,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},speedMul:1,lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},weekTrack:{key:"",right:0,claimed:[]},speedMul:1,lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -4407,7 +4407,7 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
-   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},lastSeen:d.lastSeen|0,speedMul:d.speedMul===2?2:1,
+   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},lastSeen:d.lastSeen|0,speedMul:d.speedMul===2?2:1,weekTrack:(d.weekTrack&&typeof d.weekTrack==="object")?d.weekTrack:{key:"",right:0,claimed:[]},
    winStreak:Math.max(0,d.winStreak|0),bestWinStreak:Math.max(0,d.bestWinStreak|0),lastChestDay:(typeof d.lastChestDay==="string"?d.lastChestDay:""),
    gear:cleanGear(d.gear),
    learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
@@ -9678,7 +9678,7 @@ function learnWeekHTML(){
   var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   out+=(progress.learnDays&&progress.learnDays[k]?"🟢":"⚪")+names[i]+" ";}
  var total=progress.learnDays?Object.keys(progress.learnDays).length:0;
- return "📅 本週學習 "+out+"・累計 "+total+" 天";
+ return "🏆 本週答對 "+((progress.weekTrack&&progress.weekTrack.key===weekKeyNow())?progress.weekTrack.right:0)+" 題（20/50/100 題送強化石）<br>📅 本週學習 "+out+"・累計 "+total+" 天";
 }
 function grantRewards(win){
  markLearnDay();battleRelic=null;
@@ -11223,10 +11223,29 @@ function reportBuckets(){
  r.days[key]=fixReportBucket(r.days[key]);
  return[r.total,r.days[key]];
 }
+function weekKeyNow(){
+ var d=new Date(),day=(d.getDay()+6)%7;
+ d.setDate(d.getDate()-day);
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function trackWeekRight(){
+ if(!progress.weekTrack)progress.weekTrack={key:"",right:0,claimed:[]};
+ var wk=weekKeyNow();
+ if(progress.weekTrack.key!==wk)progress.weekTrack={key:wk,right:0,claimed:[]};
+ progress.weekTrack.right++;
+ var miles=[20,50,100];
+ miles.forEach(function(m){
+  if(progress.weekTrack.right>=m&&progress.weekTrack.claimed.indexOf(m)<0){
+   progress.weekTrack.claimed.push(m);
+   ensureGear();progress.gear.mats.stone+=m/10;
+   setTimeout(function(){toast("🏆 本週答對 "+m+" 題！強化石 +"+(m/10));},800);
+  }});
+}
 function reportAnswer(subj,result,type){
  if(!SUBJ[subj])return;
  markLearnDay(); /* 答任何一題都算今天有學習，不必等整場結算 */
  var t=QTYPE_LABEL[type]?type:"choice";
+ if(result==="first")trackWeekRight();
  reportBuckets().forEach(function(b){
   b.asked++;b.bySubj[subj].asked++;
   if(!b.byType)b.byType={};
