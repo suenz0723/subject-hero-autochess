@@ -5780,7 +5780,9 @@ function renderPrepPanel(){
   var L=LEVELS[currentLevel];
   var drop=L&&L.boss?"🎁 魔王關：勝利必掉裝備＋星輝碎片"
    :"🎁 勝利掉素材，裝備約 35%（連續 5 場沒掉必掉）";
-  el.innerHTML="⚔ 隊伍戰力 "+pw+"<br>"+drop;})();
+  var ep=0;try{ep=currentEnemySpecs().reduce(function(a,e){
+   return a+(e.hp||0)+(e.atk||0)*8;},0);}catch(err){}
+  el.innerHTML="⚔ 隊伍戰力 "+pw+(ep?"　敵方約 "+ep:"")+"<br>"+drop;})();
  $("selPortrait").className="portrait";
  $("selPortrait").innerHTML=portraitHTML(h,true);
  $("selName").textContent=h.title+"・"+h.name;
