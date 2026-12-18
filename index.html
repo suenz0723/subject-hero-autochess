@@ -1758,6 +1758,16 @@ body.in-battle .layout{display:grid}
 /* v177 大招答題彈窗：半透明背景看得到戰鬥 */
 #qModal.open{background:rgba(58,40,28,.45)}
 #qModal .qbox{width:min(1040px,92vw);height:min(88dvh,780px);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+/* v179 大地圖+子地圖 */
+#mapBody{flex:1;min-height:0;display:block}
+.worldmap{position:relative;width:100%;height:100%;border-radius:18px;background-size:cover;background-position:center;overflow:hidden;border:3px solid var(--line)}
+.regionbtn{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 22px;border:3px solid var(--line);border-radius:999px;background:rgba(255,251,238,.94);font:inherit;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 rgba(74,52,40,.5)}
+.regionbtn b{font-size:21px}
+.regionbtn span{font-size:14px;font-weight:900}
+.regionbtn:hover{background:#fff3d6}
+.mapnode{position:absolute;transform:translate(-50%,-50%);background:rgba(255,251,238,.92);border:2.5px solid var(--line);border-radius:14px;padding:6px 10px}
+.mapback{position:absolute;left:14px;top:14px;z-index:2}
+.mapregiontitle{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:24px;font-weight:900;background:rgba(255,251,238,.94);border:3px solid var(--line);border-radius:999px;padding:6px 26px}
 </style>
 </head>
 <body>
@@ -6873,6 +6883,20 @@ function starsHTML(n){
  for(var i=0;i<3;i++)h+='<span class="'+(i<n?"on":"")+'">★</span>';
  return h+"</span>";
 }
+var mapRegion=null;
+var MAP_IMG={world:"assets/map-world-v179-20261218-jro4.webp",
+ cn:"assets/map-region-cn-v179-20261218-jro4.webp",
+ math:"assets/map-region-math-v179-20261218-jro4.webp",
+ eng:"assets/map-region-eng-v179-20261218-jro4.webp",
+ nat:"assets/map-region-nat-v179-20261218-jro4.webp",
+ soc:"assets/map-region-soc-v179-20261218-jro4.webp"};
+var MAP_POS=[[22,32],[58,16],[82,40],[24,78],[72,74]];
+var NODE_POS={
+ cn:[[14,72],[32,42],[52,64],[70,36],[87,56]],
+ math:[[14,72],[32,42],[52,64],[70,36],[87,56]],
+ eng:[[14,72],[32,42],[52,64],[70,36],[87,56]],
+ nat:[[14,55],[28,32],[63,16],[61,56],[87,24]],
+ soc:[[14,68],[30,36],[63,66],[66,18],[90,28]]};
 function renderMap(){
  renderStarChip();
  var chap=(progress.levels&&progress.levels.chapter===2)?2:1;
@@ -6888,29 +6912,43 @@ function renderMap(){
    progress.levels.chapter=+el.getAttribute("data-chap");saveProgress();sfx("click");renderMap();});
  });
  var frontier=progress.levels.unlocked-1;
- $("mapBody").innerHTML=regions.map(function(r,ri){
-  var rStars=0;
-  for(var si=0;si<5;si++)rStars+=progress.levels.stars[base+ri*5+si]||0;
-  var nodes=r.stages.map(function(nm,si){
+ if(mapRegion===null){
+  $("mapBody").innerHTML='<div class="worldmap" style="background-image:url('+MAP_IMG.world+')">'
+   +regions.map(function(r,ri){
+    var rStars=0;
+    for(var si=0;si<5;si++)rStars+=progress.levels.stars[base+ri*5+si]||0;
+    return '<button class="regionbtn" data-region="'+ri+'" style="left:'
+     +MAP_POS[ri][0]+'%;top:'+MAP_POS[ri][1]+'%">'
+     +'<b>'+r.icon+" "+r.name+'</b><span>⭐ '+rStars+' / 15</span></button>';
+   }).join("")+"</div>";
+  Array.prototype.forEach.call($("mapBody").querySelectorAll("[data-region]"),function(el){
+   el.addEventListener("click",function(){
+    mapRegion=+el.getAttribute("data-region");sfx("click");renderMap();});
+  });
+  return;
+ }
+ var r=regions[mapRegion],ri=mapRegion;
+ var pos=NODE_POS[r.subj]||NODE_POS.cn;
+ $("mapBody").innerHTML='<div class="worldmap" style="background-image:url('+MAP_IMG[r.subj]+')">'
+  +'<button class="cbtn mapback" data-mapback="1">← 回大地圖</button>'
+  +'<div class="mapregiontitle">'+r.icon+" "+r.name+"</div>"
+  +r.stages.map(function(nm,si){
    var idx=base+ri*5+si,L=LEVELS[idx];
    var locked=!TRIAL_OPEN&&idx>=progress.levels.unlocked;
    var st=progress.levels.stars[idx]||0;
-   var cls="node"+(locked?" locked":"")+(st>0?" cleared":"")
+   var cls="node mapnode"+(locked?" locked":"")+(st>0?" cleared":"")
     +(idx===frontier&&st===0?" current":"")
     +(currentLevel===idx?" sel":"")+(L.boss?" boss":"");
    var ball=locked?"🔒":(L.boss?"👑":(idx+1));
-   return '<button class="'+cls+'" data-level="'+idx+'"'
+   return '<button class="'+cls+'" data-level="'+idx+'" style="left:'
+    +pos[si][0]+'%;top:'+pos[si][1]+'%"'
     +(locked?' disabled aria-label="第'+(idx+1)+'關尚未解鎖"':' aria-label="第'+(idx+1)+'關 '+nm+'"')+'>'
     +'<span class="ball">'+ball+'</span>'
     +'<span class="nm">'+(idx+1)+". "+nm+'</span>'
     +starsHTML(st)+"</button>";
-  }).join("");
-  return '<div class="region" style="--rbg1:'+r.bg[0]+';--rbg2:'+r.bg[1]+'">'
-   +'<h3><span>'+r.icon+" "+r.name+'</span>'
-   +'<span class="chip" style="background:'+SUBJ[r.subj].color+'">'+SUBJ[r.subj].name+'屬性</span>'
-   +'<span class="rsub">⭐ '+rStars+" / 15</span></h3>"
-   +'<div class="path">'+nodes+"</div></div>";
- }).join("");
+  }).join("")+"</div>";
+ $("mapBody").querySelector("[data-mapback]").addEventListener("click",function(){
+  mapRegion=null;sfx("click");renderMap();});
  Array.prototype.forEach.call($("mapBody").querySelectorAll("[data-level]"),function(el){
   el.addEventListener("click",function(){
    selectLevel(+el.getAttribute("data-level"));
