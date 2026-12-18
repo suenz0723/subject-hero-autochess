@@ -1495,6 +1495,45 @@ body.in-battle .layout{display:grid}
 @media(max-width:900px){#gradeModal .qbox{grid-template-columns:1fr}
 #gradeModal .maphead,#gradeModal #gradeBtns{grid-column:1}
 #gradeBtns{grid-template-columns:1fr 1fr}}
+/* v141 全版面單畫面重新整合：不捲動、不用滾輪 */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+.pagehint{display:none}
+.pagecol{overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:0 2px}
+.pagecol .sect{margin:0;padding:10px 12px}
+.pagecol .sect>h3{font-size:16px;margin-bottom:6px}
+/* 編隊頁 */
+.teamgrid{grid-template-columns:43% 57%;overflow:hidden}
+#teamColMain .herohead{display:flex;gap:14px;align-items:center;padding:10px 14px}
+#teamColMain .portrait{width:104px;height:104px;flex:none}
+#teamColMain #selDesc{display:none}
+#teamColMain .expwrap,#teamColMain .statgrid,#teamColMain .masteryline{margin:0;padding:8px 12px}
+#teamColMain .masteryline{font-size:13.5px;line-height:1.45}
+#skillList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.skillbtn{margin:0;padding:7px 9px}
+#teamColSide .sect:has(#teamGrowth){display:none}
+#teamList{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.herorow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:7px 4px;margin:0}
+.herorow .face{width:52px;height:52px}
+.herorow .hn{font-size:14.5px;line-height:1.25}
+.herorow .hn small{font-size:12px}
+.herorow .act{min-height:34px;padding:4px 16px;font-size:14px}
+#bondList{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.bondrow{padding:5px 8px}
+.bondrow small{display:none}
+.petgrid{grid-template-columns:repeat(10,1fr)}
+/* 練習/收集頁 */
+.modesgrid,.collectgrid{overflow:hidden;align-content:start}
+.modesgrid .sect,.collectgrid .sect{padding:10px 12px}
+.modeentry{padding:12px 14px}
+.modeentry small{display:none}
+/* 佈陣側欄 */
+.panel{overflow:hidden}
+#prepPanel{display:flex;flex-direction:column;gap:8px;height:100%}
+#prepPanel .sect{margin:0;padding:8px 10px}
+.prepsect summary{font-size:14px;padding:2px 0}
+@media(max-width:1100px){.teamgrid{grid-template-columns:1fr 1fr}
+#teamList{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
