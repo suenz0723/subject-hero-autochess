@@ -1640,6 +1640,12 @@ body.in-battle .layout{display:grid}
 #pageGear .gearslot{height:200px;display:flex;flex-direction:column}
 #pageGear .gearslot .gearempty{flex:1;display:grid;place-items:center;padding:4px}
 #pageGear .gearslot .gearcard{flex:1}
+/* v154 家長報告瀑布流排版不留空白 */
+#reportBody{display:block;columns:2;column-gap:14px}
+#reportBody>.repgrid,#reportBody>.emptybox{column-span:all}
+#reportBody>.rewardsect{break-inside:avoid;margin:0 0 14px}
+.repgrid{grid-template-columns:repeat(6,1fr)}
+@media(max-width:900px){#reportBody{columns:1}.repgrid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
