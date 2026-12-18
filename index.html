@@ -1557,6 +1557,17 @@ body.in-battle .layout{display:grid}
 .savecard small{display:none}
 @media(max-width:900px){.helpgrid{grid-template-columns:1fr}
 .modesgrid{grid-template-columns:1fr 1fr}}
+/* v143 一屏再壓縮 */
+#passiveList{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.passivebtn{margin:0;padding:7px 9px}
+#teamColMain .portrait{width:88px;height:88px}
+#teamColMain .herohead .nm{font-size:22px}
+.collectgrid .sect small{display:none}
+#collectColSide .sect:has(#resetBtn){display:none}
+#reportHistory>*:nth-child(n+4){display:none}
+.modesgrid .sect{padding:10px 12px}
+#seasonCard small{display:none}
+@media(max-height:820px){.pagehead h2{font-size:22px}.backbtn{min-height:42px;padding:6px 16px}}
 </style>
 </head>
 <body>
@@ -6069,7 +6080,7 @@ function renderTeamList(){
    +(swapArm===h.id?"取消":"上場")+'</button>';
   return '<div class="herorow'+(h.id===selectedId?" sel":"")+(un?"":" locked")+'">'
    +'<div class="face">'+portraitHTML(h,false)+'</div>'
-   +'<button class="hn" data-pick="'+h.id+'">'+h.title+"・"+h.name+" Lv."+rec.lv
+   +'<button class="hn" data-pick="'+h.id+'">'+h.name+" Lv."+rec.lv
    +'<small>'+SUBJ[h.subj].name+'・射程'+h.range+'</small></button>'
    +act+'</div>';
  }).join("");
@@ -6149,11 +6160,8 @@ function renderPrepPanel(){
   +(rec.lv>=MAX_LV?"已滿級":rec.exp+" / "+need)+'</span></div>'
   +'<div class="bar"><i style="width:'
   +(rec.lv>=MAX_LV?100:Math.min(100,rec.exp/need*100))+'%"></i></div>';
- $("selMastery").innerHTML="🏅 熟練度："+mt.title+"（累積答對 "+mt.count+" 題）"
-  +(mt.next?"<br><small style='opacity:.75'>再答對 "+(mt.next[0]-mt.count)+" 題，稱號升為「"
-    +s.name+mt.next[1]+"」</small>":"")
-  +"<br>💗 "+h.name+"好感度 <b>"+affectionOf(h.id)+"</b>（"+affectionLevel(h.id).name
-  +"）<small style='opacity:.75'>　答對"+s.name+"題與上場勝利會增加，到圖鑑「💗 英雄小劇場」看短對話</small>";
+ $("selMastery").innerHTML="🏅 "+mt.title+"（答對 "+mt.count+" 題）　💗 好感度 <b>"
+  +affectionOf(h.id)+"</b>（"+affectionLevel(h.id).name+"）";
  $("selStats").innerHTML=
   "<div><b>"+st.hp+"</b><span>生命</span></div><div><b>"+st.atk+"</b><span>攻擊</span></div>"
   +"<div><b>"+st.def+"</b><span>防禦</span></div><div><b>"+h.range+" 格</b><span>射程</span></div>";
@@ -6164,8 +6172,7 @@ function renderPrepPanel(){
    +'" data-skill="'+i+'"'+(un?"":" disabled")+' aria-label="'+sk.name+(un?"":"，Lv."+sk.unlockLv+" 解鎖")+'">'
    +'<span class="ic">'+(un?SKILL_ICON[sk.type]:"🔒")+'</span><span><b>'+sk.name+'</b>'
    +'<small>'+SKILL_TYPE_LABEL[sk.type]+"・"+sk.desc+'</small></span>'
-   +(un?((sk.unlockLv||1)>1?'<span class="newtag">🧪 全開放・正式版 Lv.'+sk.unlockLv+' 解鎖</span>':"")
-       :'<span class="locktag">Lv.'+sk.unlockLv+' 解鎖</span>')
+   +(un?"":'<span class="locktag">Lv.'+sk.unlockLv+' 解鎖</span>')
    +'</button>';
  }).join("");
  Array.prototype.forEach.call($("skillList").querySelectorAll(".skillbtn:not(.locked)"),function(el){
@@ -6176,7 +6183,7 @@ function renderPrepPanel(){
   return '<div class="skillbtn passivebtn'+(un?"":" locked")+'">'
    +'<span class="ic">'+(un?ps.icon:"🔒")+'</span><span><b>'+ps.name+'</b>'
    +'<small>'+ps.desc+'</small></span>'
-   +'<span class="'+(un?"newtag":"locktag")+'">'+(un?"已學會・🧪 全開放（正式版 Lv."+ps.unlockLv+")":"Lv."+ps.unlockLv+" 解鎖")+'</span></div>';
+   +(un?"":'<span class="locktag">Lv.'+ps.unlockLv+' 解鎖</span>')+'</div>';
  }).join("");
  renderTeamList();
  $("teamGrowth").innerHTML=HEROES.map(function(hh){
