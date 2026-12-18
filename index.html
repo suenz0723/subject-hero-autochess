@@ -1768,6 +1768,35 @@ body.in-battle .layout{display:grid}
 /* v191 練習/挑戰卡片底部邊框完整可見：容器留底部間距，高度由 flex 扣除 */
 #pageModes{box-sizing:border-box;padding-bottom:6px;min-height:0}
 #modesBody{box-sizing:border-box;padding-bottom:18px;min-height:0}
+/* v192 練習/挑戰卡片不溢出 grid cell：rows stretch 均分、子層與內卡鎖高、縮內距 */
+#pageModes .pagehead,#pageModes .teamtabs{flex:none}
+#modesBody{flex:1 1 auto;height:auto;min-height:0;box-sizing:border-box;
+ align-content:stretch;grid-auto-rows:minmax(0,1fr);
+ padding:2px 6px 14px 2px;overflow:hidden}
+#modesBody[data-tab="0"]{grid-template-rows:minmax(0,.62fr) minmax(0,1.38fr)}
+#modesBody[data-tab="1"]{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+#modesBody[data-tab="2"]{grid-template-rows:minmax(0,1fr)}
+#modesBody>*{min-height:0;min-width:0;height:100%;max-height:100%;
+ overflow:hidden;box-sizing:border-box;align-self:stretch;margin:0}
+#modesBody .chalcard,#modesBody .towercard,#modesBody .unitcard,
+#modesBody .examcard,#modesBody .rushcard,#modesBody .mirrorcard,
+#modesBody .seasoncard,#modesBody>.sect{height:100%;max-height:100%;
+ min-height:0;overflow:hidden;box-sizing:border-box;margin:0}
+#modesBody .chalcard,#modesBody .towercard,#modesBody .rushcard,
+#modesBody .mirrorcard{display:flex;flex-direction:column;
+ justify-content:center;gap:6px;padding:8px 12px}
+#modesBody .unitcard,#modesBody .examcard{display:flex;flex-direction:column;
+ justify-content:center;gap:5px;padding:8px 12px}
+#modesBody .modeentry{height:100%;max-height:100%;min-height:0;
+ box-sizing:border-box;padding:8px 12px;overflow:hidden}
+#modesBody .unitrow{margin:2px 0;gap:6px}
+#modesBody select{padding:3px 8px}
+#modesBody .chipbtn,#modesBody .unitbtn,#modesBody .exambtn{
+ padding:4px 10px;min-height:32px}
+#modesBody .claimbtn{min-height:38px!important;margin-top:4px}
+#modesBody>.sect{display:flex;flex-direction:column}
+#modesBody #seasonCard{flex:1;min-height:0}
+#modesBody .seasoncard{padding:8px 10px}
 /* v179 大地圖+子地圖 */
 #mapBody{flex:1;min-height:0;display:block}
 .worldmap{position:relative;width:100%;height:100%;border-radius:18px;background-size:cover;background-position:center;overflow:hidden;border:3px solid var(--line)}
