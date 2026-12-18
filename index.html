@@ -1606,6 +1606,13 @@ body.in-battle .layout{display:grid}
 #pageGear .geargrid{grid-template-columns:repeat(3,1fr)}
 @media(max-width:1400px){#pageGear .pagebody{grid-template-columns:700px 1fr}
 #pageGear .geargrid{grid-template-columns:repeat(2,1fr)}}
+/* v147 全螢幕介面：不用彈出視窗 */
+.modal.open{display:block;padding:0;background:var(--panel)}
+.modal .qbox.bookbox{width:100vw;height:100dvh;max-width:none;max-height:none;border:none;border-radius:0;box-shadow:none;padding:18px 26px}
+.gradebtn small{display:none}
+#gradeModal .qbox{overflow:hidden}
+.a11ycard small,.soundcard small{display:none}
+#soundScene{display:none}
 </style>
 </head>
 <body>
@@ -1993,7 +2000,6 @@ body.in-battle .layout{display:grid}
     <button class="resetbtn" id="saveResetBtn">🗑 重置全部進度（會確認兩次，防誤刪）</button>
    </div>
   </div>
-   <div class="qbtns" style="justify-content:flex-start;margin:0 0 10px"><button class="cbtn" id="tutorialBtn" style="font-size:15px">❓ 重看新手教學</button></div>
    <div class="rewardnote">⭐ 第一次答對經驗：三年級 40・四年級 46・五年級 52・六年級 58（錯題復仇雙倍）。連續答對會略升難度，連續答錯會降難度並給更清楚的提示。答錯不懲罰、答題不倒數，慢慢想就好。</div>
  </div>
 </div>
@@ -7032,7 +7038,7 @@ function renderDex(){
      +'<span class="chip" style="background:#8a94a0">射程 '+h.range+" 格</span>"
      +'<div class="dlist">💗 好感度 <b>'+affectionOf(h.id)+"</b>"
      +'<span class="affbar"><i style="width:'+affectionPct(h.id)+'%"></i></span></div>'
-     +"</div></div></div>";
+     +"</div></div>";
    }).join("")+"</div>";
   bindTheaterButtons($("dexBody"));
  }else if(dexTab==="pets"){
@@ -7433,8 +7439,7 @@ function renderA11yCard(){
   return '<span style="background:'+SUBJ[k].color+'">'+SUBJ[k].icon+" "+SUBJ[k].name+'</span>';
  }).join("");
  el.innerHTML='<div class="a11ycard"><b>♿ 無障礙設定</b>'
-  +'<small>字體大小、減少動畫與閃光、色盲友善屬性標示、按鈕觸控區放大。'
-  +'設定會保存在這台裝置，重新整理不會消失。</small>'
+  +''
   +'<div class="a11yrow" role="group" aria-label="字體大小">'
   +fonts.map(function(f,i){
     return '<button class="a11ybtn'+(a.font===i?" on":"")+'" data-a11yfont="'+i
@@ -7479,8 +7484,7 @@ function renderSoundCard(){
  var a=audioSettings();
  function pct(v){return Math.round(v*100)+"%";}
  el.innerHTML='<div class="soundcard"><b>🎵 音樂與音效</b>'
-  +'<small>背景音樂會依場景自動切換：主畫面輕快旋律、戰鬥進行曲、魔王戰緊張節奏；'
-  +'答題時自動變小聲。設定會保存在這台裝置，重新整理不會消失。第一次點畫面後開始播放。</small>'
+  +''
   +'<div class="soundrow">'
   +'<button class="soundtoggle'+(a.music?" on":"")+'" id="musicToggle" aria-pressed="'+a.music+'">'
   +(a.music?"🎵 背景音樂：開":"🔇 背景音樂：關")+'</button>'
@@ -14781,13 +14785,7 @@ function showView(v){
  if(v==="home")renderHome();
  if(v==="gear")renderGear();
  requestAnimationFrame(fitCanvas);
- if(v==="prep"&&progress&&!progress.tutorialSeen
-  &&typeof tutIndex!=="undefined"&&tutIndex<0){
-  setTimeout(function(){
-   if(appView==="prep"&&phase==="prep"&&!progress.tutorialSeen
-    &&typeof startTutorial==="function")startTutorial();
-  },450);
- }
+
 }
 (function initNav(){
  var teamMain=$("teamColMain"),teamSide=$("teamColSide");
