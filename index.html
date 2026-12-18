@@ -9179,7 +9179,7 @@ function initPetState(keepPos){
  petState.atkT=4;petState.atkState=null;petState.atkHitT=0;
 }
 function petCheer(){
- petState.cheerT=1.2;
+ petState.cheerT=1.2;petState.face=1; /* 原圖朝右，歡呼面向敵人 */
  var pet=selectedPet();
  burstParticles(petState.gx,petState.gy,SUBJ[pet.subj].color,16,true);
  addFloater(petState.gx,petState.gy-0.35,pet.icon+" "+pet.name+"歡呼！",SUBJ[pet.subj].color,21);
@@ -9191,6 +9191,11 @@ function petAttackHit(target){
  addFloater(target.gx,target.gy-0.55,pet.icon+" "+pet.name+"攻擊！",
   SUBJ[pet.subj].color,20);
  burstParticles(target.gx,target.gy,SUBJ[pet.subj].color,10,true);
+ var pdx=(target.gx-petState.gx)-(target.gy-petState.gy);
+ petState.face=pdx>=0?1:-1; /* 招式面向敵人 */
+ var pa=cellCenter(petState.gx,petState.gy),pb=cellCenter(target.gx,target.gy);
+ effects.push({kind:"slash",gx:target.gx,gy:target.gy,face:petState.face,
+  ang:Math.atan2(pb.y-pa.y,pb.x-pa.x),color:SUBJ[pet.subj].color,t:0,dur:0.3});
  applyDamage({side:"hero",subj:pet.subj,hp:1,energy:0,
   gx:petState.gx,gy:petState.gy},target,Math.max(3,avg*0.15),false);
  sfx("hit");
@@ -9228,8 +9233,8 @@ function updatePet(dt){
     if(Math.abs(asdx)>10)petState.face=asdx>0?1:-1;
    }else if(st.mode==="go"){
     petState.moving=false;petState.atkHitT=0.38;
-    petState.face=1;petAttackHit(st.target);st.mode="back";
-   }else{petState.atkState=null;petState.atkT=4;petState.moving=false;}
+    petAttackHit(st.target);st.mode="back"; /* face 由 petAttackHit 依目標方位設定 */
+   }else{petState.atkState=null;petState.atkT=4;petState.moving=false;petState.face=1;}
    if(petState.atkState)return; /* 衝刺/返回中不走跟隨邏輯 */
   }
  }else if(petState.atkState){petState.atkState=null;petState.atkT=4;}
@@ -9241,14 +9246,14 @@ function updatePet(dt){
  petState.ty+=(home.gy-petState.ty)*k;
  var dx=petState.tx-petState.gx,dy=petState.ty-petState.gy;
  var d=Math.sqrt(dx*dx+dy*dy);
- if(d>5){petState.gx=petState.tx;petState.gy=petState.ty;petState.moving=false;return;}
+ if(d>5){petState.gx=petState.tx;petState.gy=petState.ty;petState.moving=false;petState.face=1;return;}
  if(d>0.32){
   var sp=Math.min(1.9,0.55+d*1.1),step=Math.min(d,sp*dt);
   petState.gx+=dx/d*step;petState.gy+=dy/d*step;
   petState.movePhase+=step*5.2;petState.moving=true;
   var sdx=(dx-dy)*ISO.hw;
   if(Math.abs(sdx)>26)petState.face=sdx>0?1:-1; /* 方向遲滯，不左右翻 */
- }else petState.moving=false;
+ }else{petState.moving=false;petState.face=1;} /* 靜止面向右方敵人，不殘留返回時的左向 */
 }
 function drawPet(){
  var pet=selectedPet(),img=ensurePetImg(pet);
