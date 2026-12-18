@@ -1593,6 +1593,19 @@ body.in-battle .layout{display:grid}
 .modesgrid .claimbtn{min-height:42px!important}
 .modeentry{padding:10px 12px}
 #seasonCard button{min-height:36px!important;padding:4px 8px!important}
+/* v146 裝備庫重新設計 */
+#pageGear .pagebody{grid-template-columns:840px 1fr}
+#pageGear .sect{background:var(--panel);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 rgba(74,52,40,.45)}
+#pageGear .pagebody>.sect:nth-child(2){display:flex;flex-direction:column;gap:10px}
+#pageGear .gearheroes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}
+#pageGear .gearheroes button{padding:7px 2px;font-size:15px}
+#pageGear .gearherostats{font-size:15px;line-height:1.55}
+#pageGear .gearslots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow:visible}
+#pageGear .gearslot{background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:8px}
+#pageGear .gearempty{padding:18px 4px;font-size:14px}
+#pageGear .geargrid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1400px){#pageGear .pagebody{grid-template-columns:700px 1fr}
+#pageGear .geargrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -4219,8 +4232,7 @@ function renderGear(){
   return '<div class="gearslot"><h4>'+GEAR_SLOTS[slot].icon+" "
    +GEAR_KEY_LABEL[key]+"</h4>"
    +(it?gearCardHTML(it,hero)
-     :'<div class="gearempty">尚未裝備<br><small>從右邊背包選一件'
-       +GEAR_SLOTS[slot].name+"裝上</small></div>")
+     :'<div class="gearempty">尚未裝備</div>')
    +"</div>";}).join("");
  var bag=g.bag.filter(function(it){
   if(gearFilter==="up")return !gearWornBy(it.uid)
@@ -4252,7 +4264,7 @@ function renderGear(){
   +'</small><br><button type="button" class="cbtn" id="gearBestBtn">✨ 一鍵裝備最佳</button></div>' 
   +'<div class="gearslots">'+slotsHtml+"</div></div>"
   +'<div class="sect"><h3>🎒 背包（'+g.bag.length+" / "+GEAR_BAG_MAX+"）</h3>"
-  +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成（3 件同稀有度→高一級）</button><button type="button" class="gearfilter" id="gearCleanBtn">🧹 分解全部普通裝備</button></div>'
+  +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成</button><button type="button" class="gearfilter" id="gearCleanBtn">🧹 分解普通裝備</button></div>'
   +(bag.length?'<div class="geargrid">'+bag.map(function(it){
       return gearCardHTML(it,hero);}).join("")+"</div>"
     :'<div class="gearempty">'+(gearFilter==="up"
