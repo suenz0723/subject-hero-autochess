@@ -3814,9 +3814,12 @@ function grantGearDrops(win,ctx){
   if(ctx.boss&&g.bag.length<GEAR_BAG_MAX){
    out.choice=[it];
    for(var ci=0;ci<2;ci++){
-    var cs=Object.keys(SUBJ)[Math.floor(Math.random()*5)];
-    var cit=makeGearItem(cs,true,ctx.chapter||1);cit.isNew=true;
-    out.choice.push(cit);}
+    var cit=null,tries=0;
+    while(tries++<12){
+     var cs=Object.keys(SUBJ)[Math.floor(Math.random()*5)];
+     cit=makeGearItem(cs,true,ctx.chapter||1);
+     if(!out.choice.some(function(x){return x.slot===cit.slot;}))break;}
+    cit.isNew=true;out.choice.push(cit);}
   }else if(g.bag.length>=GEAR_BAG_MAX){
    addGearMats(out.mats,gearDismantleValue(it));
    out.autoDismantled=1;
@@ -3862,7 +3865,9 @@ function gearDropHTML(drop){
     var rar=GEAR_RARITY[it.rarity];
     return '<button type="button" class="cbtn" style="display:block;width:100%;margin:4px 0;text-align:left" onclick="chooseGearDrop('+i+')">'
      +GEAR_SLOTS[it.slot].icon+" "+rar.name+"・"+esc(it.name)+"（"
-     +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"） "+gearStatText(it,null)+"</button>";
+     +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"） "+gearStatText(it,null)
+     +(it.rarity>=2?' <b style="color:'+rar.color+'">✨ '+(it.rarity>=3?"傳說":"史詩")+"</b>":"")
+     +"</button>";
    }).join("");
  }
  return '<div class="rewardsect gearsect"><h3>🎁 掉寶</h3>'
@@ -9013,12 +9018,7 @@ function setPhaseUI(){
  updateAliveLabel();
 }
 function resetToPrep(){
- /* 魔王三選一沒選就離開：自動帶走第一件，不讓獎勵消失 */
- try{if(lastRewards&&lastRewards.gear&&lastRewards.gear.choice
-  &&!lastRewards.gear.choiceDone){
-  var g0=ensureGear();
-  if(g0.bag.length<GEAR_BAG_MAX)g0.bag.push(lastRewards.gear.choice[0]);
-  lastRewards.gear.choiceDone=true;saveProgress();}}catch(e){}
+ takePendingGearChoice();
  phase="prep";paused=false;endTimer=-1;endResult=null;skillGate=0;closeCutin();closeLinkCutin();resetLink();
  var tm=$("towerModal");if(tm)tm.classList.remove("open");
  var bm=$("bossRushModal");if(bm)bm.classList.remove("open");
@@ -12259,7 +12259,15 @@ function preStoryIdForLevel(L){
  return null;
 }
 /* 開戰前劇情：第一次進該區／魔王戰先看對話（可略過），看過就直接開戰 */
+function takePendingGearChoice(){
+ try{if(lastRewards&&lastRewards.gear&&lastRewards.gear.choice
+  &&!lastRewards.gear.choiceDone){
+  var g0=ensureGear();
+  if(g0.bag.length<GEAR_BAG_MAX)g0.bag.push(lastRewards.gear.choice[0]);
+  lastRewards.gear.choiceDone=true;saveProgress();}}catch(e){}
+}
 function startBattle(){
+ takePendingGearChoice();
  if(!towerMode&&!revengeMode&&!challengeMode&&!bossRushMode&&!mirrorMode&&!unitMode&&!examMode&&!eventMode){
   var L=curLevel(),sid=preStoryIdForLevel(L);
   if(sid&&!storySeen(sid)){showStory(sid,function(){startBattleInner();});return;}
