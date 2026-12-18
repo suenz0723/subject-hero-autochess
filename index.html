@@ -1467,6 +1467,15 @@ body.in-battle .layout{display:grid}
 .wrongcard .wmeta{font-size:14px}
 .wrongcard .chip{font-size:13.5px}
 @media(max-width:760px){#wrongBody{grid-template-columns:1fr}}
+/* v138 圖鑑簡化：五欄小卡 */
+#dexModal .bookbox{max-width:1250px;width:97vw}
+.dexgrid{grid-template-columns:repeat(5,1fr);gap:10px}
+.dexcard{flex-direction:column;padding:9px;text-align:center}
+.dexcard .dportrait{width:100%;height:150px}
+.dexcard .dname{font-size:16px;margin-top:6px}
+.dexcard .chip{font-size:12.5px}
+@media(max-width:1000px){.dexgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.dexgrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -4093,7 +4102,7 @@ function renderGear(){
   return '<div class="gearslot"><h4>'+GEAR_SLOTS[slot].icon+" "
    +GEAR_KEY_LABEL[key]+"</h4>"
    +(it?gearCardHTML(it,hero)
-     :'<div class="gearempty">尚未裝備<br><small>從下方背包選一件'
+     :'<div class="gearempty">尚未裝備<br><small>從右邊背包選一件'
        +GEAR_SLOTS[slot].name+"裝上</small></div>")
    +"</div>";}).join("");
  var bag=g.bag.filter(function(it){
@@ -6892,23 +6901,10 @@ function renderDex(){
     return '<div class="dexcard"><div class="dportrait">'
      +'<img src="'+fullbodyFile(h)+'" alt="'+h.title+h.name+'全身立繪"></div>'
      +'<div><div class="dname">'+h.title+"・"+h.name+" Lv."+rec.lv+"</div>"
-     +'<span class="chip" style="background:'+SUBJ[h.subj].color+'">'+SUBJ[h.subj].name+"屬性・剋"+SUBJ[SUBJ[h.subj].beats].name+"</span>"
+     +'<span class="chip" style="background:'+SUBJ[h.subj].color+'">'+SUBJ[h.subj].name+"</span>"
      +'<span class="chip" style="background:#8a94a0">射程 '+h.range+" 格</span>"
-     +'<div class="ddesc">'+esc(h.desc)+"</div>"
-     +(HERO_BIO[h.id]?'<div class="ddesc">📜 '+HERO_BIO[h.id]+"</div>":"")
-     +'<div class="dlist">🗡 武器：<b>'+(WEAPON_LABEL[h.weaponKind]||h.weaponKind)+"</b><br>"
-     +"🔥 必殺技："+h.skills.map(function(sk){
-       return SKILL_ICON[sk.type]+sk.name
-        +((sk.unlockLv||1)>1?"（Lv."+sk.unlockLv+"）":"");}).join("、")+"<br>"
-     +"✨ 被動："+(h.passives||[]).map(function(ps){
-       return ps.icon+ps.name+"（Lv."+ps.unlockLv+"）";}).join("、")
-     +(h.unlockStars?"<br>🧪 試玩版全開放（正式版收集 ⭐ "+h.unlockStars
-        +" 顆星星解鎖，目前 ⭐ "+totalStars()+"）":"")
-     +"<br>💗 好感度 <b>"+affectionOf(h.id)+"</b>（"+affectionLevel(h.id).name+"）"
-     +'<span class="affbar"><i style="width:'+affectionPct(h.id)+'%"></i></span>'
-     +'<button class="wearbtn" data-theater="'+h.id+':0">🎭 小劇場①</button> '
-     +'<button class="wearbtn" data-theater="'+h.id+':1">🎭 小劇場②</button> '
-     +'<button class="wearbtn" data-theater="'+h.id+':2">🎭 小劇場③</button>'
+     +'<div class="dlist">💗 好感度 <b>'+affectionOf(h.id)+"</b>"
+     +'<span class="affbar"><i style="width:'+affectionPct(h.id)+'%"></i></span></div>'
      +"</div></div></div>";
    }).join("")+"</div>";
   bindTheaterButtons($("dexBody"));
@@ -6921,9 +6917,9 @@ function renderDex(){
      +'<img src="'+petCardFile(pet)+'" alt="'+pet.kind+pet.name+'"></div>'
      +'<div><div class="dname">'+pet.icon+" "+pet.kind+"・"+pet.name+"</div>"
      +'<span class="chip" style="background:'+SUBJ[pet.subj].color+'">'+SUBJ[pet.subj].name+"屬性夥伴</span>"
-     +'<span class="chip" style="background:#8a94a0">'+(pet.wave===2?"第二波":"第一波")+'</span>'
+
      +(on?'<span class="chip" style="background:#69a84f">上場中</span>':"")
-     +'<div class="ddesc">'+esc(pet.desc)+"</div>"
+
      +'<div class="dlist">✨ 被動「<b>'+pet.passive+"</b>」："+pet.effect+"<br>"
      +(on?'<span class="wearbtn worn">🐾 陪伴中</span>'
        :'<button class="wearbtn" data-petpick="'+pet.id+'">選牠上場</button>')
