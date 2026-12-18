@@ -1765,6 +1765,9 @@ body.in-battle .layout{display:grid}
 .modesgrid[data-tab="0"]>#unitCard,.modesgrid[data-tab="0"]>#examCard{min-height:0}
 .modesgrid[data-tab="0"] .unitcard,.modesgrid[data-tab="0"] .examcard{height:100%;box-sizing:border-box;justify-content:center;gap:10px}
 .modesgrid[data-tab="0"] .modeentry b{font-size:30px}
+/* v191 練習/挑戰卡片底部邊框完整可見：容器留底部間距，高度由 flex 扣除 */
+#pageModes{box-sizing:border-box;padding-bottom:6px;min-height:0}
+#modesBody{box-sizing:border-box;padding-bottom:18px;min-height:0}
 /* v179 大地圖+子地圖 */
 #mapBody{flex:1;min-height:0;display:block}
 .worldmap{position:relative;width:100%;height:100%;border-radius:18px;background-size:cover;background-position:center;overflow:hidden;border:3px solid var(--line)}
