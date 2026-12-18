@@ -1836,7 +1836,7 @@ body.in-battle .layout{display:grid}
   <div class="pagehead">
    <button type="button" class="backbtn" data-nav="home">← 回首頁</button>
    <h2>👥 英雄編隊</h2>
-   <span class="pagehint">點英雄看詳情・換上場 5 人・選必殺技與夥伴，好了回首頁按「開始冒險」</span>
+   <span class="pagehint">點英雄看詳情・上場 1–5 人・選必殺技與夥伴，好了回首頁按「開始冒險」</span>
   </div>
   <div class="pagebody teamgrid">
    <div class="pagecol" id="teamColMain"></div>
@@ -4859,7 +4859,7 @@ function loadProgress(){
       if(!p||typeof p!=="object"||!Array.isArray(p.team))continue;
       var tm=p.team.filter(function(id,j){
        return heroById(id)&&p.team.indexOf(id)===j;});
-      if(tm.length!==5)continue;
+      if(tm.length<1||tm.length>5)continue; /* v176：預設組也可存 1–5 人 */
       var pp={};
       tm.forEach(function(id){var h=heroById(id),src=(p.prep&&p.prep[id])||{};
        pp[id]={pos:Array.isArray(src.pos)
@@ -4879,21 +4879,22 @@ function loadProgress(){
      return arr.filter(function(r){
        return r&&typeof r==="object"&&typeof r.at==="number"
         &&Array.isArray(r.team)
-        &&r.team.filter(function(id){return heroById(id);}).length===5
+        &&r.team.filter(function(id,i){return heroById(id)&&r.team.indexOf(id)===i;}).length>=1&&r.team.filter(function(id,i){return heroById(id)&&r.team.indexOf(id)===i;}).length<=5
         &&typeof r.modeLabel==="string";})
       .map(function(r){
        function num(v){return (typeof v==="number"&&isFinite(v))?v:0;}
-       var heroes={};
-       r.team.forEach(function(id){var s=(r.heroes&&r.heroes[id])||{};
+       var heroes={},teamIds=r.team.filter(function(id,i){
+        return heroById(id)&&r.team.indexOf(id)===i;});
+       teamIds.forEach(function(id){var s=(r.heroes&&r.heroes[id])||{};
         heroes[id]={dmg:num(s.dmg)|0,heal:num(s.heal)|0,kills:num(s.kills)|0,
          asked:num(s.asked)|0,firstRight:num(s.firstRight)|0};});
-       var mvpId=(r.mvp&&heroById(r.mvp.id))?r.mvp.id:r.team[0];
+       var mvpId=(r.mvp&&heroById(r.mvp.id))?r.mvp.id:teamIds[0];
        return{at:r.at,win:r.win===true,quit:r.quit===true,
         modeLabel:r.modeLabel.slice(0,60),
         stars:(typeof r.stars==="number")?Math.max(0,Math.min(3,r.stars|0)):null,
         asked:num(r.asked)|0,firstRight:num(r.firstRight)|0,
         rate:Math.max(0,Math.min(100,num(r.rate)|0)),
-        maxCombo:num(r.maxCombo)|0,team:r.team.slice(),
+        maxCombo:num(r.maxCombo)|0,team:teamIds,
         levels:(r.levels&&typeof r.levels==="object")?r.levels:{},
         petId:PETS.some(function(x){return x.id===r.petId;})?r.petId:"cn",
         mvp:{id:mvpId},heroes:heroes,titleText:typeof r.titleText==="string"?r.titleText:null,
@@ -4952,12 +4953,12 @@ function loadProgress(){
    progress.levels.chapter=(d.levels.chapter===2||(typeof d.levels.current==="number"&&d.levels.current>=25))?2:1;
   }
   currentLevel=progress.levels.current;
-  /* 編隊：驗證舊存檔（5 人、都是已解鎖英雄）才採用，否則回預設五人 */
+  /* 編隊：驗證存檔（1–5 人、都是已解鎖英雄）才採用，否則回預設五人（v176：v175 可換下到 1 人，讀檔不能再要求剛好 5 人） */
   team=DEFAULT_TEAM.slice();
   if(Array.isArray(d.team)){
    var cand=d.team.filter(function(id,i){
     return heroById(id)&&d.team.indexOf(id)===i;});
-   if(cand.length===5&&cand.every(function(id){return heroUnlocked(heroById(id));}))
+   if(cand.length>=1&&cand.length<=5&&cand.every(function(id){return heroUnlocked(heroById(id));}))
     team=cand;
   }
   progress.team=team.slice();
@@ -6222,7 +6223,7 @@ function renderBondPanel(){
  });
  if(posTips.length)tips=tips.concat(posTips.slice(0,3));
  else tips.push("✅ 站位很好：前排擋敵、後排輸出與治療！");
- tips.push("⭐ 五星連攜：五位英雄各第一次答對 1 題集滿，答錯不熄滅，集滿發動全螢幕連攜斬！");
+ tips.push(team.length===5?"⭐ 五星連攜：五位英雄各第一次答對 1 題集滿，答錯不熄滅，集滿發動全螢幕連攜斬！":"⭐ 目前 "+team.length+" 人上場，經驗由上場者平分（五星連攜需要 5 人）。");
  $("tipList").innerHTML=tips.slice(0,11).map(function(t){
   return "<div>"+t+"</div>";}).join("");
 }
@@ -6271,6 +6272,15 @@ function renderTeamList(){
   b.addEventListener("click",function(){
    var id=b.getAttribute("data-swapin");
    if(team.length<5){
+    /* v176：原站位已被隊友佔用時，移到最近的空格，避免兩人同格重疊 */
+    var occ={};team.forEach(function(x){occ[prep[x].pos.join(",")]=1;});
+    if(occ[prep[id].pos.join(",")]){
+     var best=null,bd=1e9;
+     for(var gy=0;gy<ROWS;gy++)for(var gx=0;gx<=HERO_COL;gx++){
+      if(occ[gx+","+gy])continue;
+      var dd=Math.abs(gx-prep[id].pos[0])+Math.abs(gy-prep[id].pos[1]);
+      if(dd<bd){bd=dd;best=[gx,gy];}}
+     if(best)prep[id].pos=best;}
     team.push(id);swapArm=null;selectedId=id;
     saveProgress();sfx("levelup");resetToPrep();
     toast("⭐ "+heroById(id).name+" 上場！目前 "+team.length+" 人。");
@@ -9593,7 +9603,7 @@ function startBattleInner(){
     +"），擊敗有額外經驗！":"")
   +(coopActive?"｜👥 親子共玩：玩家 1（"+GRADE_LABEL[coopGrade(0)]+"）與玩家 2（"
     +GRADE_LABEL[coopGrade(1)]+"）輪流答題，第一題由玩家 1 作答":"")
-  +"！五位英雄各第一次答對 1 題集滿五星連攜！");
+  +(team.length===5?"！五位英雄各第一次答對 1 題集滿五星連攜！":"！"));
  checkAchievements();
  sfx("full");
 }
@@ -10523,7 +10533,7 @@ function renderEndRewards(){
      +(r.difficulty==="easy"?"，單關最多 2 星":"，打贏關卡額外 +1 星")+'）</div>':"")
   +(r.linkCount?'<div class="rewardnote" style="margin-top:6px;background:#fff3d6;border:2px solid var(--gold)">🌈 本場觸發五星連攜 '
     +r.linkCount+' 次！五位英雄心意相通，太帥了！</div>':"")
-  +(r.affection?'<div class="rewardnote" style="margin-top:6px;background:#fdeef2;border:2px solid #e0657f">💗 上場勝利：五位英雄好感度各 +'+r.affection.amt
+  +(r.affection?'<div class="rewardnote" style="margin-top:6px;background:#fdeef2;border:2px solid #e0657f">💗 上場勝利：上場英雄好感度各 +'+r.affection.amt
     +(r.affection.unlocked.length?'，新解鎖小劇場：<b>'+r.affection.unlocked.join("、")+'</b>！到「📖 圖鑑 → 💗 英雄小劇場」看短對話。':'。答對該科題也會增加好感，累積解鎖每位英雄的小劇場！')
     +'</div>':"")
   +(r.maxCombo>=2?'<div class="rewardnote" style="margin-top:6px">🔥 本場最高連擊 '
@@ -13943,7 +13953,7 @@ function renderPresets(){
   +"</b>」（相剋評分 "+bestScore+"，目前編隊 "+curScore+"），相剋傷害 1.5 倍更好打！";
  else if(presets.some(Boolean))reco="✅ 目前編隊對本場敵人的相剋評分 <b>"+curScore
   +"</b>，不輸任何一組預設，可以直接開戰！";
- else reco="先調整好一組編隊（上場 5 人、站位、必殺、夥伴），按「保存目前編隊」存起來，"
+ else reco="先調整好一組編隊（上場英雄、站位、必殺、夥伴），按「保存目前編隊」存起來，"
   +"之後一鍵切換；存滿 3 組達成成就「編隊大師」。";
  el.innerHTML='<div class="presetnote">🧭 本場敵方屬性：'+compText
   +(boss?"<br>👑 魔王「"+esc(boss.name)+"」是"+SUBJ[boss.subj].name
@@ -13952,7 +13962,7 @@ function renderPresets(){
   +presets.map(function(p,i){
    if(!p)return '<div class="presetrow"><div class="presethead">'
     +'<span class="presettag">'+PRESET_NAMES[i]+'・空位</span></div>'
-    +'<div class="presetempty">還沒保存編隊。把目前上場 5 人、站位、必殺選擇與夥伴一起存進這一格。</div>'
+    +'<div class="presetempty">還沒保存編隊。把目前上場英雄、站位、必殺選擇與夥伴一起存進這一格。</div>'
     +'<div class="presetbtns"><button class="claimbtn" data-presetsave="'+i
     +'">💾 保存目前編隊到'+PRESET_NAMES[i]+'</button></div></div>';
    var on=presetMatchesCurrent(p),isReco=(i===bestIdx);
@@ -15064,7 +15074,7 @@ function backToCover(){
   <div class="maphead"><h2>❓ 說明</h2><span class="sp"></span>
    <button class="cbtn" id="helpCloseBtn">關閉</button></div>
   <div class="helpgrid">
-   <div><b>⚔ 怎麼玩</b><p>選 5 位英雄上場，佈陣後自動戰鬥。英雄聚滿能量會出必殺技題目，答對放招、答錯不懲罰，看解說再等下一次。</p></div>
+   <div><b>⚔ 怎麼玩</b><p>選 1–5 位英雄上場，佈陣後自動戰鬥；人越少，經驗越集中在上場者身上（五星連攜需要 5 人）。英雄聚滿能量會出必殺技題目，答對放招、答錯不懲罰，看解說再等下一次。</p></div>
    <div><b>📚 科目相剋</b><p>國語剋自然、自然剋數學、數學剋社會、社會剋英語、英語剋國語，剋到傷害 1.5 倍。</p></div>
    <div><b>🎒 裝備</b><p>打贏掉武器、防具、戒指、項鍊。戒指配專屬英雄強化必殺技，項鍊有復活、無敵等特殊效果。強化裝備要答對題目，答錯不扣素材。</p></div>
    <div><b>📒 錯題本</b><p>答錯的題目會收進錯題本，之後化身復仇怪再出現。連續第一次就答對 2 次就移出，復仇挑戰答對雙倍獎勵。</p></div>
