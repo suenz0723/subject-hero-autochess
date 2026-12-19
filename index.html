@@ -4377,10 +4377,10 @@ function gearDropHTML(drop){
    +"</div>";}).join("");
  var choiceHtml="";
  if(drop.choice&&drop.choice.length&&!drop.choiceDone){
-  choiceHtml='<div class="rewardnote"><b>👑 魔王掉寶三選一，選一件帶走：</b></div>'
+  choiceHtml='<div class="rewardnote" style="padding:4px 10px"><b>👑 魔王掉寶三選一：</b></div>'
    +drop.choice.map(function(it,i){
     var rar=GEAR_RARITY[it.rarity];
-    return '<button type="button" class="cbtn" style="display:block;width:100%;margin:4px 0;text-align:left" onclick="chooseGearDrop('+i+')">'
+    return '<button type="button" class="cbtn" style="display:block;width:100%;margin:3px 0;padding:6px 10px;font-size:14px;line-height:1.35;text-align:left" onclick="chooseGearDrop('+i+')">'
      +GEAR_SLOTS[it.slot].icon+" "+rar.name+"・"+esc(it.name)+"（"
      +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"） "+gearStatText(it,null)
      +(it.rarity>=2?' <b style="color:'+rar.color+'">✨ '+(it.rarity>=3?"傳說":"史詩")+"</b>":"")
@@ -10572,7 +10572,7 @@ function grantRewards(win){
   if(L.idx+2>progress.levels.unlocked&&L.idx+1<50){
    progress.levels.unlocked=L.idx+2;newUnlock=true;}
   if(prevBest===0&&L.idx+1<50)currentLevel=L.idx+1; /* 首通後自動指向下一關 */
-  levelResult={idx:L.idx,name:L.name,stars:stars,prevBest:prevBest,
+  levelResult={idx:L.idx,name:L.name,chapter:L.chapter,boss:!!L.boss,stars:stars,prevBest:prevBest,
    best:progress.levels.stars[L.idx],newUnlock:newUnlock,
    acc:accEff,aliveHeroes:aliveHeroes,totalStars:totalStars(),diff:diffKey()};
  }
@@ -14229,6 +14229,8 @@ function battleModeLabel(win,levelResult){
  if(challengeMode){var dc=ensureDailyChallenge();
   return "📅 每日挑戰・"+CHALLENGE_RULES[dc.rule].icon+" "+CHALLENGE_RULES[dc.rule].name;}
  if(revengeMode)return "📒 復仇挑戰・錯題復仇怪";
+ if(levelResult)return (levelResult.chapter===2?"🌌 第二章":"📖 第一章")+"・第 "+(levelResult.idx+1)
+  +" 關・"+levelResult.name+(levelResult.boss?" 👑":"");
  var L=curLevel();
  if(L)return (L.chapter===2?"🌌 第二章":"📖 第一章")+"・第 "+(L.idx+1)
   +" 關・"+L.name+(L.boss?" 👑":"");
