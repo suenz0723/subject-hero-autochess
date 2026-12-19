@@ -2300,6 +2300,44 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
 /* v221 大字模式解說框跟著放大（原固定 14.5px） */
 body.a11y-font1 #qModal .qfeed .explain{font-size:16.5px}
 body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
+/* v228 全螢幕介面補齊：確認/劇情/試煉塔/魔王連戰/裝備強化/結算
+   原為左上小彈窗+可捲動（.modal.open 只給 bookbox 全螢幕），
+   改一屏用滿、內容置中、字鈕放大；qModal 答題彈窗例外不動 */
+#confirmModal .qbox,#storyModal .qbox,#towerModal .qbox,
+#bossRushModal .qbox,#gearEnhModal .qbox,#endModal .qbox{
+ width:100vw;height:100dvh;max-width:none;max-height:none;
+ border:none;border-radius:0;box-shadow:none;overflow:hidden;
+ box-sizing:border-box;display:flex;flex-direction:column;
+ justify-content:center;padding:22px clamp(16px,4vw,56px)}
+#endModal .qbox{justify-content:flex-start}
+#confirmModal .qbox>*,#storyModal .qbox>*,
+#towerModal .qbox>*,#bossRushModal .qbox>*{
+ width:min(980px,100%);margin-left:auto;margin-right:auto}
+#towerModal .buffgrid{width:min(1150px,100%)}
+#confirmText{font-size:clamp(22px,3.4vw,30px)!important}
+#confirmModal .qbtns,#storyModal .qbtns,#towerModal .qbtns,
+#bossRushModal .qbtns{justify-content:center}
+#storyModal .storyface{width:min(22dvh,156px);height:min(22dvh,156px)}
+#storyModal .storytext{font-size:clamp(19px,3vw,24px);min-height:96px;
+ display:flex;align-items:center}
+#towerModal .buffbtn{padding:24px 12px;font-size:18px}
+#towerModal .buffbtn .bic2{font-size:46px}
+#towerModal .buffbtn small{font-size:14px}
+#gearEnhBody{width:min(1080px,100%);margin:0 auto;flex:1;min-height:0;
+ display:flex;flex-direction:column;justify-content:center}
+#gearEnhBody .gearq{font-size:clamp(19px,2.8vw,24px);padding:18px}
+#gearEnhBody .gearopts button{font-size:18px;min-height:62px}
+#tutorialCard{display:none!important} /* v228 鐵律不用新手教學 */
+@media(max-height:760px){
+ #storyModal .storyface{width:84px;height:84px}
+ #storyModal .storytext{font-size:17px;min-height:0}
+ #towerModal .buffbtn{padding:12px 8px;font-size:16px}
+ #towerModal .buffbtn .bic2{font-size:28px}
+ #gearEnhBody .gearopts button{min-height:48px;font-size:16px}}
+@media(max-width:640px){
+ #confirmModal .qbox,#storyModal .qbox,#towerModal .qbox,
+ #bossRushModal .qbox,#gearEnhModal .qbox{padding:16px 14px}
+ #storyModal .storytext{font-size:17.5px;min-height:76px}}
 </style>
 </head>
 <body>
@@ -7020,7 +7058,7 @@ renderWrongBadge();renderTitleChip();
 checkAchievements(false); /* 舊存檔已達成的成就直接補登，不跳提示 */
 setTimeout(function(){
  if(!progress.tutorialSeen)
-  toast("👋 歡迎來到科目英雄！先點首頁「🎓 設定」選年級，再點「⚔ 開始冒險」佈陣開戰，會有新手教學帶你走一遍。");
+  toast("👋 歡迎來到科目英雄！先點首頁「🎓 設定」選年級，再點「⚔ 開始冒險」佈陣開戰！");
  else toast("🧪 試玩版全開放：15 位英雄、全必殺技被動、第一章＋第二章共 50 關、圖鑑都能直接玩！🎓 目前題目年級："
   +GRADE_LABEL[progress.grade]+"，點首頁「🎓 設定」可更換。想做什麼，點首頁的大按鈕就好！");
 },700);
@@ -7626,7 +7664,7 @@ function doResetProgress(){
  pendingLevelFx=[];battleUnlocks=[];pendingUnlockFx=[];combo=0;maxCombo=0;lastRewards=null;
  resetStats();resetToPrep();renderSaveCard();
  toast("進度已重置，從 Lv.1 重新出發！（重置前的存檔已自動備份，可在「年級設定」還原）");
- setTimeout(function(){if(typeof startTutorial==="function")startTutorial();},600);
+ /* v228 重置不跳新手教學（鐵律） */
  sfx("click");
 }
 
@@ -13786,7 +13824,7 @@ function endTutorial(finished){
  progress.tutorialSeen=true;saveProgress();
  window.scrollTo({top:0,behavior:"smooth"});
  toast(finished?"🎉 教學完成！佈陣好就按「開始戰鬥」吧！"
-  :"教學先到這裡，想再看一次，點「年級設定」裡的「重看新手教學」。");
+  :"教學先到這裡，佈陣好就按「開始戰鬥」吧！");
 }
 $("tutNext").addEventListener("click",function(){
  ensureAudio();sfx("click");
