@@ -59,6 +59,12 @@ img.img-fallback{object-fit:contain;background:#f3ead2}
  text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 6px 0 rgba(74,52,40,.4);
  opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
 #banner.show{animation:bannerpop 1.5s ease forwards}
+#bossBanner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);pointer-events:none;z-index:7;
+ font-size:clamp(24px,4.6vw,46px);font-weight:900;color:#ffe9a8;letter-spacing:.06em;text-align:center;white-space:nowrap;
+ max-width:96%;overflow:hidden;text-overflow:ellipsis;opacity:0;
+ text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 6px 0 rgba(74,52,40,.4)}
+#bossBanner.show{animation:bossbanner 1.2s ease forwards}
+@keyframes bossbanner{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}32%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 @keyframes bannerpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-3deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(1deg)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 .dock{display:flex;gap:8px;margin-top:8px;align-items:stretch;flex:none}
 .controls{display:flex;gap:8px;flex:none;align-items:stretch}
@@ -1990,6 +1996,7 @@ body.in-battle .layout{display:grid}
     <div id="loadHint" class="hidden" role="status">🎨 角色圖載入中…</div>
     <div id="flash"></div>
     <div id="banner"></div>
+    <div id="bossBanner" aria-hidden="true"></div>
    </div>
    <div class="dock">
     <div class="controls" id="prepControls">
@@ -9674,6 +9681,12 @@ function showBanner(text,color){
  var b=$("banner");b.textContent=text;b.style.color=color||"#fff";
  b.classList.remove("show");void b.offsetWidth;b.classList.add("show");
 }
+function showBossBanner(boss){
+ if(!boss||reduceMotionOn())return;
+ var b=$("bossBanner");if(!b)return;
+ b.textContent="👑 魔王登場・"+boss.name+"（"+SUBJ[boss.subj].name+"）";
+ b.classList.remove("show");void b.offsetWidth;b.classList.add("show");
+}
 var shakeT=0,shakeMag=0;
 function shake(mag,dur){if(reduceMotionOn())return;shakeMag=Math.max(shakeMag,mag);shakeT=Math.max(shakeT,dur);}
 function flashScreen(color,alpha){
@@ -9796,7 +9809,7 @@ function startBattleInner(){
  phase="battle";paused=false;speedMul=progress.speedMul===2?2:1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 "+speedMul+"×";
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
  makeUnits();setPhaseUI();renderRoster();
- if(Math.random()<0.15)setTimeout(function(){showBanner("😆 "+funnyLine(),"#fff3d6");},900);
+ if(Math.random()<0.15&&!(curLevel()&&curLevel().boss))setTimeout(function(){showBanner("😆 "+funnyLine(),"#fff3d6");},900);
  /* 小怪/精英圖鑑：實際開戰遇見才記錄 */
  if(!progress.monSeen)progress.monSeen={};
  if(!progress.eliteStats)progress.eliteStats={kills:0,seen:{},killed:{}};
@@ -9830,6 +9843,11 @@ function startBattleInner(){
   :towerMode?"🏯 無盡試煉塔・第 1 波！":challengeMode?("📅 每日挑戰・"+CHALLENGE_RULES[ensureDailyChallenge().rule].name+"！")
   :revengeMode?"📒 復仇挑戰！打倒錯題復仇怪！"
   :L?((L.chapter===2?"第二章・":"")+"第 "+(L.idx+1)+" 關・"+L.name+(L.boss?" 👑":"")):"自由練習開始！","#fff3b0");
+ if(L&&L.boss&&!reduceMotionOn()){
+  var bossUnit=units.filter(function(u){return u.boss;})[0];
+  if(bossUnit)setTimeout(function(){
+   if(phase==="battle")showBossBanner(bossUnit);},1550);
+ }
  var bdNow=computeBonds(teamHeroes());
  var petStart=selectedPet(),wStart=currentWeather();
  toast("難度「"+diffOf().icon+" "+diffOf().name+"」｜"+petStart.icon+" 夥伴「"+petStart.name+"」"+petStart.passive+"："+petStart.effect
