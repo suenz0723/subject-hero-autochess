@@ -5238,6 +5238,8 @@ function cleanCommonGear(){
  if(!pool.length){toast("沒有可分解的普通裝備（已裝備、已強化、NEW 與專屬戒指都會保留）。");return;}
  askConfirm("分解 "+pool.length+" 件普通裝備換素材嗎？<br><small>已裝備、已強化、NEW 與專屬戒指都會保留，不會被分解。</small>","分解",function(){
   var g2=ensureGear(),gain={};
+  pool=g2.bag.filter(function(it){return pool.some(function(x){return x.uid===it.uid;})&&it.rarity===0&&!it.plus&&!it.isNew&&!it.affinity&&!gearWornBy(it.uid);}); /* v236 確認時重驗物品仍在 */
+  if(!pool.length){toast("裝備狀態已更新，沒有可分解的普通裝備了。");renderGear();return;}
   pool.forEach(function(it){
    var v=gearDismantleValue(it);
    Object.keys(v).forEach(function(k){gain[k]=(gain[k]||0)+v[k];});});
@@ -5260,6 +5262,7 @@ function fuseGear(){
   +mats.map(function(it){return esc(it.name)+"（"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"）";}).join("、")+" 將消失。</small>","合成",function(){
    var g2=ensureGear();
    var uids=mats.map(function(it){return it.uid;});
+   if(!uids.every(function(u){var it=gearByUid(u);return it&&!gearWornBy(u)&&!it.plus&&!it.affinity&&!it.isNew;})){toast("裝備狀態已更新，請重新合成。");renderGear();return;} /* v236 */
    g2.bag=g2.bag.filter(function(b){return uids.indexOf(b.uid)<0;});
    var ni=makeGearItem(mats[0].subj,false,1);
    ni.rarity=rar+1;ni.slot=mats[0].slot;
@@ -5281,7 +5284,9 @@ function dismantleGear(uid){
  askConfirm("確定要分解「"+esc(it.name)
   +(it.plus?" +"+it.plus:"")+"」嗎？<br>可以換到："+valText
   +"<br><small>分解後裝備會消失，無法復原。</small>","分解",function(){
-   var g=ensureGear();
+   var g=ensureGear();var cur=gearByUid(uid);
+   if(!cur||gearWornBy(uid)){toast("裝備狀態已更新，無法分解。");renderGear();return;} /* v236 */
+   val=gearDismantleValue(cur);valText=Object.keys(val).map(function(k){return GEAR_MATS[k].icon+GEAR_MATS[k].name+" ×"+val[k];}).join("・");
    g.bag=g.bag.filter(function(b){return b.uid!==uid;});
    addGearMats(g.mats,val);
    saveProgress();sfx("stamp");
@@ -5474,6 +5479,8 @@ function syncFromExternalTab(){ /* v235 同步別的分頁的最新進度並重�
    selectedId=team[0]||selectedId;
    if(typeof resetToPrep==="function")resetToPrep();
    if(typeof renderHome==="function")renderHome();
+   pendingConfirm=null;if(typeof $==="function"){var cm=$("confirmModal");if(cm)cm.classList.remove("open");var gm=$("gearEnhModal");if(gm)gm.classList.remove("open");} /* v236 舊確認框/強化框作廢,防重複領 */
+   if(typeof appView!=="undefined"&&typeof showView==="function")showView(appView); /* v236 重繪目前頁,不留舊資料 */
   }while(externalSavePending); /* v235 同步途中又有新寫入就再同步一次,不遺漏 */
  }finally{syncingExternal=false;}
  externalToasted=false;
@@ -13517,8 +13524,7 @@ function parentReportText(d){
  L.push("");
  L.push("【總覽】");
  L.push("答題 "+d.asked+" 題，第一次答對 "+d.firstRight+" 題（答對率 "
-  +(d.rate===null?"—":d.rate+"%")+"），第二次答對 "+d.secondRight
-  +" 題，再想想 "+d.failed+" 題。");
+  +(d.rate===null?"—":d.rate+"%")+"），再想想 "+d.failed+" 題。"); /* v236 一題一次,移除恆0的第二次答對 */
  L.push("遊玩 "+d.battles+" 場（勝 "+d.wins+" 場），遊玩時間 "+d.playTime
   +"，錯題待複習 "+d.wrongPending+" 題，今日每日挑戰："+d.daily+"。");
  L.push("魔王連戰最佳 "+d.bossRushBest+" / 6 位（全破 "+d.bossRushWins
