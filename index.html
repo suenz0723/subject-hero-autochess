@@ -8717,6 +8717,31 @@ function idlePreloadSprites(){
  if(window.requestIdleCallback)requestIdleCallback(step,{timeout:900});
  else setTimeout(step,350);
 }
+/* v198 進主選單後 idle 預載：12 張地圖背景＋封面三組，切章/回封面不空白閃爍 */
+var mapCoverPreloaded=false;
+function idlePreloadMapsAndCovers(){
+ if(mapCoverPreloaded)return;mapCoverPreloaded=true;
+ var queue=[];
+ if(typeof MAP_IMG!=="undefined")Object.keys(MAP_IMG).forEach(function(k){queue.push(MAP_IMG[k]);});
+ ["assets/cover-keyvisual-v113-20261218-0908-b7d2.webp",
+  "assets/cover-keyvisual-v114b-20261218-0912-c5e9.webp",
+  "assets/cover-keyvisual-v114c-20261218-0912-d8a1.webp"].forEach(function(u){
+   queue.push(u);queue.push(u.replace(".webp","-900.webp"));});
+ function step(){
+  var n=0;
+  while(queue.length&&n<2){
+   var img=new Image();img.decoding="async";
+   try{img.fetchPriority="low";}catch(e){}
+   img.src=queue.shift();n++;
+  }
+  if(queue.length){
+   if(window.requestIdleCallback)requestIdleCallback(step,{timeout:1500});
+   else setTimeout(step,400);
+  }
+ }
+ if(window.requestIdleCallback)requestIdleCallback(step,{timeout:1500});
+ else setTimeout(step,400);
+}
 ["cn","math","eng","nat","soc","cn2","math2","eng2","nat2","soc2","cn3","math3","eng3","nat3","soc3"].forEach(function(k){
  var v17="-v17-20261216-t3q8.webp";
  var v20="-v20-20261217-r5k9.webp";
@@ -15195,11 +15220,13 @@ function enterGame(isNew){
  try{localStorage.setItem("subjectHeroPlayer",name);}catch(e){}
  document.getElementById("coverGate").classList.add("hide");
  if(typeof renderHome==="function")renderHome();
- if(typeof sfx==="function")sfx("stamp");}
+ if(typeof sfx==="function")sfx("stamp");
+ if(typeof idlePreloadMapsAndCovers==="function")idlePreloadMapsAndCovers();}
 function enterGuest(){
  try{localStorage.setItem("subjectHeroPlayer","遊客");}catch(e){}
  document.getElementById("coverGate").classList.add("hide");
- if(typeof renderHome==="function")renderHome();}
+ if(typeof renderHome==="function")renderHome();
+ if(typeof idlePreloadMapsAndCovers==="function")idlePreloadMapsAndCovers();}
 function backToCover(){
  var inp=document.getElementById("playerName");
  var n=playerName();inp.value=n==="遊客"?"":n;
