@@ -6579,8 +6579,11 @@ function claimCardReward(key){
  if(!info.complete){toast("還沒集滿，先答對題目收集知識卡吧！");return;}
  c.claimed[info.claimKey]=true;
  var amt=info.amt;
- var upsN=0;teamHeroes().forEach(function(h){upsN+=gainExp(h.id,amt).length;}); /* v219 */
- saveProgress();sfx("levelup");checkAchievements();refreshPendingUI();
+ var upsN=0;deferSaveDepth++; /* v240 全隊發完只存一次,同 v237 護照 */
+ try{teamHeroes().forEach(function(h){upsN+=gainExp(h.id,amt).length;});}
+ finally{deferSaveDepth--;}
+ if(!saveProgress())return; /* 存檔被拒不誤報已領 */
+ sfx("levelup");checkAchievements();refreshPendingUI();
  toast("🃏 集滿獎勵領取成功！上場全隊各 +"+amt+" 經驗！"
   +(upsN?" 🎉 升級三選一已放進待領獎勵！":""));
  renderDex();renderRoster();
@@ -6800,12 +6803,15 @@ function reconcileDailyCarry(){
  var fxLen=pendingLevelFx.length,upLen=battleLevelUps.length,
      unLen=pendingUnlockFx.length,buLen=battleUnlocks.length;
  var upsAll=[];
- heroes.forEach(function(h){
+ deferSaveDepth++; /* v240 全隊發完只存一次 */
+ try{heroes.forEach(function(h){
   gainExp(h.id,20*carry.length).forEach(function(u){
-   upsAll.push(h.name+" Lv."+u.lv);});});
+   upsAll.push(h.name+" Lv."+u.lv);});});}
+ finally{deferSaveDepth--;}
  pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
  pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
- saveProgress();refreshPendingUI();
+ if(!saveProgress())return;
+ refreshPendingUI();
  toast("🎯 之前完成未領的小任務補發 "+carry.length+" 個（"
   +carry.map(function(e){var m=dailyById(e.id);return m.icon+m.name;}).join("、")
   +"）：上場全隊各 +"+(20*carry.length)+" 經驗！"
@@ -6867,14 +6873,16 @@ function claimDaily(id){
  var fxLen=pendingLevelFx.length,upLen=battleLevelUps.length,
      unLen=pendingUnlockFx.length,buLen=battleUnlocks.length;
  var upsAll=[],unlockNames=[];
- teamHeroes().forEach(function(h){
+ deferSaveDepth++; /* v240 全隊發完只存一次 */
+ try{teamHeroes().forEach(function(h){
   var ups=gainExp(h.id,20);
   ups.forEach(function(u){upsAll.push(h.name+" Lv."+u.lv);});
   (ups.unlocks||[]).forEach(function(f){unlockNames.push(h.name+"「"+f.name+"」");});
- });
+ });}finally{deferSaveDepth--;}
  pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
  pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
- saveProgress();sfx("claim");
+ if(!saveProgress())return;
+ sfx("claim");
  refreshPendingUI(); /* v219 */
  toast("🎯「"+m.name+"」完成！上場全隊各 +20 經驗！"
   +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":"")
@@ -11683,6 +11691,15 @@ function learnWeekHTML(){
  var total=progress.learnDays?Object.keys(progress.learnDays).length:0;
  return "🏆 答對里程碑：本週 "+((progress.weekTrack&&progress.weekTrack.key===weekKeyNow())?progress.weekTrack.right:0)+" 題（20題送2顆、50題送5顆、100題送10顆強化石）<br>📅 本週學習 "+out+"・累計 "+total+" 天";
 }
+function learnRankCellHTML(){ /* v240 家長報告一格:段位+本週學習天數+累計天數 */
+ var lr=learnRank(),main=lr.split("（")[0],sub=lr.slice(main.length).replace(/[（）]/g,"");
+ var now=new Date(),dow=(now.getDay()+6)%7,wk=0;
+ for(var i=0;i<7;i++){var d=new Date(now);d.setDate(now.getDate()-dow+i);
+  var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(progress.learnDays&&progress.learnDays[k])wk++;}
+ var total=progress.learnDays?Object.keys(progress.learnDays).length:0;
+ return '<div><b>'+main+'</b><span>學習段位'+(sub?"・"+sub:"")
+  +'・本週學習 '+wk+' / 7 天・累計 '+total+' 天</span></div>';}
 function grantRewards(win){
  markLearnDay();
  if(rewardsGranted)return;
@@ -13371,6 +13388,7 @@ function renderReport(){
   +'<div><b>'+diffOf().icon+" "+diffOf().name+'</b><span>目前難度（經驗 ×'+diffOf().exp+'）</span></div>'
   +'<div><b>👑 '+(progress.bossRushBest||0)+' / 6 位</b><span>魔王連戰最佳（全破 '+(progress.bossRushWins||0)+' 次）</span></div>'
   +'<div><b>🪞 '+(progress.mirrorWins||0)+' 次</b><span>鏡像競技場打贏次數</span></div>'
+  +learnRankCellHTML() /* v240 學習段位+本週日曆,原 learnRank/learnWeekHTML 從未顯示 */
   +'</div>';
  html+='<div class="rewardsect"><h3>各科表現與熟練度</h3>'
   +Object.keys(SUBJ).map(function(k){
@@ -13571,6 +13589,8 @@ function parentReportText(d){
   +"，錯題待複習 "+d.wrongPending+" 題，今日每日挑戰："+d.daily+"。");
  L.push("魔王連戰最佳 "+d.bossRushBest+" / 6 位（全破 "+d.bossRushWins
   +" 次），鏡像競技場打贏 "+d.mirrorWins+" 次。");
+ L.push("學習段位："+learnRank()+"。"); /* v240 */
+ L.push(learnWeekHTML().replace(/<br>/g,"\n"));
  L.push("");
  L.push("【各科答對率與熟練度】");
  d.subjects.forEach(function(s){
@@ -16243,14 +16263,16 @@ function claimSeasonTask(id){
  var fxLen=pendingLevelFx.length,upLen=battleLevelUps.length,
      unLen=pendingUnlockFx.length,buLen=battleUnlocks.length;
  var upsAll=[],unlockNames=[];
- teamHeroes().forEach(function(h){
+ deferSaveDepth++; /* v240 全隊發完只存一次 */
+ try{teamHeroes().forEach(function(h){
   var ups=gainExp(h.id,m.exp);
   ups.forEach(function(u){upsAll.push(h.name+" Lv."+u.lv);});
   (ups.unlocks||[]).forEach(function(f){unlockNames.push(h.name+"「"+f.name+"」");});
- });
+ });}finally{deferSaveDepth--;}
  pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
  pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
- saveProgress();sfx("claim");
+ if(!saveProgress())return;
+ sfx("claim");
  refreshPendingUI(); /* v219 */
  toast(ev.icon+" 活動任務「"+m.name+"」完成！上場全隊各 +"+m.exp+" 經驗！"
   +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":"")
