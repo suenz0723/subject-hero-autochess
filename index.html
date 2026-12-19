@@ -5450,13 +5450,50 @@ function initProgress(){
  HEROES.forEach(function(h){progress.heroes[h.id]={lv:1,exp:0};});
  Object.keys(SUBJ).forEach(function(k){progress.mastery[k]=0;});
 }
-function saveProgress(){
+var externalSavePending=false,externalToasted=false,syncingExternal=false; /* v235 多分頁 */
+function noteExternalSave(){ /* v235 別的分頁寫了新存檔:prep 同步,戰鬥中延後不打斷 */
+ if(phase==="prep"){syncFromExternalTab();return;}
+ externalSavePending=true;
+ if(!externalToasted){externalToasted=true;
+  if(typeof toast==="function")
+   toast("🔄 另一個分頁更新了進度：這場打完回佈陣會同步，這場的獎勵不會入帳。");}}
+function syncFromExternalTab(){ /* v235 同步別的分頁的最新進度並重繪 */
+ if(syncingExternal){externalSavePending=true;return;}
+ syncingExternal=true;
  try{
+  do{externalSavePending=false;
+   loadProgress();
+   if(typeof ensureDaily==="function")ensureDaily();
+   if(typeof ensurePassport==="function")ensurePassport();
+   if(typeof applyA11y==="function")applyA11y();
+   if(typeof applyAudioSettings==="function")applyAudioSettings();
+   renderWrongBadge();renderTitleChip();renderStarChip();
+   if(typeof renderGradeLabel==="function")renderGradeLabel();
+   if(typeof refreshPendingUI==="function")refreshPendingUI();
+   if(typeof checkAchievements==="function")checkAchievements(false);
+   selectedId=team[0]||selectedId;
+   if(typeof resetToPrep==="function")resetToPrep();
+   if(typeof renderHome==="function")renderHome();
+  }while(externalSavePending); /* v235 同步途中又有新寫入就再同步一次,不遺漏 */
+ }finally{syncingExternal=false;}
+ externalToasted=false;
+ if(typeof toast==="function")toast("🔄 另一個分頁更新了進度，這裡已同步最新進度。");}
+window.addEventListener("storage",function(e){ /* v235 跨分頁存檔通知 */
+ if(!e||e.key!==SAVE_KEY)return;
+ if(e.newValue===lastGoodSaveRaw)return; /* 與本分頁基準相同,無事 */
+ noteExternalSave();});
+function saveProgress(force){ /* v235 force=loadProgress 回寫清洗版,剛讀完存檔不守衛 */
+ try{
+  if(!force&&lastGoodSaveRaw!==null){
+   var stored=null;try{stored=localStorage.getItem(SAVE_KEY);}catch(e0){}
+   if(stored!==lastGoodSaveRaw){noteExternalSave();return;} /* v235 拒絕舊分頁整包回滾 */
+  }
   if(progress.levels)progress.levels.current=currentLevel;
   progress.team=team.slice();
   HEROES.forEach(function(h){
    progress.prep[h.id]={pos:prep[h.id].pos.slice(),skill:prep[h.id].skill};});
   var raw=JSON.stringify(progress);
+  if(raw===lastGoodSaveRaw)return; /* v235 無變更不寫,防分頁同步乒乓 */
   /* 備份上一份完好的存檔：主存檔損壞時可回復，不會整批進度消失 */
   try{
    if(lastGoodSaveRaw&&lastGoodSaveRaw!==raw)
@@ -5491,7 +5528,7 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
  initProgress();loadProgressOk=false;
  try{
   var raw=recoveryRaw!==undefined?recoveryRaw:localStorage.getItem(SAVE_KEY);
-  if(!raw){loadProgressOk=true;return;}
+  if(!raw){lastGoodSaveRaw=null;loadProgressOk=true;return;} /* v235 基準歸零,重置後可存 */
   var d=null;
   try{d=JSON.parse(raw);}catch(e0){d=null;}
   if(!d||typeof d!=="object"||!d.heroes||typeof d.heroes!=="object"){
@@ -5983,7 +6020,7 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
     var missing=(progress.heroes[h.id].lv-1)-claimed-pending;
     for(var i=0;i<missing;i++)progress.pendingBuffs.push(h.id);
    });})();
-  saveProgress();loadProgressOk=true;
+  saveProgress(true);loadProgressOk=true; /* v235 force:清洗回寫/備份回復必須能寫 */
  }catch(e){
   /* v221 清洗途中任何未預期錯誤：先隔離原文，再嘗試備份回復一次，
      不可靜默重置（舊版下次存檔還會把損壞原文寫進備份槽毀掉好備份） */
@@ -10838,6 +10875,7 @@ function setPhaseUI(){
  updateAliveLabel();
 }
 function resetToPrep(){
+ if(externalSavePending&&!syncingExternal){syncFromExternalTab();return;} /* v235 回佈陣同步別的分頁進度 */
  battleSeq++; /* v230 離場失效:上一場延遲 banner 不跨頁誤報 */
  var bb0=$("banner"),bo0=$("bossBanner");if(bb0)bb0.classList.remove("show");if(bo0)bo0.classList.remove("show"); /* v230 清 banner 動畫殘留 */
  phase="prep";paused=false;endTimer=-1;endResult=null;skillGate=0;closeCutin();closeLinkCutin();resetLink();
