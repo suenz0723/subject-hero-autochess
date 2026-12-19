@@ -1870,6 +1870,14 @@ body.in-battle .layout{display:grid}
 #modesBody[data-tab="1"] .rushcard b,#modesBody[data-tab="1"] .mirrorcard b{font-size:18px}
 #modesBody[data-tab="1"] .claimbtn{min-height:42px!important;font-size:15px!important}}
 #modesBody>.sect{display:flex;flex-direction:column}
+/* v224 練習頁籤關鍵數字＋寵物效果一行（舊 .modesgrid small/#petNote 隱藏殘留） */
+#modesBody .unitchip small{display:inline}
+#modesBody .unitcard .keyline,#modesBody .examcard .keyline{font-size:16.5px;text-align:left}
+#petNote{display:block;font-size:15px;line-height:1.5;text-align:center}
+@media(min-width:1200px){#teamColSide .petbtn small{display:block;font-size:11px}}
+@media(max-width:900px){#modesBody .unitcard .keyline,#modesBody .examcard .keyline{font-size:13.5px}
+#modesBody .unitchip{padding:6px 9px;font-size:13px;min-height:36px}
+#petNote{font-size:13.5px}}
 #modesBody #seasonCard{flex:1;min-height:0}
 #modesBody .seasoncard{padding:8px 10px}
 /* v179 大地圖+子地圖 */
@@ -7087,7 +7095,7 @@ function renderPetPanel(){
   return '<button class="petbtn'+(pet.id===cur.id?" on":"")+'" data-pet="'+pet.id
    +'" aria-label="選擇夥伴'+pet.kind+pet.name+'：'+pet.effect+'">'
    +'<img src="'+petCardFile(pet)+'" alt="'+pet.kind+pet.name+'">'
-   +pet.name+'<small>'+SUBJ[pet.subj].name+'・'+pet.passive+'</small></button>';
+   +pet.name+'<small>'+pet.passive+'</small></button>';
  }).join("");
  Array.prototype.forEach.call(el.querySelectorAll("[data-pet]"),function(b){
   b.addEventListener("click",function(){
@@ -7098,11 +7106,8 @@ function renderPetPanel(){
    if(typeof renderPresets==="function")renderPresets();
    toast(pet.icon+" 夥伴換成「"+pet.kind+"・"+pet.name+"」！"+pet.passive+"："+pet.effect+"（選擇已保存）");
   });});
- var w=currentWeather(),r=curRegion();
- $("petNote").innerHTML=cur.icon+" <b>"+cur.kind+"・"+cur.name+"</b> 上場中（🧪 試玩版 10 隻全開放・"+(cur.wave===2?"第二波":"第一波")+"夥伴）<br>"
-  +"✨ <b>"+cur.passive+"</b>："+cur.effect+"<br>"
-  +'<span style="opacity:.85">'+cur.desc+" 夥伴會跟隨隊伍移動，答對題目時歡呼跳躍。</span>"
-  +'<div class="weatherline">'+w.icon+" 本場天氣地形：<b>"+r.name+"・"+w.name+"</b><br>"+w.desc+"</div>";
+ $("petNote").innerHTML="🐾 目前夥伴："+cur.icon+" <b>"+cur.kind+"・"+cur.name
+  +"</b>「"+cur.passive+"」——"+cur.effect; /* v224 效果一行，選寵不盲選 */
 }
 function renderBondPanel(){
  var el=$("bondList");if(!el)return;
@@ -14416,11 +14421,9 @@ function renderUnitCard(){
  [3,4,5,6].forEach(function(g){Object.keys(SUBJ).forEach(function(s2){
   totalUnits+=unitListOf(g,s2).length;});});
  el.innerHTML='<div class="unitcard"><b>🎯 單元練習（專項加強）</b>'
-  +'<small>選年級、科目和單元，這一場只出該單元的題目、敵人全是該科目，'
-  +'結算顯示單元答對率與建議；家長報告也會排出單元弱點。'
-  +'題庫共 800 題、'+totalUnits+' 個單元（小三至小六）。已完成單元練習 <b>'
-  +(progress.unitBattles||0)+' 場</b>、練習過 <b>'
-  +Object.keys(progress.unitDone||{}).length+' 個單元</b>。</small>'
+  +'<div class="keyline">已練 '+(progress.unitBattles||0)+' 場・練過 '
+  +Object.keys(progress.unitDone||{}).length+' 個單元・題庫 800 題／'
+  +totalUnits+' 個單元</div>'
   +'<div class="unitrow"><label for="unitGradeSel">年級</label>'
   +'<select class="unitsel" id="unitGradeSel" aria-label="單元練習年級">'
   +[3,4,5,6].map(function(g){
@@ -14778,14 +14781,10 @@ function renderExamCard(){
  var hist=progress.examHistory||[];
  var last=hist.length?hist[hist.length-1]:null;
  el.innerHTML='<div class="examcard"><b>📝 考試衝刺（模擬考戰鬥）</b>'
-  +"<small>選年級和科目（或全科），連續答 10 或 20 題：英雄聚氣加速、"
-  +"答對施放必殺，敵人逐波出現。完全不倒數、答錯不懲罰，"
-  +"打到一半可以按「中途休息」保存進度，下次繼續。"
-  +"結算有成績單：分數、各單元答對率、錯題一鍵復仇或單元練習，還能和上次比較。"
-  +"題庫共 800 題。已完成衝刺 <b>"+((progress.examStats||{}).done|0)
-  +" 次</b>、最佳 <b>"+((progress.examStats||{}).best|0)+" 分</b>"
-  +(last?"、上次 "+GRADE_LABEL[last.grade]+examSubjName(last.subj)
-    +" "+last.count+" 題拿 <b>"+last.score+" 分</b>":"")+"。</small>"
+  +'<div class="keyline">已完成 '+((progress.examStats||{}).done|0)
+  +' 次・最佳 '+((progress.examStats||{}).best|0)+' 分'
+  +(last?'・上次 '+GRADE_LABEL[last.grade]+examSubjName(last.subj)
+    +' '+last.count+' 題 '+last.score+' 分':'')+'</div>'
   +'<div class="unitrow"><label for="examGradeSel">年級</label>'
   +'<select class="unitsel" id="examGradeSel" aria-label="考試衝刺年級">'
   +[3,4,5,6].map(function(g){
