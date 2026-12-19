@@ -4391,7 +4391,7 @@ function gearDropHTML(drop){
    +drop.choice.map(function(it,i){
     var rar=GEAR_RARITY[it.rarity];
     return '<button type="button" class="cbtn" style="display:block;width:100%;margin:3px 0;padding:6px 10px;font-size:14px;line-height:1.35;text-align:left" onclick="chooseGearDrop('+i+')">'
-     +GEAR_SLOTS[it.slot].icon+" "+rar.name+"・"+esc(it.name)+"（"
+     +gearIconHTML(it.slot)+" "+rar.name+"・"+esc(it.name)+"（"
      +SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"） "+gearStatText(it,null)
      +(it.rarity>=2?' <b style="color:'+rar.color+'">✨ '+(it.rarity>=3?"傳說":"史詩")+"</b>":"")
      +"</button>";
@@ -7028,6 +7028,13 @@ var NODE_POS={
  eng:[[14,72],[32,42],[52,64],[70,36],[87,56]],
  nat:[[14,55],[28,32],[63,16],[61,56],[87,24]],
  soc:[[14,68],[30,36],[63,66],[66,18],[90,28]]};
+/* v203 第二章子地圖節點：照星夜圖面路徑/地標重定（魔王在地標：書院山屋/天文台/帆船/螢光花園/鐘樓） */
+var NODE_POS2={
+ cn:[[12,55],[30,40],[55,24],[70,42],[85,18]],
+ math:[[14,72],[34,58],[50,44],[64,34],[82,20]],
+ eng:[[16,80],[33,60],[50,46],[40,22],[76,36]],
+ nat:[[12,68],[34,52],[58,66],[62,34],[86,36]],
+ soc:[[20,80],[32,56],[52,60],[74,80],[84,36]]};
 function renderMap(){
  renderStarChip();
  var chap=(progress.levels&&progress.levels.chapter===2)?2:1;
@@ -7059,7 +7066,7 @@ function renderMap(){
   return;
  }
  var r=regions[mapRegion],ri=mapRegion;
- var pos=NODE_POS[r.subj]||NODE_POS.cn;
+ var pos=(chap===2?NODE_POS2:NODE_POS)[r.subj]||NODE_POS.cn;
  $("mapBody").innerHTML='<div class="worldmap" style="background-image:url('+MAP_IMG[chap===2?r.subj+"2":r.subj]+')">'
   +'<button class="cbtn mapback" data-mapback="1">← 回大地圖</button>'
   +'<div class="mapregiontitle">'+r.icon+" "+r.name+"</div>"
@@ -14285,7 +14292,6 @@ function reportMvpText(rec){
   +"・第一次答對 "+s.firstRight+"/"+s.asked+" 題）";
 }
 function reportCardHTML(rec){
- var pet=petById(rec.petId),d=DIFFS[rec.difficulty]||DIFFS.normal;
  var title=rec.win?(rec.quit?"🏁 收工結算":"🏆 勝利！"):"💪 再接再厲";
  return '<div class="reportcard'+(rec.win?"":" lose")+'">'
   +'<div class="rchead"><span class="rctitle">📰 科目英雄戰報・'+title+'</span>'
@@ -14376,8 +14382,22 @@ function renderReportHistory(){
     +(list.length-8)+' 場較早的戰報保存在紀錄裡（共 '+list.length+' 場）。</div>':"");
  bindReportButtons(el);
 }
+/* v203 各科第一次答對（由每位英雄戰績依科目彙總；考試衝刺/單元練習題目科目與英雄無關，不顯示） */
+function reportSubjText(rec){
+ if(!rec||!rec.modeLabel||rec.modeLabel.indexOf("考試衝刺")>=0
+  ||rec.modeLabel.indexOf("單元練習")>=0)return "";
+ var agg={};
+ (rec.team||[]).forEach(function(id){
+  var h=heroById(id),st=(rec.heroes||{})[id];
+  if(!h||!st||!st.asked)return;
+  if(!agg[h.subj])agg[h.subj]={a:0,r:0};
+  agg[h.subj].a+=st.asked;agg[h.subj].r+=st.firstRight;});
+ var parts=["cn","math","eng","nat","soc"].filter(function(k){return agg[k];})
+  .map(function(k){return SUBJ[k].name+" "+agg[k].r+"/"+agg[k].a;});
+ return parts.length?"各科第一次答對："+parts.join("・"):"";
+}
 function reportText(rec){
- var pet=petById(rec.petId),d=DIFFS[rec.difficulty]||DIFFS.normal;
+ var pet=petById(rec.petId),subjT=reportSubjText(rec);
  return "📰 科目英雄戰報（"+reportDateText(rec.at)+"）\n"
   +(rec.win?"🏆 勝利！":"💪 再接再厲")+" "+rec.modeLabel
   +(rec.stars!==null?"・拿到 "+rec.stars+" 顆星 ⭐":"")
@@ -14388,8 +14408,7 @@ function reportText(rec){
   +"答對率 "+rec.rate+"%（第一次答對 "+rec.firstRight+"/"+rec.asked
   +" 題）・最高連擊 "+rec.maxCombo+"・擊敗精英 "+rec.eliteKilled
   +"・五星連攜 "+rec.link+"\n"
-  +reportMvpText(rec)+"\n"
-  +GRADE_LABEL[rec.grade]+"題目・難度 "+d.icon+d.name;
+  +reportMvpText(rec)+(subjT?"\n"+subjT:"");
 }
 function copyReportText(rec){
  var text=reportText(rec);
@@ -14469,7 +14488,7 @@ function drawReportCanvas(c,rec,imgs){
   c.fillStyle=ink;
  }
  /* 隊伍頭像 */
- var cy=rec.stars!==null?612:560,r=82,gap=196,x0=W/2-gap*2;
+ var cy=rec.stars!==null?612:560,r=82,gap=196,x0=W/2-gap*(rec.team.length-1)/2; /* v203 1-5人置中 */
  rec.team.forEach(function(id,idx){
   var h=heroById(id),x=x0+gap*idx,isMvp=id===rec.mvp.id;
   if(isMvp){c.font=font(56);c.fillText("👑",x,cy-r-38);}
@@ -14510,11 +14529,12 @@ function drawReportCanvas(c,rec,imgs){
  c.strokeStyle="#b07d10";c.lineWidth=4;c.setLineDash([12,9]);c.stroke();c.setLineDash([]);
  c.fillStyle=ink;c.font=font(34);
  wrapCenterText(c,reportMvpText(rec),W/2,my+40,W-240,46,2);
- var pet=petById(rec.petId),d=DIFFS[rec.difficulty]||DIFFS.normal;
- c.font=font(30);c.globalAlpha=0.85;
- c.fillText(GRADE_LABEL[rec.grade]+"題目・難度 "+d.icon+" "+d.name
-  +"・夥伴 "+pet.icon+pet.kind+"・"+pet.name
-  +(rec.titleText?"・🏆 稱號「"+rec.titleText+"」":""),W/2,my+128);
+ var pet=petById(rec.petId),subjT=reportSubjText(rec);
+ var foot=(subjT?subjT+"・":"")+"夥伴 "+pet.icon+pet.kind+"・"+pet.name
+  +(rec.titleText?"・🏆 稱號「"+rec.titleText+"」":"");
+ var fpx=30;c.font=font(fpx);
+ while(fpx>20&&c.measureText(foot).width>W-170){fpx-=2;c.font=font(fpx);}
+ c.globalAlpha=0.85;c.fillText(foot,W/2,my+128);
  c.globalAlpha=1;c.font=font(30);
  c.fillText("⭐ 科目英雄自走棋・答題養成大冒險 ⭐",W/2,H-64);
 }
