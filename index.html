@@ -4425,6 +4425,12 @@ function heroStats(h){
  return{hp:Math.round(base.hp*(1+gb.hp)),atk:Math.round(base.atk*(1+gb.atk)),
   def:base.def+gb.def,lv:lv};
 }
+function heroDisplayStats(h){ /* v222 顯示含升級三選一強化，與戰鬥 makeUnits 同口徑；
+  heroStats 本體不動——戰鬥/鏡像另外乘 hb，改本體會雙重計算 */
+ var st=heroStats(h),hb=(progress&&progress.heroBuffs&&progress.heroBuffs[h.id])||{};
+ return{hp:Math.round(st.hp*(1+0.03*(hb.hp|0))),
+  atk:Math.round(st.atk*(1+0.03*(hb.atk|0))),def:st.def,lv:st.lv};
+}
 
 /* ============ v69 掉寶・裝備・素材・答題強化 ============
    戰鬥勝利掉素材與裝備（魔王/首通必掉、連續5場保底）；
@@ -4944,7 +4950,7 @@ function renderGear(){
  var box=$("gearBody");if(!box||!progress)return;
  var g=ensureGear();
  if(!gearSelHero||!heroById(gearSelHero))gearSelHero=selectedId||team[0]||"cn";
- var hero=heroById(gearSelHero),st=heroStats(hero),bonus=heroGearBonus(hero);
+ var hero=heroById(gearSelHero),st=heroDisplayStats(hero),bonus=heroGearBonus(hero); /* v222 */
  var matsHtml=Object.keys(GEAR_MATS).map(function(k){
   return '<span class="matchip">'+GEAR_MATS[k].icon+" "+GEAR_MATS[k].name
    +" <b>"+(g.mats[k]|0)+"</b></span>";}).join("");
@@ -5907,6 +5913,8 @@ function effectiveExp(amount){
  if(selectedPet().id==="soc")m*=1.15;
  return Math.max(1,Math.round(amount*m));
 }
+function challengeExpPreview(){ /* v222 每日挑戰 +60 預覽含難度/圖圖倍率，與入帳一致 */
+ return Math.max(1,Math.round(60*diffOf().exp*(selectedPet().id==="soc"?1.15:1)));}
 function gainExp(heroId,amount){
  amount=effectiveExp(amount);
  var rec=progress.heroes[heroId],h=heroById(heroId),ups=[];ups.expAmt=amount;
@@ -7286,7 +7294,7 @@ function autoFormation(){
 }
 function renderPrepPanel(){
  renderBlessing(); /* v207 本場固定抽取：重開/收合/重整都不重抽 */
- var h=heroById(selectedId),p=prep[h.id],st=heroStats(h),s=SUBJ[h.subj];
+ var h=heroById(selectedId),p=prep[h.id],st=heroDisplayStats(h),s=SUBJ[h.subj]; /* v222 */
  (function(){var el=$("teamPower");if(!el)return;
   var pw=teamHeroes().reduce(function(a,x){var t=heroStats(x);
    var hb=(progress.heroBuffs&&progress.heroBuffs[x.id])||{};
@@ -7421,7 +7429,7 @@ function renderPrepPanel(){
    var dc=ensureDailyChallenge(),dr=CHALLENGE_RULES[dc.rule];
    $("levelInfo").innerHTML="<b>📅 每日挑戰・"+dr.icon+" "+dr.name+"</b>"
     +'<div class="meta">'+dr.desc(dc.subj)
-    +"打贏領上場全隊各 +60 經驗（今天第一次打贏才領，之後可以自由再挑戰）；"
+    +"打贏領上場全隊各 +"+challengeExpPreview()+" 經驗（今天第一次打贏才領，之後可以自由再挑戰）；"
     +"沒打贏也沒關係，明天換新的挑戰，不會扣任何東西。</div>";
    $("startBtn").textContent="⚔ 開始每日挑戰";
   }else if(revengeMode){
@@ -13605,8 +13613,8 @@ function renderChallenge(){
  el.innerHTML='<div class="chalcard"><b>📅 每日挑戰・'+r.icon+" "+r.name+'</b>'
   +'<small>'+r.desc(dc.subj)+'</small>'
   +'<small>'+(dc.claimed?"✅ 今天已打贏，獎勵已領。還可以再挑戰練手，明天換新挑戰！"
-     :dc.attempts?"已挑戰 "+dc.attempts+" 次，打贏領上場全隊各 +60 經驗。沒打贏也沒關係，明天換新的。"
-     :"打贏領上場全隊各 +60 經驗（今天第一次打贏）。沒打也沒關係，明天換新的，不會扣東西。")
+     :dc.attempts?"已挑戰 "+dc.attempts+" 次，打贏領上場全隊各 +"+challengeExpPreview()+" 經驗。沒打贏也沒關係，明天換新的。"
+     :"打贏領上場全隊各 +"+challengeExpPreview()+" 經驗（今天第一次打贏）。沒打也沒關係，明天換新的，不會扣東西。")
   +'</small>'
   +'<button class="claimbtn" id="challengeBtn">'
   +(challengeMode?"📅 每日挑戰已選好・點我去佈陣開戰":dc.claimed?"再挑戰一次（練手）":"挑戰今天的每日挑戰")
@@ -14222,7 +14230,8 @@ function bossRushWaveClear(){
    +bossRushName(next)+"</b>（"+SUBJ[nSubj].name+"屬性，護盾用 <b>"
    +SUBJ[counterOf(nSubj)].name+"</b> 攻擊破防）。"
    +"<br>繼續挑戰，或就此收工依擊敗數領經驗（目前可領全隊各約 "
-   +effectiveExp(15+bossRushCleared*18)+" 經驗，含難度倍率）。"
+   +effectiveExp(Math.round((15+bossRushCleared*18)*5/Math.max(1,team.length))) /* v222 */
+   +" 經驗，含難度倍率）。"
    +"<br>最佳成績：連續擊敗 "+(progress.bossRushBest||0)+" / 6 位。";
   $("bossRushNextBtn").textContent="⚔ 繼續挑戰「"+bossRushName(next)+"」！";
   $("bossRushModal").classList.add("open");
