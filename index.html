@@ -5032,8 +5032,7 @@ function loadProgress(){
      var v=d.levels.stars[k]|0,ki=+k;
      if(v>0&&ki>=0&&ki<50)progress.levels.stars[k]=Math.min(3,v);});
    progress.levels.unlocked=Math.max(1,Math.min(50,d.levels.unlocked|0||1));
-   progress.levels.current=(d.levels.current===null)?null
-    :Math.max(0,Math.min(49,d.levels.current|0)); /* 試玩版全關卡開放，任一關都可保存 */
+   progress.levels.current=Math.max(0,Math.min(49,d.levels.current|0)); /* v194：null（舊自由練習）正規化為0 */
    progress.levels.chapter=(d.levels.chapter===2||(typeof d.levels.current==="number"&&d.levels.current>=25))?2:1;
   }
   currentLevel=progress.levels.current;
@@ -10635,7 +10634,6 @@ function renderEndRewards(){
     +r.achievements.map(function(a){return a.icon+"「"+a.name+"」";}).join("、")
     +'</div>':"")
   +(r.chest?'<div class="rewardnote" style="margin-top:6px;background:#fdf6df;border:2px solid #b07d10">🎁 每日寶箱：強化石 +'+r.chest.stone+'、'+SUBJ[r.chest.ess].name+'精華 +'+r.chest.essN+'</div>':"")
-  +((r.winStreak>=2)?'<div class="rewardnote" style="margin-top:6px">🔥 '+r.winStreak+' 連勝，全隊經驗 +'+r.streakBonus+'</div>':"")
   +((r.elite&&r.elite.killed)?'<div class="rewardnote" style="margin-top:6px">⭐ 擊敗精英 '+r.elite.killed+' 隻</div>':"")
   +((r.cards&&r.cards.length)?'<div class="rewardnote" style="margin-top:6px">🃏 知識卡 +'+r.cards.length+' 張（總 '+cardOwnedCount()+' / 150）</div>':"")
   +(r.challenge?'<div class="rewardnote" style="margin-top:6px">📅 每日挑戰「'+r.challenge.name+'」'+(r.challenge.win?(r.challenge.firstWin?"勝利，全隊各 +"+(r.challenge.expAmt||60)+" 經驗":"勝利"):"未獲勝")+'</div>':"")
@@ -10659,16 +10657,18 @@ function renderEndRewards(){
      +'<div class="rewardnote" style="margin-top:8px">'
      +(r.coop.bonus?"🤝 合作獎勵：全隊 +"+r.coop.bonusExp+" 經驗":"")
      +'</div></div>':"")
-  +(function(){var pp3=ensurePassport(),cur3=pp3.current;
-     var ready3=PASS_GOALS.some(function(m){return !cur3.stamped[m.id]&&m.val(cur3.counters)>=m.goal;});
-     return ready3?'<div class="rewardnote" style="margin-top:6px">🛂 護照目標完成，可領獎</div>':"";})()
-  +(r.difficulty&&r.difficulty!=="normal"?'<div class="rewardnote" style="margin-top:6px">難度：'+DIFFS[r.difficulty].icon+" "+DIFFS[r.difficulty].name+"（經驗 ×"+DIFFS[r.difficulty].exp+'）</div>':"")
-  +(r.linkCount?'<div class="rewardnote" style="margin-top:6px;background:#fff3d6;border:2px solid var(--gold)">🌈 五星連攜 '+r.linkCount+' 次</div>':"")
-  +(r.affection?'<div class="rewardnote" style="margin-top:6px">💗 好感度各 +'+r.affection.amt+(r.affection.unlocked.length?'，解鎖小劇場：'+r.affection.unlocked.join("、"):"")+'</div>':"")
-  +(r.maxCombo>=2?'<div class="rewardnote" style="margin-top:6px">🔥 最高連擊 '+r.maxCombo+'</div>':"")
-  +(function(){var d=ensureDaily();
-     var ready=d.missions.map(dailyById).some(function(m){return m&&!d.claimed[m.id]&&m.val(d.counters)>=m.goal;});
-     return ready?'<div class="rewardnote" style="margin-top:6px">🎯 今日任務完成，可領獎</div>':"";})()
+  +(function(){var parts=[];
+     if(r.winStreak>=2)parts.push("🔥 "+r.winStreak+" 連勝（經驗 +"+r.streakBonus+"）");
+     if(r.linkCount)parts.push("🌈 五星連攜 "+r.linkCount+" 次");
+     if(r.maxCombo>=2)parts.push("🔥 最高連擊 "+r.maxCombo);
+     if(r.difficulty&&r.difficulty!=="normal")parts.push("難度 "+DIFFS[r.difficulty].icon+DIFFS[r.difficulty].name+"（經驗 ×"+DIFFS[r.difficulty].exp+"）");
+     if(r.affection)parts.push("💗 好感度各 +"+r.affection.amt+(r.affection.unlocked.length?"，解鎖小劇場："+r.affection.unlocked.join("、"):""));
+     return parts.length?'<div class="rewardnote" style="margin-top:6px">'+parts.join("・")+"</div>":"";})()
+  +(function(){var pp3=ensurePassport(),cur3=pp3.current,parts=[];
+     if(PASS_GOALS.some(function(m){return !cur3.stamped[m.id]&&m.val(cur3.counters)>=m.goal;}))parts.push("🛂 護照目標完成，可領獎");
+     var d=ensureDaily();
+     if(d.missions.map(dailyById).some(function(m){return m&&!d.claimed[m.id]&&m.val(d.counters)>=m.goal;}))parts.push("🎯 今日任務完成，可領獎");
+     return parts.length?'<div class="rewardnote" style="margin-top:6px">'+parts.join("・")+"</div>":"";})()
   +'</div>';
  var eub=$("endUnitBtn");
  if(eub)eub.addEventListener("click",function(){
@@ -10748,7 +10748,7 @@ function showEndInner(){
  $("againBtn").textContent=eventMode?seasonEvent().icon+" 再戰活動第 "+(eventStage+1)+" 關":examMode?"📝 再衝刺一次":unitMode?"🎯 再練一次同一單元":bossRushMode?"👑 再戰魔王連戰！":mirrorMode?"🪞 再戰鏡像隊伍！"
   :towerMode?"🏯 再爬一次試煉塔！":challengeMode?"再挑戰每日挑戰！":revengeMode?"再戰復仇怪！":L?("重玩第 "+(L.idx+1)+" 關"):"再玩一次";
  if(revengeMode&&(progress.wrongBook||[]).length===0)
-  $("againBtn").textContent="🎉 錯題全清！自由練習";
+  $("againBtn").textContent="🎉 錯題全清！";
  $("examReport").innerHTML=examMode?examReportHTML():"";
  if(examMode)bindExamReportButtons();
  $("wrongBox").classList.add("hidden"); $("wrongBox").innerHTML="";
@@ -15180,14 +15180,14 @@ function backToCover(){
   <div class="maphead"><h2>❓ 說明</h2><span class="sp"></span>
    <button class="cbtn" id="helpCloseBtn">關閉</button></div>
   <div class="helpgrid">
-   <div><b>⚔ 怎麼玩</b><p>選 1–5 位英雄上場，佈陣後自動戰鬥；人越少，經驗越集中在上場者身上（五星連攜需要 5 人）。英雄聚滿能量會出必殺技題目，答對放招、答錯不懲罰，看解說再等下一次。</p></div>
+   <div><b>⚔ 怎麼玩</b><p>選 1–5 位英雄上場，佈陣後自動戰鬥；人越少，經驗越集中在上場者身上（五星連攜需要 5 人）。英雄聚滿能量會出必殺技題目，答對放招、答錯不懲罰，看解說再等下一次。寵物會主動衝去攻擊敵人再跑回來。關卡地圖分兩層：大地圖點區域，再進子地圖點關卡。</p></div>
    <div><b>📚 科目相剋</b><p>國語剋自然、自然剋數學、數學剋社會、社會剋英語、英語剋國語，剋到傷害 1.5 倍。</p></div>
    <div><b>🎒 裝備</b><p>打贏掉武器、防具、戒指、項鍊。戒指配專屬英雄強化必殺技，項鍊有復活、無敵等特殊效果。強化裝備要答對題目，答錯不扣素材。</p></div>
    <div><b>📒 錯題本</b><p>答錯的題目會收進錯題本，之後化身復仇怪再出現。連續第一次就答對 2 次就移出，復仇挑戰答對雙倍獎勵。</p></div>
    <div><b>🎯 練習與挑戰</b><p>單元練習、考試衝刺、每日挑戰、試煉塔、魔王連戰、鏡像挑戰、季節活動，都在「練習與挑戰」。</p></div>
    <div><b>🎁 任務與收集</b><p>今日小任務、學習護照、學院基地、歷史戰報在「任務與收集」；英雄、知識卡、成就、小劇場在「圖鑑與成就」。基地裝飾會出現在戰場邊緣（戰鬥中自動隱藏）；英雄小劇場在圖鑑裡，答對該科題與上場勝利累積好感解鎖。</p></div>
    <div><b>👨‍👩‍👧 家長報告</b><p>看各科答對率、錯題單元與陪讀建議，可複製文字或下載圖片。</p></div>
-   <div><b>🎓 設定</b><p>年級決定題目難度，另有難度、親子共玩、音樂、無障礙與存檔備份。進度存在這台裝置。第一次答對經驗：三年級 40・四年級 46・五年級 52・六年級 58（錯題復仇雙倍）；連續答對略升難度、連續答錯降難度並給更清楚提示。</p></div>
+   <div><b>🎓 設定</b><p>年級決定題目難度，另有難度、親子共玩、音樂、無障礙與存檔備份。進度存在這台裝置。連續答對略升難度、連續答錯降難度並給更清楚提示。</p></div>
   </div>
  </div>
 </div>
