@@ -6646,7 +6646,7 @@ function renderDexCards(){
    var col=SUBJ[card.subj].color;
    return '<div class="kcard'+(flippedCards[card.id]?" flipped":"")
     +(canFlip?"":" locked")+'" data-kcard="'+card.id+'">'
-    +'<div class="kflip" role="button" aria-label="知識卡 '+esc(card.title)+'，點一下翻面">'
+    +'<div class="kflip" role="button" tabindex="0" aria-pressed="'+(!!flippedCards[card.id])+'" aria-label="知識卡 '+esc(card.title)+'，點一下翻面">'
     +'<div class="kinner">'
     +'<div class="kface front" style="border-top:8px solid '+col+'">'
     +'<div class="ktop"><span class="chip" style="background:'+col+'">'
@@ -6685,13 +6685,17 @@ function renderDexCards(){
    cardFamFilter=b.getAttribute("data-cardfamfilter");sfx("click");renderDexCards();});});
  Array.prototype.forEach.call($("dexBody").querySelectorAll("[data-kcard]"),
   function(el){
-   el.querySelector(".kflip").addEventListener("click",function(){
+   var flipEl=el.querySelector(".kflip");
+   flipEl.addEventListener("keydown",function(ev){
+    if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();flipEl.click();}});
+   flipEl.addEventListener("click",function(){
     var id=el.getAttribute("data-kcard");
     if(!cardsState().owned[id]&&!TRIAL_OPEN){
      toast("🔒 這張卡還沒收集到，答對"+SUBJ[CARD_BY_ID[id].subj].name
       +"題有機會獲得！");return;}
     flippedCards[id]=!flippedCards[id];
-    el.classList.toggle("flipped",!!flippedCards[id]);sfx("click");});});
+    el.classList.toggle("flipped",!!flippedCards[id]);
+    flipEl.setAttribute("aria-pressed",!!flippedCards[id]);sfx("click");});});
  Array.prototype.forEach.call($("dexBody").querySelectorAll("[data-kfam]"),
   function(b){b.addEventListener("click",function(){
    var parts=b.getAttribute("data-kfam").split(":"),id=parts[0],lv=+parts[1];
@@ -13440,7 +13444,8 @@ function renderReport(){
    var v=progress.unitStats[k]||{},parts=k.split("|");
    return{grade:+parts[0],subj:parts[1],unit:parts.slice(2).join("|"),
     asked:v.asked|0,firstRight:v.firstRight|0};})
-  .filter(function(x){return SUBJ[x.subj]&&[3,4,5,6].indexOf(x.grade)>=0&&x.asked>=2;})
+  .filter(function(x){return SUBJ[x.subj]&&[3,4,5,6].indexOf(x.grade)>=0&&x.asked>=2
+   &&unitQuestionCount(x.grade,x.subj,x.unit)>0;}) /* v242 排除舊存檔污染鍵 */
   .sort(function(a,c){return (a.firstRight/a.asked)-(c.firstRight/c.asked)||c.asked-a.asked;})
   .slice(0,6);
  var secUnit='<div class="rewardsect"><h3>🎯 單元弱點與專項練習</h3>'
@@ -13536,7 +13541,8 @@ function parentExportData(){
    var v=progress.unitStats[k]||{},parts=k.split("|");
    return{grade:+parts[0],subj:parts[1],unit:parts.slice(2).join("|"),
     asked:v.asked|0,firstRight:v.firstRight|0};})
-  .filter(function(x){return SUBJ[x.subj]&&[3,4,5,6].indexOf(x.grade)>=0&&x.asked>=2;})
+  .filter(function(x){return SUBJ[x.subj]&&[3,4,5,6].indexOf(x.grade)>=0&&x.asked>=2
+   &&unitQuestionCount(x.grade,x.subj,x.unit)>0;}) /* v242 排除舊存檔污染鍵 */
   .sort(function(a,c){return (a.firstRight/a.asked)-(c.firstRight/c.asked)
    ||c.asked-a.asked;}).slice(0,6)
   .map(function(x){x.rate=Math.round(x.firstRight/x.asked*100);return x;});
@@ -14713,6 +14719,10 @@ function unitStatOf(grade,subj,unit){
 }
 function recordUnitAnswer(result){
  if(!qData||!qData.unit)return;
+ /* v242 季節活動/複習等非題庫單元不污染弱點統計 */
+ if(!unitQuestionCount(qData.grade,qData.subj,qData.unit)){
+  if(unitMode){battleUnit.asked++;if(result==="first")battleUnit.firstRight++;}
+  return;}
  if(!progress.unitStats)progress.unitStats={};
  var key=unitKey(qData.grade,qData.subj,qData.unit);
  var v=progress.unitStats[key]||(progress.unitStats[key]={asked:0,firstRight:0});
