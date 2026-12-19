@@ -2119,6 +2119,79 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
  .dexpager{margin:6px 0 0}
  .dexpager button{min-height:38px;padding:5px 14px}
 }
+/* v220 考試衝刺結算一屏：舊版成績單在 endcols 外無高度約束，20 題時單元列+錯題解說
+   必被 overflow 裁掉、練習/復仇鈕與結算鈕被推出畫面。改：結算頁籤（成績單/獎勵與統計）
+   全尺寸顯示、成績單內三頁籤（單元/錯題/最近成績）+ 分頁，弱單元練習與復仇鈕釘底恆可見 */
+#endModal.examend .mobiletabs{display:flex;flex:none}
+#endModal.examend[data-etab="report"] .endcols{display:none}
+#endModal.examend[data-etab="reward"] #examReport{display:none}
+#endModal.examend #examReport{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#endModal.examend .endbox .qbtns{flex:none;position:static}
+#endModal.examend #endHeroes{display:none}
+.examreport{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-top:2px}
+.examhead{flex:none;display:flex;align-items:center;gap:20px;justify-content:center;flex-wrap:wrap}
+.examhead .examscore{font-size:46px}
+.examhead .examgrade,.examhead .examcmp{text-align:left;margin:0}
+.examreptabs{flex:none;display:flex;gap:8px;margin:9px 0}
+.examreptabs button{flex:1;font:inherit;font-weight:900;font-size:16px;border:2.5px solid var(--line);
+ border-radius:999px;background:#fff;padding:9px;min-height:46px;cursor:pointer;color:var(--ink)}
+.examreptabs button.on{background:var(--gold)}
+#examPane{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.examunitgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;align-content:start}
+.examunitgrid .examunit{margin:0;min-height:44px}
+.examwronggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.examwrongcard{border:2.5px solid var(--line);border-radius:13px;background:#fff;
+ padding:9px 13px;font-weight:700;font-size:14.5px;line-height:1.6;overflow:hidden}
+.exampager{flex:none;margin-top:auto;display:flex;justify-content:center;gap:16px;
+ align-items:center;font-weight:900;font-size:16px;padding-top:9px}
+.exampager button{background:#fff;border:2.5px solid var(--line);border-radius:999px;
+ padding:7px 20px;font:inherit;font-weight:900;color:var(--ink);cursor:pointer;min-height:42px}
+.exampager button:disabled{opacity:.4;cursor:default}
+.examactbar{flex:none;display:flex;gap:10px;margin-top:11px}
+.examactbar .claimbtn{flex:1;min-height:50px;font-size:16px}
+@media(max-width:900px){
+ .examunitgrid,.examwronggrid{grid-template-columns:1fr}
+ .examhead{gap:9px}.examhead .examscore{font-size:38px}
+ .examhead .examgrade,.examhead .examcmp{font-size:13.5px}
+ .examreptabs button{font-size:14.5px;padding:7px 2px}
+ .examactbar{gap:8px}.examactbar .claimbtn{min-height:46px;font-size:14.5px}
+}
+@media(max-height:760px){
+ #endModal.examend .endbox .big{font-size:27px}
+ .examhead .examscore{font-size:34px}
+ .examreptabs{margin:6px 0}.examreptabs button{min-height:40px;padding:6px 2px}
+ .examunitgrid .examunit{min-height:38px}
+ .examactbar{margin-top:7px}.examactbar .claimbtn{min-height:42px}
+}
+/* v220 稽核修正：桌面結算頁籤樣式（原只在手機媒體查詢內）、手機高度預算 */
+#endModal.examend .mobiletabs{gap:8px;margin-bottom:8px}
+#endModal.examend .mobiletabs button{flex:1;font:inherit;font-weight:900;font-size:16px;
+ padding:9px;border:2.5px solid var(--line);border-radius:999px;background:#fff;
+ cursor:pointer;color:var(--ink);min-height:46px}
+#endModal.examend .mobiletabs button.on{background:var(--gold)}
+.examactbar .claimbtn{min-width:0;white-space:normal;line-height:1.35}
+.examunit{flex-wrap:nowrap}
+.examunitname{min-width:0;white-space:nowrap}
+.examunitbar{min-width:24px}
+.examunit b{white-space:nowrap}
+.unitpracticebtn{flex:none}
+@media(max-width:900px){
+ #endModal.examend #endSub{font-size:13px!important;line-height:1.4}
+ #endModal.examend .mobiletabs button{min-height:42px;padding:7px}
+ #endModal.examend .endbox .qbtns{flex-wrap:nowrap;gap:6px;margin-top:6px;padding:0}
+ #endModal.examend .endbox .qbtns button{flex:1;min-width:0;font-size:13px!important;
+  padding:6px 2px;min-height:44px;line-height:1.3}
+ .examhead{flex-wrap:nowrap;justify-content:flex-start}
+ .examhead>div:last-child{flex:1;min-width:0}
+ .examreptabs button{min-height:42px}
+ .examwrongcard{font-size:13.5px;line-height:1.5;padding:8px 11px}
+ .examunit{font-size:13px;gap:6px}
+ .unitpracticebtn{font-size:12.5px;padding:6px 10px;min-height:36px}
+ /* M1 手機獎勵頁籤：掉寶（左欄）與獎勵（右欄）上下分段都看得到，戰報卡讓位成績單 */
+ #endModal.examend[data-etab="reward"] .endcols{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+ #endModal.examend[data-etab="reward"] .endleft{display:flex}
+ #endModal.examend #endReportCard{display:none}
+}
 </style>
 </head>
 <body>
@@ -11623,6 +11696,12 @@ function showEndInner(){
   :towerMode?"🏯 再爬一次試煉塔！":challengeMode?"再挑戰每日挑戰！":revengeMode?"再戰復仇怪！":L?("重玩第 "+(L.idx+1)+" 關"):"再玩一次";
  if(revengeMode&&(progress.wrongBook||[]).length===0)
   $("againBtn").textContent="🎉 錯題全清！";
+ var em=$("endModal");em.classList.toggle("examend",!!examMode); /* v220 */
+ em.dataset.etab="report";
+ var etbs=em.querySelectorAll(".mobiletabs button");
+ if(etbs.length){etbs[0].textContent=examMode?"📝 成績單":"📋 戰報";
+  etbs[0].classList.add("on");if(etbs[1])etbs[1].classList.remove("on");}
+ examRepTab="units";examUnitPage=0;examWrongPage=0;
  $("examReport").innerHTML=examMode?examReportHTML():"";
  if(examMode)bindExamReportButtons();
  $("wrongBox").classList.add("hidden"); $("wrongBox").innerHTML="";
@@ -14435,6 +14514,62 @@ function examUnitRows(){
  return order.sort(function(a,b){
   return (a.first+a.second*0.5)/a.asked-(b.first+b.second*0.5)/b.asked;});
 }
+var examRepTab="units",examUnitPage=0,examWrongPage=0;
+var examUnitCards=[],examWrongCards=[],examHistHTML="";
+function examPageSize(kind){
+ var w=window.innerWidth,h=window.innerHeight;
+ if(kind==="units")return w>900?(h>=900?16:(h>=820?12:10)):(h>=800?6:3);
+ return w>900?(h>=900?6:4):(h>=800?2:1);
+}
+function examPagerHTML(kind,page,pages){
+ if(pages<=1)return "";
+ return '<div class="exampager"><button type="button" data-exampage="'
+  +kind+':-1"'+(page===0?" disabled":"")+'>◀ 上一頁</button><span>第 '
+  +(page+1)+" / "+pages+' 頁</span><button type="button" data-exampage="'
+  +kind+':1"'+(page>=pages-1?" disabled":"")+'>下一頁 ▶</button></div>';
+}
+function renderExamPane(){
+ var pane=$("examPane");if(!pane)return;
+ if(examRepTab==="units"){
+  var per=examPageSize("units");
+  var pages=Math.max(1,Math.ceil(examUnitCards.length/per));
+  if(examUnitPage>=pages)examUnitPage=pages-1;
+  pane.innerHTML='<div class="examunitgrid">'
+   +examUnitCards.slice(examUnitPage*per,(examUnitPage+1)*per).join("")
+   +"</div>"+examPagerHTML("units",examUnitPage,pages);
+ }else if(examRepTab==="wrong"){
+  var per2=examPageSize("wrong");
+  var pages2=Math.max(1,Math.ceil(examWrongCards.length/per2));
+  if(examWrongPage>=pages2)examWrongPage=pages2-1;
+  pane.innerHTML=examWrongCards.length
+   ?'<div class="examwronggrid">'
+    +examWrongCards.slice(examWrongPage*per2,(examWrongPage+1)*per2).join("")
+    +"</div>"+examPagerHTML("wrong",examWrongPage,pages2)
+   :'<h3>🌟 全部第一次就答對，沒有錯題，超級厲害！</h3>';
+ }else{
+  pane.innerHTML=examHistHTML
+   ||"<h3>🗂 還沒有之前的成績，這次是第一筆！</h3>";
+ }
+ Array.prototype.forEach.call(
+  pane.querySelectorAll("[data-exampage]"),function(b){
+   b.addEventListener("click",function(){
+    var parts=b.getAttribute("data-exampage").split(":");
+    if(parts[0]==="units")examUnitPage+=+parts[1];
+    else examWrongPage+=+parts[1];
+    sfx("click");renderExamPane();bindExamUnitButtons();
+   });});
+ bindExamUnitButtons();
+}
+function bindExamUnitButtons(){
+ Array.prototype.forEach.call(
+  document.querySelectorAll("[data-examunit]"),function(b){
+   if(b.dataset.exambound)return;b.dataset.exambound="1";
+   b.addEventListener("click",function(){
+    var parts=b.getAttribute("data-examunit").split("|");
+    $("endModal").classList.remove("open");examMode=false;eventMode=false;
+    selectUnitPractice(examRun?examRun.grade:examSel.grade,parts[0],parts[1],true);
+   });});
+}
 function examReportHTML(){
  if(!examRun)return "";
  var score=examRun.score!==undefined?examRun.score
@@ -14450,7 +14585,8 @@ function examReportHTML(){
      :d===0?"和上次一樣穩，繼續保持！💪"
      :"差 "+(-d)+" 分，沒關係，看完錯題解說，下次一定更好！🌱");}
  else cmp="這是你第一次用這個設定衝刺，成績已保存，下次就能和自己比較了！";
- var rows=examUnitRows().map(function(r){
+ var unitRows=examUnitRows();
+ examUnitCards=unitRows.map(function(r){
   var rate=Math.round((r.first+r.second*0.5)/r.asked*100);
   var weak=rate<60;
   return '<div class="examunit"><span class="examunitname" style="color:'
@@ -14459,44 +14595,59 @@ function examReportHTML(){
    +SUBJ[r.subj].color+'"></i></span>'
    +"<b>"+r.first+" / "+r.asked+" 題・"+rate+"%</b>"
    +(weak?'<button class="unitpracticebtn" data-examunit="'
-     +esc(r.subj+"|"+r.unit)+'">🎯 練習這個單元</button>':"")
-   +"</div>";}).join("");
+     +esc(r.subj+"|"+r.unit)+'">🎯 練習</button>':"")
+   +"</div>";});
  var wrongs=examRun.answers.filter(function(a){return a.result!=="first";});
- var wrongHTML=wrongs.length
-  ?'<h3>📒 這次的錯題（已收進錯題本，待複習 '
-   +(progress.wrongBook||[]).length+" 題）</h3>"
-   +wrongs.map(function(a){
-     return "・<b>"+SUBJ[a.subj].name+"・"+esc(a.unit)+"</b> "+esc(a.q)
-      +"<br>　正確答案：<b>"+esc(a.answer)+"</b>。"+esc(a.explain)
-      +(a.result==="second"?"（第二次答對，拿到一半分數）":"");}).join("<br>")
-   +'<div class="examactbtns"><button class="claimbtn" id="examRevengeBtn">'
-   +"📒 一鍵復仇挑戰（打錯題復仇怪）</button></div>"
-  :"<h3>🌟 全部第一次就答對，沒有錯題，超級厲害！</h3>";
+ examWrongCards=wrongs.map(function(a){
+  return '<div class="examwrongcard"><b style="color:'+SUBJ[a.subj].color+'">'
+   +SUBJ[a.subj].name+"・"+esc(a.unit)+"</b> "+esc(a.q)
+   +"<br>正確答案：<b>"+esc(a.answer)+"</b>。"+esc(a.explain)
+   +(a.result==="second"?"（第二次答對，拿到一半分數）":"")+"</div>";});
  var hist=(progress.examHistory||[]).slice(-5).reverse();
- var histHTML=hist.length
-  ?'<h3>🗂 最近成績（共 '+(progress.examHistory||[]).length+" 次）</h3>"
+ examHistHTML=hist.length
+  ?"<h3>🗂 最近成績（共 "+(progress.examHistory||[]).length+" 次）</h3>"
    +hist.map(function(h){
      var dt=new Date(h.at);
      return '<div class="examhistrow"><span>'+(dt.getMonth()+1)+"/"+dt.getDate()
       +"・"+GRADE_LABEL[h.grade]+examSubjName(h.subj)+"・"+h.count+" 題"
       +(h.completed?"":"（未完成）")+'</span><b>'+h.score+" 分</b></div>";}).join("")
   :"";
- return '<div class="examreport"><div class="examscore">'+score
-  +'<small> 分</small></div><div class="examgrade">'+examGradeLabel(score)
+ /* v220 弱點/復仇鈕釘底恆可見：最弱單元（答對率<60% 中最低者）+ 一鍵復仇 */
+ var weakest=null;
+ unitRows.forEach(function(r){
+  var rate=(r.first+r.second*0.5)/r.asked;
+  if(rate<0.6&&(!weakest||rate<weakest.rate))
+   weakest={subj:r.subj,unit:r.unit,rate:rate};});
+ var actHTML=(weakest||wrongs.length)
+  ?'<div class="examactbar">'
+   +(weakest?'<button class="claimbtn" data-examunit="'
+     +esc(weakest.subj+"|"+weakest.unit)+'">🎯 弱單元：'
+     +SUBJ[weakest.subj].name+"・"+esc(weakest.unit)+"</button>":"")
+   +(wrongs.length?'<button class="claimbtn" id="examRevengeBtn">'
+     +"📒 復仇挑戰</button>":"")
+   +"</div>":"";
+ return '<div class="examreport"><div class="examhead"><div class="examscore">'+score
+  +'<small> 分</small></div><div><div class="examgrade">'+examGradeLabel(score)
   +"・答對 "+first+" 題、答錯（已收錯題本）"+fail
-  +" 題（答錯不扣分，看懂詳解下次就能對！）</div>"
-  +'<div class="examcmp">'+cmp+"</div>"
-  +"<h3>📊 各單元答對率（弱的排前面）</h3>"+rows
-  +wrongHTML+histHTML+"</div>";
+  +" 題</div>"
+  +'<div class="examcmp">'+cmp+"</div></div></div>"
+  +'<div class="examreptabs">'
+  +'<button type="button" data-examtab="units" class="on">📊 各單元答對率</button>'
+  +'<button type="button" data-examtab="wrong">📒 錯題解說（'+wrongs.length+'）</button>'
+  +'<button type="button" data-examtab="hist">🗂 最近成績</button></div>'
+  +'<div id="examPane"></div>'+actHTML+"</div>";
 }
 function bindExamReportButtons(){
  Array.prototype.forEach.call(
-  document.querySelectorAll("[data-examunit]"),function(b){
+  document.querySelectorAll("[data-examtab]"),function(b){
    b.addEventListener("click",function(){
-    var parts=b.getAttribute("data-examunit").split("|");
-    $("endModal").classList.remove("open");examMode=false;eventMode=false;
-    selectUnitPractice(examRun?examRun.grade:examSel.grade,parts[0],parts[1],true);
+    examRepTab=b.getAttribute("data-examtab");sfx("click");
+    Array.prototype.forEach.call(
+     document.querySelectorAll("[data-examtab]"),function(x){
+      x.classList.toggle("on",x===b);});
+    renderExamPane();
    });});
+ renderExamPane();
  var rb=$("examRevengeBtn");
  if(rb)rb.addEventListener("click",function(){
   $("endModal").classList.remove("open");examMode=false;eventMode=false;
@@ -14507,6 +14658,9 @@ function bindExamReportButtons(){
   window.scrollTo({top:0,behavior:"smooth"});
  });
 }
+window.addEventListener("resize",function(){ /* v220 開著成績單縮放/旋轉重算每頁筆數 */
+ var m=$("endModal");
+ if(m&&m.classList.contains("open")&&m.classList.contains("examend"))renderExamPane();});
 function selectExam(enter,resume){
  ensureExamSel();saveProgress();
  if(enter){
