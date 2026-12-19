@@ -1853,6 +1853,22 @@ body.in-battle .layout{display:grid}
 #modesBody .chipbtn,#modesBody .unitbtn,#modesBody .exambtn{
  padding:4px 10px;min-height:32px}
 #modesBody .claimbtn{min-height:38px!important;margin-top:4px}
+/* v223 挑戰卡關鍵數字一行（舊 .modesgrid small{display:none} 曾把經驗/次數全藏起來） */
+#modesBody .keyline{font-size:19px;font-weight:900;line-height:1.55;text-align:center}
+#modesBody[data-tab="1"] .chalcard,#modesBody[data-tab="1"] .towercard,
+#modesBody[data-tab="1"] .rushcard,#modesBody[data-tab="1"] .mirrorcard{
+ justify-content:space-evenly;padding:14px 20px}
+#modesBody[data-tab="1"] .chalcard b,#modesBody[data-tab="1"] .towercard b,
+#modesBody[data-tab="1"] .rushcard b,#modesBody[data-tab="1"] .mirrorcard b{
+ font-size:24px;text-align:center}
+#modesBody[data-tab="1"] .claimbtn{min-height:56px!important;font-size:19px!important}
+@media(max-width:900px){#modesBody .keyline{font-size:14px;line-height:1.4}
+#modesBody[data-tab="1"] .chalcard,#modesBody[data-tab="1"] .towercard,
+#modesBody[data-tab="1"] .rushcard,#modesBody[data-tab="1"] .mirrorcard{
+ padding:6px 10px;gap:3px}
+#modesBody[data-tab="1"] .chalcard b,#modesBody[data-tab="1"] .towercard b,
+#modesBody[data-tab="1"] .rushcard b,#modesBody[data-tab="1"] .mirrorcard b{font-size:18px}
+#modesBody[data-tab="1"] .claimbtn{min-height:42px!important;font-size:15px!important}}
 #modesBody>.sect{display:flex;flex-direction:column}
 #modesBody #seasonCard{flex:1;min-height:0}
 #modesBody .seasoncard{padding:8px 10px}
@@ -5915,6 +5931,9 @@ function effectiveExp(amount){
 }
 function challengeExpPreview(){ /* v222 每日挑戰 +60 預覽含難度/圖圖倍率，與入帳一致 */
  return Math.max(1,Math.round(60*diffOf().exp*(selectedPet().id==="soc"?1.15:1)));}
+function modeExpPreview(base){ /* v223 挑戰卡經驗預覽：同結算公式（總量固定平分＋難度/圖圖倍率），不含精英/連勝等額外加成 */
+ var per=Math.round(base*5/Math.max(1,teamHeroes().length));
+ return Math.max(1,Math.round(per*diffOf().exp*(selectedPet().id==="soc"?1.15:1)));}
 function gainExp(heroId,amount){
  amount=effectiveExp(amount);
  var rec=progress.heroes[heroId],h=heroById(heroId),ups=[];ups.expAmt=amount;
@@ -13611,11 +13630,9 @@ function renderChallenge(){
  var el=$("challengeCard");if(!el)return;
  var dc=ensureDailyChallenge(),r=CHALLENGE_RULES[dc.rule];
  el.innerHTML='<div class="chalcard"><b>📅 每日挑戰・'+r.icon+" "+r.name+'</b>'
-  +'<small>'+r.desc(dc.subj)+'</small>'
-  +'<small>'+(dc.claimed?"✅ 今天已打贏，獎勵已領。還可以再挑戰練手，明天換新挑戰！"
-     :dc.attempts?"已挑戰 "+dc.attempts+" 次，打贏領上場全隊各 +"+challengeExpPreview()+" 經驗。沒打贏也沒關係，明天換新的。"
-     :"打贏領上場全隊各 +"+challengeExpPreview()+" 經驗（今天第一次打贏）。沒打也沒關係，明天換新的，不會扣東西。")
-  +'</small>'
+  +'<div class="keyline">'+(dc.claimed?"✅ 今日已打贏・獎勵已領・可再挑戰練手"
+     :"今日已挑戰 "+(dc.attempts|0)+" 次・首勝額外全隊各 +"+challengeExpPreview()+" 經驗")
+  +'</div>'
   +'<button class="claimbtn" id="challengeBtn">'
   +(challengeMode?"📅 每日挑戰已選好・點我去佈陣開戰":dc.claimed?"再挑戰一次（練手）":"挑戰今天的每日挑戰")
   +'</button></div>';
@@ -14026,8 +14043,7 @@ function towerSpecs(wave){
 function renderTowerCard(){
  var el=$("towerCard");if(!el)return;
  el.innerHTML='<div class="towercard"><b>🏯 無盡試煉塔</b>'
-  +'<small>一波接一波爬塔，敵人逐波變強、每 5 波守關魔王；波間小回復並三選一增益，'
-  +'隨時可收工領經驗，失敗不懲罰。最高紀錄：通過 <b>'+(progress.towerBest||0)+' 波</b>。</small>'
+  +'<div class="keyline">最高紀錄 '+(progress.towerBest||0)+' 波・每 5 波魔王・通過 10 波全隊各 +'+modeExpPreview(80)+' 經驗起</div>'
   +'<button class="claimbtn" id="towerBtn">'
   +(towerMode?"🏯 試煉塔已選好・點我去佈陣開戰":"挑戰無盡試煉塔")
   +'</button></div>';
@@ -14177,10 +14193,9 @@ function bossRushSpecs(idx){
 function renderBossRushCard(){
  var el=$("bossRushCard");if(!el)return;
  el.innerHTML='<div class="rushcard"><b>👑 魔王連戰</b>'
-  +'<small>連續挑戰 6 位魔王（墨汁大王 → 數字巨人 → 字母船長 → 葉子博士 → 石頭鎮長 → 混沌學魔・終焉），'
-  +'每打倒一位全隊小回復，可以中途收工依擊敗數領經驗，失敗不懲罰。'
-  +'最佳成績：連續擊敗 <b>'+(progress.bossRushBest||0)+' / 6 位</b>'
-  +(progress.bossRushWins?'・全破 '+progress.bossRushWins+' 次':'')+'。</small>'
+  +'<div class="keyline">連戰 6 位魔王・最佳 '+(progress.bossRushBest||0)+' / 6 位'
+  +(progress.bossRushWins?'・全破 '+progress.bossRushWins+' 次':'')
+  +'・全破全隊各 +'+modeExpPreview(123)+' 經驗起</div>'
   +'<button class="claimbtn" id="bossRushBtn">'
   +(bossRushMode?"👑 魔王連戰佈陣中":"挑戰魔王連戰（6 位魔王）")
   +'</button></div>';
@@ -14285,9 +14300,7 @@ function mirrorSpecs(){
 function renderMirrorCard(){
  var el=$("mirrorCard");if(!el)return;
  el.innerHTML='<div class="mirrorcard"><b>🪞 鏡像競技場</b>'
-  +'<small>對戰你目前編隊的鏡像隊伍：同英雄、同屬性、同等級、站位左右鏡像。'
-  +'鏡像也會聚氣施放弱化版必殺技（約 55% 威力），你答對題目放出 100% 威力必殺就是勝負關鍵！'
-  +'打贏領全隊經驗（依難度倍率）。累積打贏鏡像 <b>'+(progress.mirrorWins||0)+' 次</b>。</small>'
+  +'<div class="keyline">打贏全隊各 +'+modeExpPreview(45)+' 經驗起・累積打贏 '+(progress.mirrorWins||0)+' 次・鏡像必殺約 55% 威力</div>'
   +'<button class="claimbtn" id="mirrorBtn">'
   +(mirrorMode?"🪞 鏡像競技場佈陣中":"🪞 挑戰鏡像競技場")
   +'</button></div>';
@@ -16263,6 +16276,7 @@ function showView(v){
  if(hb)hb.classList.toggle("hidden",v==="home"||v==="battle");
  if(phase==="prep"&&VIEW_LABEL[v])$("phaseLabel").textContent=VIEW_LABEL[v];
  if(v==="home")renderHome();
+ if(v==="modes"){renderChallenge();renderTowerCard();renderBossRushCard();renderMirrorCard();} /* v223 預覽含寵物/難度倍率，進頁重繪 */
  if(v==="gear")renderGear();
  if(v==="claim")renderClaim();
  requestAnimationFrame(fitCanvas);
