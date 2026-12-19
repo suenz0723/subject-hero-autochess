@@ -5255,7 +5255,7 @@ function loadProgress(){
         var v=x.fam[id];
         if(CARD_BY_ID[id]&&(v===0||v===1||v===2))out.fam[id]=v;});
       if(x.claimed&&typeof x.claimed==="object")
-       ["cn","math","eng","nat","soc","all"].forEach(function(k){
+       ["cn","math","eng","nat","soc","all","cn30","math30","eng30","nat30","soc30","all150"].forEach(function(k){ /* v208 新版集滿鍵名也要保留，否則重整可重領 */
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
@@ -5433,8 +5433,8 @@ function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function wrongIdOf(subj,q){return subj+"|"+q;}
 function wrongEntry(id){
  return (progress.wrongBook||[]).filter(function(w){return w.id===id;})[0]||null;}
-function wrongDue(w){
- return (progress.doneBattles|0)>=(w.dueBattle||0)||Date.now()>=(w.dueAt||0);}
+function wrongDue(w){ /* v208 dueAt 缺失(0)不可恆真，否則 dueBattle 間隔失效 */
+ return (progress.doneBattles|0)>=(w.dueBattle||0)||(w.dueAt>0&&Date.now()>=w.dueAt);}
 function recordWrong(subj,raw){
  /* raw: {q,o,a,h,e} 或 qData 形狀 {q,opts...} 統一存題庫原始形狀 */
  var id=wrongIdOf(subj,raw.q),w=wrongEntry(id),now=Date.now();
@@ -7386,7 +7386,7 @@ function fmtDate(ts){
 var wrongPage=0;
 function renderWrongBook(){
  var book=progress.wrongBook||[];
- $("wrongCountChip").textContent="待複習 "+book.length+" 題";
+ $("wrongCountChip").textContent="待複習 "+book.filter(wrongDue).length+" 題"; /* v208 到期才算待複習 */
  renderWrongBadge();
  var filters=[["all","全部"]].concat(Object.keys(SUBJ).map(function(k){
   return [k,SUBJ[k].name];}));
@@ -7442,12 +7442,16 @@ function renderWrongBook(){
    b.addEventListener("click",function(){
     wrongPage+=+b.getAttribute("data-wp");sfx("click");renderWrongBook();});});
  }
- var rb=$("revengeBtn");
- rb.disabled=!book.length;
- rb.textContent=book.length
-  ?"⚔ 復仇挑戰！（"+Math.min(5,book.length)+" 隻復仇怪）"
-  :"🎉 沒有錯題，不用復仇！";
- rb.style.opacity=book.length?"":"0.55";
+ var rb=$("revengeBtn"); /* v208 只算到期錯題：間隔中進去只會打一般題、無雙倍獎勵 */
+ var dueN=book.filter(wrongDue).length;
+ var waitN=book.length?Math.max(1,Math.min.apply(null,book.map(function(w){
+  return Math.max(0,(w.dueBattle||0)-(progress.doneBattles|0));}))):0;
+ rb.disabled=!dueN;
+ rb.textContent=dueN
+  ?"⚔ 復仇挑戰！（"+Math.min(5,dueN)+" 隻復仇怪）"
+  :(book.length?"⏳ 錯題間隔中・再打完 "+waitN+" 場或明天再來"
+   :"🎉 沒有錯題，不用復仇！");
+ rb.style.opacity=dueN?"":"0.55";
 }
 $("wrongBtn").addEventListener("click",function(){
  ensureAudio();
@@ -11146,7 +11150,7 @@ function showEndInner(){
    +SUBJ[k].name+" "+stats[k].firstRight+"/"+stats[k].asked+"</span>";
  }).join("");
  var L=(revengeMode||challengeMode||towerMode||bossRushMode||mirrorMode||unitMode||examMode||eventMode)?null:curLevel();
- var canNext=eventMode?(endResult==="win"&&eventStage<2):(endResult==="win"&&L&&L.idx+1<25);
+ var canNext=eventMode?(endResult==="win"&&eventStage<2):(endResult==="win"&&L&&L.idx+1<LEVELS.length); /* v208 兩章50關 */
  $("nextBtn").classList.toggle("hidden",!canNext);
  if(canNext)$("nextBtn").textContent=eventMode
   ?"下一活動關・"+seasonEvent().stages[eventStage+1]+" ▶"
@@ -12266,7 +12270,7 @@ $("nextBtn").addEventListener("click",function(){
   $("endModal").classList.remove("open");resetToPrep();
   if(!blessingPicked()){toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
   startBattle();return;}
- var L=curLevel();if(!L||L.idx+1>=25)return;
+ var L=curLevel();if(!L||L.idx+1>=LEVELS.length)return; /* v208 */
  $("endModal").classList.remove("open");
  selectLevel(L.idx+1);
  if(!blessingPicked()){toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
@@ -15328,6 +15332,7 @@ function guideWeakSubj(){
 }
 function guideToday(){
  var book=(progress.wrongBook||[]).length;
+ var dueN=(progress.wrongBook||[]).filter(wrongDue).length; /* v208 */
  var d=ensureDaily(),c=d.counters;
  var claimable=d.missions.map(dailyById).filter(function(m){
   return m&&!d.claimed[m.id]&&m.val(c)>=m.goal;});
@@ -15354,8 +15359,8 @@ function guideToday(){
   return{title:"🛂 學習護照有 "+passReady+" 個章可以蓋！",
    desc:"蓋章領全隊 +10 經驗，章會一週一頁收集起來。"+status,
    btn:"🛂 去蓋護照章",act:"scroll:passportCard"};
- if(book>=3)
-  return{title:"📒 錯題本有 "+book+" 題，來一場復仇挑戰！",
+ if(dueN>=3)
+  return{title:"📒 錯題本有 "+dueN+" 題到期，來一場復仇挑戰！",
    desc:"答對復仇題有雙倍傷害與雙倍經驗，連對 2 次錯題就移出。"+status,
    btn:"⚔ 開啟錯題本・復仇挑戰",act:"wrong"};
  if(open.length)
