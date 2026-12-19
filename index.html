@@ -2739,6 +2739,9 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
   <div class="filterrow">
    <button class="fbtn on" data-repscope="today">今日</button>
    <button class="fbtn" data-repscope="total">累計</button>
+   <span style="flex:1"></span>
+   <button class="fbtn on" data-reptab="main">📊 總覽</button>
+   <button class="fbtn" data-reptab="detail">🎯 題型與單元</button>
   </div>
   <div class="repexport">
    <b>📤 匯出家長報告</b>
@@ -13157,7 +13160,11 @@ function updateRosterBars(){
 function loop(ts){
  var dt=Math.min(0.1,lastTs?(ts-lastTs)/1000:0.016);lastTs=ts;
  if(hitstopT>0&&!reduceMotionOn()){hitstopT-=dt;dt*=0.10;}
- update(dt);drawBoard();
+ update(dt);
+ /* v241 非戰場頁 canvas display:none,不白耗 CPU 重繪;答題彈窗 appView=battle 照畫 */
+ var boardVisible=(typeof appView==="undefined"||appView==="prep"||appView==="battle")
+  &&!(phase==="prep"&&window.innerWidth<=900&&document.body.dataset.preptab==="panel");
+ if(boardVisible)drawBoard();
  requestAnimationFrame(loop);
 }
 
@@ -13357,7 +13364,7 @@ function fmtPlayTime(sec){
  if(m<60)return m+" 分 "+(sec%60)+" 秒";
  return Math.floor(m/60)+" 小時 "+(m%60)+" 分";
 }
-var reportScope="today";
+var reportScope="today",reportTab="main"; /* v241 家長報告分頁籤一屏 */
 var STUDY_TIPS={cn:"陪讀短文、圈出不懂的字詞，再用自己的話說一次故事。",
  math:"用生活情境練習：買東西算錢、分食物看分數，先說想法再計算。",
  eng:"每天唸 5 個單字並造句，聽讀跟著唸，不用背得很辛苦。",
@@ -13390,7 +13397,7 @@ function renderReport(){
   +'<div><b>🪞 '+(progress.mirrorWins||0)+' 次</b><span>鏡像競技場打贏次數</span></div>'
   +learnRankCellHTML() /* v240 學習段位+本週日曆,原 learnRank/learnWeekHTML 從未顯示 */
   +'</div>';
- html+='<div class="rewardsect"><h3>各科表現與熟練度</h3>'
+ var secSubj='<div class="rewardsect"><h3>各科表現與熟練度</h3>'
   +Object.keys(SUBJ).map(function(k){
    var v=b.bySubj[k],rr=v.asked?Math.round(v.firstRight/v.asked*100):null;
    var mt=masteryTitle(k);
@@ -13409,7 +13416,7 @@ function renderReport(){
    +'<small>第一次答對 '+v.firstRight+' / '+v.asked+' 題</small></span>'
    +'<span><span class="rbar"><i style="width:'+(rr||0)+'%;background:#7a9e43"></i></span></span>'
    +'<b>'+(rr===null?"—":rr+"%")+'</b></div>';}).join("");
- html+='<div class="rewardsect"><h3>🧩 題型表現</h3>'+typeRows
+ var secType='<div class="rewardsect"><h3>🧩 題型表現</h3>'+typeRows
   +'<div class="rewardnote">題目共有六種題型：選擇題、是非題（威力略低）、填空選詞、排序題、配對題、看圖情境題，答錯不懲罰、沒有倒數，錯題會自動間隔複習。</div></div>';
  /* 弱科建議：答題夠多時看答對率，否則看錯題本 */
  var weak=null,weakRate=101;
@@ -13421,7 +13428,7 @@ function renderReport(){
   var cnt={};(progress.wrongBook||[]).forEach(function(w){cnt[w.subj]=(cnt[w.subj]||0)+1;});
   weak=Object.keys(cnt).sort(function(a,c){return cnt[c]-cnt[a];})[0];
  }
- html+='<div class="rewardsect"><h3>💡 弱科建議</h3><div class="rewardnote">'
+ var secWeak='<div class="rewardsect"><h3>💡 弱科建議</h3><div class="rewardnote">'
   +(weak?("目前比較需要加強的是 <b>"+SUBJ[weak].name+"</b>"
      +(weakRate<=100?"（第一次答對率 "+Math.round(weakRate)+"%）":"（錯題待複習最多）")
      +"。建議："+STUDY_TIPS[weak]+"遊戲裡可以多派"+SUBJ[weak].name
@@ -13436,7 +13443,7 @@ function renderReport(){
   .filter(function(x){return SUBJ[x.subj]&&[3,4,5,6].indexOf(x.grade)>=0&&x.asked>=2;})
   .sort(function(a,c){return (a.firstRight/a.asked)-(c.firstRight/c.asked)||c.asked-a.asked;})
   .slice(0,6);
- html+='<div class="rewardsect"><h3>🎯 單元弱點與專項練習</h3>'
+ var secUnit='<div class="rewardsect"><h3>🎯 單元弱點與專項練習</h3>'
   +(ustats.length?ustats.map(function(x){
      var rr=Math.round(x.firstRight/x.asked*100);
      return '<div class="reprow"><span><b style="color:'+SUBJ[x.subj].color+'">'
@@ -13456,7 +13463,7 @@ function renderReport(){
   var key2=(w.grade||3)+"|"+w.subj+"|"+(unitOf(w.unit)||"未分類");
   units[key2]=(units[key2]||0)+1;});
  var unitList=Object.keys(units).sort(function(a,c){return units[c]-units[a];}).slice(0,6);
- html+='<div class="rewardsect"><h3>📒 錯題單元分佈（待複習）</h3>'
+ var secWrong='<div class="rewardsect"><h3>📒 錯題單元分佈（待複習）</h3>'
   +(unitList.length?unitList.map(function(k){
      var pp=k.split("|"),g2=+pp[0],s2=pp[1],u2=pp.slice(2).join("|");
      return '<div class="reprow"><span><b>'+GRADE_LABEL[g2]+SUBJ[s2].name+"・"+esc(u2)+'</b></span>'
@@ -13466,7 +13473,10 @@ function renderReport(){
       +k+'">🎯 練這個單元</button></span></div>';}).join("")
     :'<div class="rewardnote">錯題本是空的，太棒了！答錯的題目會自動收進來間隔複習。</div>')
   +'</div>';
+ html=reportTab==="detail"?secType+secUnit+secWrong:html+secSubj+secWeak;
  $("reportBody").innerHTML=html;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-reptab]"),function(el){
+  el.classList.toggle("on",el.getAttribute("data-reptab")===reportTab);});
  Array.prototype.forEach.call($("reportBody").querySelectorAll("[data-unit-practice]"),function(el){
   el.addEventListener("click",function(){
    var pp=el.getAttribute("data-unit-practice").split("|");
@@ -13480,12 +13490,15 @@ function renderReport(){
 }
 $("reportBtn").addEventListener("click",function(){
  ensureAudio();if(phase!=="prep"){toast("戰鬥中先專心打完這一場，回佈陣再看家長報告！");return;}
- renderReport();$("reportModal").classList.add("open");sfx("click");});
+ reportTab="main";renderReport();$("reportModal").classList.add("open");sfx("click");});
 $("reportCloseBtn").addEventListener("click",function(){
  $("reportModal").classList.remove("open");sfx("click");});
 Array.prototype.forEach.call(document.querySelectorAll("[data-repscope]"),function(el){
  el.addEventListener("click",function(){
   reportScope=el.getAttribute("data-repscope");sfx("click");renderReport();});});
+Array.prototype.forEach.call(document.querySelectorAll("[data-reptab]"),function(el){
+ el.addEventListener("click",function(){
+  reportTab=el.getAttribute("data-reptab");sfx("click");renderReport();});});
 
 /* ============ 家長報告匯出（階段9第22輪）============
    文字版／圖片版／列印版面共用同一份彙整資料，數字保證一致。
