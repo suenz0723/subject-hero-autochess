@@ -1940,7 +1940,7 @@ body.in-battle .layout{display:grid}
  body[data-view="prep"][data-preptab="stage"]:not(.in-battle) aside.panel{display:none}
  body.in-battle #prepTabs{display:none}
  #prepTabs{display:none}
- body[data-view=\"prep\"]:not(.in-battle) #prepTabs{display:flex}
+ body[data-view="prep"]:not(.in-battle) #prepTabs{display:flex}
  #gradeModal .mobiletabs{grid-column:1/-1}
  .boardwrap{max-height:none}
  /* 收集/練習手機單欄不裁卡 */
@@ -1966,6 +1966,66 @@ body.in-battle .layout{display:grid}
  #endModal[data-etab="reward"] #examReport{display:none}
  .dexgrid{grid-template-columns:repeat(2,1fr)}
 }
+
+/* v206 一屏修正2：佈陣側欄高度預算＋小劇場分頁（不捲動、不裁切） */
+@media(min-width:901px){.layout{grid-template-columns:minmax(0,1fr) 312px}}
+aside.panel{padding:10px}
+#prepPanel{gap:6px}
+#prepPanel .prepquick{margin-bottom:0}
+#prepPanel .prepquick button{min-height:44px;padding:6px 2px;font-size:14.5px}
+#prepPanel .lvinfo{padding:7px 10px;margin-bottom:0}
+#prepPanel .lvinfo b{font-size:16.5px}
+#prepPanel .lvinfo .meta,#prepPanel .lvinfo .bossnote{font-size:12.5px;line-height:1.5}
+#bondHint,#prepPanel #teamPower{font-size:12.5px!important;line-height:1.45;margin-top:0!important}
+#prepPanel>button.cbtn{padding:6px 8px;font-size:13.5px;min-height:40px;line-height:1.35}
+#prepPanel .sect{padding:6px 10px}
+#prepPanel .prepsect summary{font-size:14px;padding:1px 0;line-height:1.45}
+#relicRow{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px!important;flex-wrap:nowrap}
+#relicRow .cbtn{padding:6px 2px;font-size:12.5px;line-height:1.35;min-height:48px}
+#relicRow .cbtn small{font-size:11px}
+#relicNote{font-size:12px!important}
+#tipList{font-size:12.5px;line-height:1.5;padding:7px 9px}
+#tipList div{margin:1px 0}
+#prepPanel .counter{padding:7px 8px;font-size:13px;line-height:1.9}
+#prepPanel .counter .c{padding:0 8px}
+#enemyRow{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#enemyRow>div{grid-column:1/-1}
+#enemyRow .echip{font-size:11.5px;padding:2px 6px;line-height:1.45;text-align:center;white-space:nowrap;overflow:hidden}
+#enemyRow .echip.elite,#enemyRow .echip.boss{grid-column:1/-1}
+#enemyRow .elitenote{font-size:12px;line-height:1.5;padding:5px 8px}
+@media(max-height:820px){
+ #prepPanel .prepquick button{min-height:40px}
+ #prepPanel .lvinfo .meta,#prepPanel .lvinfo .bossnote{font-size:12px;line-height:1.45}
+ #relicRow .cbtn{min-height:44px;padding:4px 2px}
+ #prepPanel .prepsect summary{font-size:13.5px}
+ #prepPanel .lvinfo b{font-size:15.5px}
+ #tipList{font-size:12px}
+ #enemyRow .echip{padding:1px 6px}
+ #enemyRow .elitenote{font-size:11.5px;padding:4px 8px}
+}
+/* 小劇場列壓縮：按鈕橫排，5 列＋分頁列一屏 */
+.theaterrow{padding:7px 10px;margin-bottom:7px;gap:10px}
+.theaterrow .tface{width:56px;height:56px}
+.theaterrow small{line-height:1.45}
+.theaterbtns{flex-direction:row;gap:6px}
+.theaterbtns .wearbtn{padding:5px 10px;font-size:12.5px;min-height:34px}
+@media(max-width:900px){
+ .theaterrow{grid-template-columns:52px 1fr;padding:7px 9px}
+ .theaterrow .tface{width:52px;height:52px}
+ .theaterbtns{grid-column:1/-1;flex-wrap:wrap}
+ #prepPanel .prepsect summary{padding:8px 0}
+}
+#enemyRow .echip{font-size:11px}
+#enemyRow .echip i{display:none}
+#enemyRow .elitenote{display:block!important}
+@media(max-height:820px){
+ #prepPanel .dropnote{display:none}
+ #prepPanel .lvinfo .meta:last-child{display:none}
+}
+body.a11y-font1 #relicRow .cbtn{font-size:14px}
+body.a11y-font2 #relicRow .cbtn{font-size:15px}
+body.a11y-touch #relicRow .cbtn,body.a11y-touch #prepPanel .prepquick button,
+body.a11y-touch #prepPanel>button.cbtn{min-height:52px}
 </style>
 </head>
 <body>
@@ -2122,12 +2182,12 @@ body.in-battle .layout{display:grid}
   <aside class="panel">
    <div id="prepPanel">
     <div class="prepquick"><button type="button" data-nav="team">👥 編隊</button><button type="button" id="prepMapBtn">🗺 關卡地圖</button><button type="button" id="prepGradeBtn">🎓 年級設定</button></div>
-    <div class="lvinfo" id="levelInfo"></div><div id="bondHint"></div><div id="teamPower" style="font-size:13px;font-weight:900;margin-top:4px"></div><button type="button" class="cbtn" onclick="autoFormation()">🧭 一鍵最佳站位（近戰前排・遠程後排）</button>
+    <div class="lvinfo" id="levelInfo"></div><div id="bondHint"></div><div id="teamPower" style="font-size:13px;font-weight:900;margin-top:4px"></div><button type="button" class="cbtn" onclick="autoFormation()">🧭 一鍵最佳站位（近戰前・遠程後）</button>
     <div class="sect"><h3>🌟 戰前祝福（三選一・只限下一場）</h3>
      <div id="relicRow" style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="cbtn" onclick="chooseRelic('atk')">⚔ 力量祝福<br><small>全隊攻擊 +8%</small></button>
-      <button type="button" class="cbtn" onclick="chooseRelic('hp')">❤ 生命祝福<br><small>全隊生命 +10%</small></button>
-      <button type="button" class="cbtn" onclick="chooseRelic('def')">🛡 守護祝福<br><small>全隊防禦 +4</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('atk')">⚔ 力量祝福<br><small>全隊攻擊+8%</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('hp')">❤ 生命祝福<br><small>全隊生命+10%</small></button>
+      <button type="button" class="cbtn" onclick="chooseRelic('def')">🛡 守護祝福<br><small>全隊防禦+4</small></button>
      </div><div id="relicNote" style="font-size:13px;font-weight:900;margin-top:4px"></div></div>
     <div id="guideCard"></div>
     <div class="herohead">
@@ -6491,7 +6551,6 @@ function renderBondPanel(){
  });
  if(specs.some(function(e){return e.kind==="healer";}))
   tips.push("🌸 敵方有治療小怪會補同伴，先集火打掉它！");
- tips.push("🛡 騎士/戰士會嘲諷吸怪，🌑 刺客會瞬閃切敵方後排。");
  if(specs.some(function(e){return e.kind==="assassin";}))
   tips.push("🐈‍⬛ 敵方刺客會繞去打後排，後排英雄血量要顧好。");
  specs.filter(function(e){return e.elite;}).forEach(function(e){
@@ -6518,8 +6577,18 @@ function renderBondPanel(){
  if(posTips.length)tips=tips.concat(posTips.slice(0,3));
  else tips.push("✅ 站位很好：前排擋敵、後排輸出與治療！");
  tips.push(team.length===5?"⭐ 五星連攜：五位英雄各第一次答對 1 題集滿，答錯不熄滅，集滿發動全螢幕連攜斬！":"⭐ 目前 "+team.length+" 人上場，經驗由上場者平分（五星連攜需要 5 人）。");
- tips.push(weatherTip);
- $("tipList").innerHTML=tips.slice(0,5).map(function(t){
+ /* v206 提示優先序：魔王/精英/特殊小怪/站位先，相剋複誦後 */
+ tips=tips.map(function(t,i){return{t:t,i:i};}).sort(function(a,b){
+  function pri(t){
+   if(t.indexOf("👑")===0)return 0;
+   if(t.indexOf("⭐ 精英")===0)return 1;
+   if(/^(🌸|📜|💧|🎯|🌫|🐈|🛡 鐵壁)/.test(t))return 2;
+   if(/^(🛡|🏹|🌿|✅)/.test(t))return 3;
+   if(t.indexOf("⚠")===0)return 4;
+   if(t.indexOf("⚔")===0)return 5;
+   return 6;}
+  return pri(a.t)-pri(b.t)||a.i-b.i;}).map(function(x){return x.t;});
+ $("tipList").innerHTML=tips.slice(0,window.innerHeight<820?2:3).map(function(t){
   return "<div>"+t+"</div>";}).join("");
 }
 function renderRoster(){
@@ -6630,6 +6699,12 @@ function autoFormation(){
  sfx("stamp");toast("🧭 已排好站位：近戰前排、遠程後排！");
 }
 function renderPrepPanel(){
+ /* v206 祝福已消耗（battleRelic 清空）時還原標題並重新展開，不留過期「已選」 */
+ if(!battleRelic){var rs0=document.querySelector("#prepPanel .prepsect summary");
+  if(rs0&&rs0.textContent.indexOf("已選")>=0){
+   rs0.textContent="🌟 戰前祝福（三選一・只限下一場）";
+   var rn=$("relicNote");if(rn)rn.textContent="";
+   var bd0=document.querySelector("#prepPanel .prepsect");if(bd0)bd0.open=true;}}
  var h=heroById(selectedId),p=prep[h.id],st=heroStats(h),s=SUBJ[h.subj];
  (function(){var el=$("teamPower");if(!el)return;
   var pw=teamHeroes().reduce(function(a,x){var t=heroStats(x);
@@ -6641,7 +6716,7 @@ function renderPrepPanel(){
    :L&&L.boss?"🎁 魔王關：勝利必掉裝備＋星輝碎片"
    :L&&!(progress.levels&&progress.levels.stars&&progress.levels.stars[currentLevel])?"🎁 首次通關必掉裝備！"
    :"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）";
-  el.innerHTML="⚔ 隊伍基礎戰力 "+pw+"<br>"+drop;})();
+  el.innerHTML="⚔ 隊伍基礎戰力 "+pw+'<span class="dropnote"><br>'+drop+"</span>";})();
  $("selPortrait").className="portrait";
  $("selPortrait").innerHTML=portraitHTML(h,true);
  $("selName").textContent=h.title+"・"+h.name;
@@ -6799,7 +6874,7 @@ function renderPrepPanel(){
   if(typeof renderReportHistory==="function")renderReportHistory();
   var specs=currentEnemySpecs();
   var eLv=Math.max(1,Math.round(avgLevel()));
-  $("enemyRow").innerHTML='<div style="width:100%;font-size:12.5px;font-weight:900;opacity:.8">'
+  $("enemyRow").innerHTML='<div style="font-size:12px;font-weight:900;opacity:.8;line-height:1.5">'
    +(eventMode?(seasonEvent().icon+" 季節活動「"+seasonEvent().name+"」第 "+(eventStage+1)+" 關敵方 "
        +specs.length+" 隻"+(eventStage===2?"・活動魔王 "+seasonEvent().bossIcon+seasonEvent().bossName+" 登場！":""))
      :bossRushMode?("魔王連戰第 1 位：👑 "+specs[0].name+"（"+SUBJ[specs[0].subj].name+"屬性，護盾用"+SUBJ[counterOf(specs[0].subj)].name+"破防）・之後還有 5 位魔王")
@@ -6814,24 +6889,22 @@ function renderPrepPanel(){
       :("敵方強度 Lv."+eLv+"（隨隊伍平均等級成長）"))+"</div>"
    +specs.map(function(e){
     var af=e.elite?ELITE_AFFIXES[e.elite]:null;
-    return '<span class="echip'+(af?" elite":"")+'"'
-     +(af?' title="精英詞綴「'+af.name+"」："+af.desc+"。"+af.tip+'"':"")
-     +'><i style="background:'+SUBJ[e.subj].color+'"></i>'
+    var nm=e.name.length>6?e.name.split("・").pop().replace("錯題復仇怪","復仇怪"):e.name;
+    return '<span class="echip'+(af?" elite":e.boss?" boss":"")+'" title="'
+     +e.name+"・"+SUBJ[e.subj].name+"屬性・射程"+e.range
+     +(af?"・精英詞綴「"+af.name+"」："+af.desc+"。"+af.tip:"")+'">'
+     +'<i style="background:'+SUBJ[e.subj].color+'"></i>'
      +(colorblindOn()?SUBJ[e.subj].icon+" ":"")
      +(e.boss?"👑 ":"")+(af?"⭐精英・"+af.icon+af.name+"・":"")
-     +e.name+"（"+SUBJ[e.subj].name+"屬性・射程"+e.range+"）</span>";
+     +nm+"・"+SUBJ[e.subj].name+(af?"・射程"+e.range:" "+e.range)+"</span>";
    }).join("")
    +(function(){
      var els=specs.filter(function(e){return e.elite;});
      if(!els.length)return "";
-     return '<div class="elitenote">⭐ 本場有 <b>'+els.length
-      +" 隻精英怪</b>（金色標籤）："
-      +els.map(function(e){var af=ELITE_AFFIXES[e.elite];
-        return af.icon+"<b>"+af.name+"</b>「"+e.name+"」——"+af.desc
-         +"。"+af.tip;}).join("；")
-      +"。擊敗精英每隻額外全隊經驗 +12（依難度倍率）！</div>";})()
-   +'<div style="width:100%;font-size:12px;font-weight:700;opacity:.8;line-height:1.6">'
-   +"先集火治療與召喚小怪，刺客會繞去打後排！</div>";
+     return '<div class="elitenote">⭐ 精英怪 <b>'+els.length
+      +" 隻</b>（金標）・擊敗額外經驗 +12</div>";})()
+   +'<div style="font-size:12px;font-weight:700;opacity:.8;line-height:1.5">'
+   +"數字是射程・先集火治療與召喚，刺客繞後排！</div>";
 }
 $("counterBox").innerHTML=counterHTML();
 
@@ -10823,7 +10896,8 @@ function chooseRelic(kind){
  battleRelic=kind;sfx("stamp");
  var names={atk:"⚔ 力量祝福（全隊攻擊 +8%）",hp:"❤ 生命祝福（全隊生命 +10%）",def:"🛡 守護祝福（全隊防禦 +4）"};
  var el=$("relicNote");if(el)el.textContent="已選："+names[kind]+"，下一場生效";
- var rs=document.querySelector("#prepPanel .prepsect summary");if(rs)rs.textContent="🌟 戰前祝福：已選"+names[kind].split("（")[0].slice(2);
+ var rs=document.querySelector("#prepPanel .prepsect summary");if(rs)rs.textContent="🌟 戰前祝福：已選"+names[kind].split("（")[0].replace(/^\S+\s/,"");
+ var bd=document.querySelector("#prepPanel .prepsect");if(bd)bd.open=false; /* v206 選後收合 */
  toast("🌟 "+names[kind]);
 }
 function chooseLevelBuff(kind){
@@ -15416,12 +15490,12 @@ function showView(v){
    if(n!==h)det.appendChild(n);});
   sec.innerHTML="";sec.appendChild(det);dets.push(det);
  });
- /* v205 祝福預設展開且豁免手風琴；其餘三區開一關其他，避免擠出裁切 */
+ /* v206 祝福預設展開；四區手風琴互斥，展開任一區其餘收合，高度不擠出裁切 */
  if(dets[0])dets[0].open=true;
- dets.slice(1).forEach(function(det){
+ dets.forEach(function(det){
   det.addEventListener("toggle",function(){
    if(!det.open)return;
-   dets.slice(1).forEach(function(o){if(o!==det)o.open=false;});
+   dets.forEach(function(o){if(o!==det)o.open=false;});
   });});
 })();
 
@@ -15590,23 +15664,25 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   Array.prototype.forEach.call(body.querySelectorAll(".dexgrid,.kgrid"),function(g){
    Array.prototype.forEach.call(g.children,function(c){items.push(c);});});
   Array.prototype.forEach.call(body.querySelectorAll(
-   ":scope > .achrow,:scope > .theaterrow,:scope > .bondrow,:scope > .achcat"),function(c){
+   ":scope > .achrow,:scope > .bondrow,:scope > .achcat,.theaterrow,.storyrow"),function(c){
    items.push(c);});
-  var storyWrap=body.querySelector(":scope > div:last-child");
-  if(storyWrap&&storyWrap.querySelector(".storyrow"))
-   Array.prototype.forEach.call(storyWrap.children,function(c){items.push(c);});
   return items;
  }
  function dexPageSize(body){
   var w=window.innerWidth,h=window.innerHeight;
   if(body.querySelector(".kgrid"))return w<=900?2:(h<820?3:6);
-  if(body.querySelector(".dexgrid"))return w<=900?4:(w<=1000?6:((h<820||body.querySelector('.bondrow'))?10:15));
-  if(body.querySelector(".theaterrow"))return w<=900?4:5;
+  if(body.querySelector(".dexgrid"))return w<=900?4:(h<820?5:(w<=1000?6:(body.querySelector('.bondrow')?10:15)));
+  if(body.querySelector(".theaterrow"))return w<=900?2:((w<1200||h<820)?4:5); /* v206 */
+  if(body.querySelector(".storyrow"))return w<=900?4:(h<820?6:8);
   return (h<820||w<=900)?6:8;
  }
  function dexPaginate(){
   var body=document.getElementById("dexBody");if(!body)return;
-  var key=(typeof dexTab!=="undefined"?dexTab:"")+"|"+body.children.length;
+  var key=(typeof dexTab!=="undefined"?dexTab:"")+"|"
+   +(typeof cardFilter!=="undefined"?cardFilter:"")+"|"
+   +(typeof cardFamFilter!=="undefined"?cardFamFilter:"")+"|"
+   +(typeof achFilter!=="undefined"?achFilter:"")+"|"
+   +(body.children.length-(body.querySelector(".dexpager")?1:0)); /* v206 pager 不計入，翻頁不重置；篩選變更回第一頁 */
   if(key!==dexKey){dexKey=key;dexPage=0;}
   var items=dexItems(body),per=dexPageSize(body);
   var pages=Math.max(1,Math.ceil(items.length/per));
