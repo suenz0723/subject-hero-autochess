@@ -2032,6 +2032,44 @@ body.a11y-font1 #relicRow .cbtn{font-size:14px}
 body.a11y-font2 #relicRow .cbtn{font-size:15px}
 body.a11y-touch #relicRow .cbtn,body.a11y-touch #prepPanel .prepquick button,
 body.a11y-touch #prepPanel>button.cbtn{min-height:52px}
+/* v211 錯題本一屏：復仇鈕釘底、單列互斥展開、展開列放大，展開狀態不捲動 */
+#wrongModal .bookbox{display:flex;flex-direction:column;overflow:hidden;width:100vw;max-width:none}
+#wrongModal .maphead,#wrongModal .filterrow,#wrongModal .qbtns{flex:none}
+#wrongModal .qbtns{position:static;margin-top:10px;padding:0}
+#wrongBody{flex:1;min-height:0;overflow:hidden}
+#wrongBody .wrongcard{flex:1 1 0;min-height:48px;display:flex;flex-direction:column}
+#wrongBody .wrow{flex:1;min-height:48px}
+#wrongBody .wrongcard.open .wrow{flex:none}
+#wrongBody:has(.wrongcard.open) .wrongcard:not(.open){flex:0 1 52px}
+#wrongBody .wdetail{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;padding:2px 18px 10px}
+#wrongBody .wpager{flex:none;padding:2px 0}
+#wrongBody .emptybox{flex:1;display:grid;place-items:center}
+body.a11y-touch #wrongModal .fbtn{min-height:52px}
+body.a11y-touch #wrongBody .wrow{min-height:56px}
+@media(max-height:900px){
+ #wrongBody .wrongcard .wq{font-size:17px}
+ #wrongBody .wrongcard .wa{font-size:15px}
+ #wrongBody .wdetail .wq[style]{font-size:20px!important}
+}
+@media(max-height:820px){
+ #wrongBody .wrongcard{min-height:44px}
+ #wrongBody .wrow{min-height:44px;padding:8px 14px}
+ #wrongBody:has(.wrongcard.open) .wrongcard:not(.open){flex-basis:46px}
+}
+@media(max-width:760px){
+ #wrongModal .bookbox{padding:12px 14px}
+ #wrongModal .filterrow{margin:6px 0;gap:5px}
+ #wrongModal .fbtn{padding:4px 10px;font-size:12.5px;min-height:32px}
+ #wrongModal .castbtn{font-size:16px;padding:9px}
+ #wrongBody .wrow{padding:10px 12px;gap:6px}
+ #wrongBody .wq1{font-size:16px}
+ #wrongBody .wdetail{padding:2px 12px 8px}
+ #wrongBody .wrongcard .wq{font-size:15.5px}
+ #wrongBody .wrongcard .wa{font-size:14px}
+ #wrongBody .wrongcard .wmeta{font-size:13px}
+ #wrongBody .wdetail .wq[style]{font-size:18px!important}
+ #wrongBody:has(.wrongcard.open) .wrongcard:not(.open){flex-basis:46px}
+}
 </style>
 </head>
 <body>
@@ -7479,7 +7517,12 @@ function renderWrongBook(){
      :"錯題本是空的，全部都答對了，超棒！🌟<br><small>之後答錯的題目會自動收進來，化身復仇怪等你挑戰。</small>")
    +"</div>";
  }else{
-  var per=(window.innerHeight<820?6:8),pages=Math.max(1,Math.ceil(list.length/per));
+  /* v211 依寬高分頁：窄螢幕詳細折行多，展開一列也一屏不截斷 */
+  var per=window.innerWidth<=760?(window.innerHeight>=800?4:2)
+   :(window.innerHeight>=900?8:window.innerHeight>=700?6:4);
+  if(document.body.classList.contains("a11y-font2")
+   ||document.body.classList.contains("a11y-touch"))per=Math.max(2,per-1);
+  var pages=Math.max(1,Math.ceil(list.length/per));
   if(wrongPage>=pages)wrongPage=pages-1;if(wrongPage<0)wrongPage=0;
   var pageList=list.slice(wrongPage*per,wrongPage*per+per);
   $("wrongBody").innerHTML=pageList.map(function(w){
@@ -7506,8 +7549,13 @@ function renderWrongBook(){
   Array.prototype.forEach.call($("wrongBody").querySelectorAll(".wrow"),function(b){
    b.addEventListener("click",function(){
     var d=b.nextElementSibling,open=d.style.display!=="none";
-    d.style.display=open?"none":"";
-    b.querySelector(".warrow").textContent=open?"▸":"▾";sfx("click");});});
+    /* v211 單列互斥：開新列先收其他列，展開狀態恆一屏、復仇鈕不被推出 */
+    Array.prototype.forEach.call($("wrongBody").querySelectorAll(".wrongcard.open"),function(c){
+     c.classList.remove("open");c.querySelector(".wdetail").style.display="none";
+     c.querySelector(".warrow").textContent="▸";});
+    if(!open){d.style.display="";b.parentNode.classList.add("open");
+     b.querySelector(".warrow").textContent="▾";}
+    sfx("click");});});
   Array.prototype.forEach.call($("wrongBody").querySelectorAll("[data-wp]"),function(b){
    b.addEventListener("click",function(){
     wrongPage+=+b.getAttribute("data-wp");sfx("click");renderWrongBook();});});
@@ -7527,6 +7575,11 @@ $("wrongBtn").addEventListener("click",function(){
  ensureAudio();
  if(phase!=="prep"){toast("戰鬥中先專心打完這一場，回佈陣再看錯題本！");return;}
  renderWrongBook();$("wrongModal").classList.add("open");sfx("click");});
+var wrongResizeT=null; /* v211 旋轉/縮放時依新尺寸重分頁，避免展開截斷 */
+window.addEventListener("resize",function(){
+ if(!$("wrongModal").classList.contains("open"))return;
+ clearTimeout(wrongResizeT);
+ wrongResizeT=setTimeout(renderWrongBook,150);});
 $("wrongCloseBtn").addEventListener("click",function(){
  $("wrongModal").classList.remove("open");sfx("click");});
 $("revengeBtn").addEventListener("click",function(){
