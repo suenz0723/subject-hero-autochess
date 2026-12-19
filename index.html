@@ -1879,6 +1879,24 @@ body.in-battle .layout{display:grid}
 #modesBody .unitchip{padding:6px 9px;font-size:13px;min-height:36px}
 #petNote{font-size:13.5px}}
 #modesBody #seasonCard{flex:1;min-height:0}
+/* v225 稽核遺留：戰報分頁/季節鈕一列/動態副標恢復 */
+#reportHistory>*:nth-child(n+4){display:grid}
+#reportHistory .reportrow{padding:5px 8px;margin-bottom:5px}
+#reportHistory .rfaces{margin-top:2px}
+#reportHistory .rfaces .pface{width:22px;height:22px}
+#reportHistory>.reportpager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:2px}
+.reportpager button{font-weight:900;font-size:14px;border:2.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);padding:4px 16px;min-height:34px;cursor:pointer}
+.reportpager button:disabled{opacity:.4;cursor:default}
+.reportpager span{font-weight:900;font-size:14px}
+#seasonCard .seasonbtns{display:flex;flex-wrap:nowrap;align-items:center;margin:5px 0}
+#seasonCard .seasonbtns select{font:inherit;font-weight:900;font-size:13px;border:2px solid var(--line);border-radius:999px;padding:5px 8px;background:#fff;color:var(--ink);min-height:38px;max-width:46%}
+.menubtn #homePrepSub,.menubtn #homeGradeSub{display:block}
+@media(max-height:760px){.menubtn #homePrepSub,.menubtn #homeGradeSub{display:none}}
+.seasoncard{grid-template-columns:1fr}
+#reportHistory .rmain small{display:block}
+@media(max-width:900px){.menubtn #homeGradeSub{display:none}
+#seasonCard .seasonbtns{flex-wrap:wrap}}
+@media(max-height:880px){.basepreview{height:64px}}
 #modesBody .seasoncard{padding:8px 10px}
 /* v179 大地圖+子地圖 */
 #mapBody{flex:1;min-height:0;display:block}
@@ -15320,7 +15338,7 @@ function recordBattleReport(win,total,right,levelResult){
   durationSec:lastBattleDurationSec|0,
   examScore:(examMode&&examRun&&examRun.score!==undefined)?examRun.score:null};
  if(!Array.isArray(progress.battleReports))progress.battleReports=[];
- progress.battleReports.push(rec);
+ progress.battleReports.push(rec);reportHistPage=0;
  progress.battleReports=progress.battleReports.slice(-30);
  progress.reportTotal=(progress.reportTotal|0)+1;
  return rec;
@@ -15392,6 +15410,7 @@ function renderEndReportCard(){
  el.innerHTML=rec?reportCardHTML(rec):"";
  bindReportButtons(el);
 }
+var reportHistPage=0;
 function renderReportHistory(){
  var el=$("reportHistory");if(!el)return;
  var list=(progress.battleReports||[]).slice().reverse();
@@ -15401,9 +15420,10 @@ function renderReportHistory(){
    +'答對率、連擊與本場 MVP 都在上面，可以下載圖片保存分享。歷史保存最近 30 場。</div>';
   return;
  }
- el.innerHTML='<div class="presetnote">累積生成 <b>'+(progress.reportTotal|0)
-  +' 張戰報</b>，保存最近 '+list.length+' 場（最多 30 場）。點「下載圖片」把戰報存成 PNG 分享給家人朋友！</div>'
-  +list.slice(0,8).map(function(rec){
+ var per=(window.innerHeight<880||window.innerWidth<=900)?2:3,pages=Math.max(1,Math.ceil(list.length/per));
+ if(reportHistPage>=pages)reportHistPage=pages-1;
+ if(reportHistPage<0)reportHistPage=0;
+ el.innerHTML=list.slice(reportHistPage*per,reportHistPage*per+per).map(function(rec){
    var mvp=heroById(rec.mvp.id);
    return '<div class="reportrow"><div class="rmain">'
     +(rec.win?"🏆":"💪")+" "+esc(rec.modeLabel)
@@ -15419,9 +15439,16 @@ function renderReportHistory(){
     +'<button class="claimbtn" data-reportdl="'+rec.at
     +'" aria-label="下載這場戰報圖片">📥 下載圖片</button></div>';
   }).join("")
-  +(list.length>8?'<div class="presetmeta" style="text-align:center">還有 '
-    +(list.length-8)+' 場較早的戰報保存在紀錄裡（共 '+list.length+' 場）。</div>':"");
+  +(pages>1?'<div class="reportpager"><button type="button" data-reportpage="-1"'
+    +(reportHistPage<=0?" disabled":"")+'>◀ 較新</button><span>第 '
+    +(reportHistPage+1)+' / '+pages+' 頁・共 '+list.length+' 場</span>'
+    +'<button type="button" data-reportpage="1"'
+    +(reportHistPage>=pages-1?" disabled":"")+'>較舊 ▶</button></div>':"");
  bindReportButtons(el);
+ Array.prototype.forEach.call(el.querySelectorAll("[data-reportpage]"),function(b){
+  b.addEventListener("click",function(){
+   reportHistPage+=+b.getAttribute("data-reportpage");sfx("click");
+   renderReportHistory();});});
 }
 /* v203 各科第一次答對（由每位英雄戰績依科目彙總；考試衝刺/單元練習題目科目與英雄無關，不顯示） */
 function reportSubjText(rec){
@@ -15804,13 +15831,14 @@ function renderSeasonCard(){
   +' <small style="font-size:12.5px">活動期間 '+ev.period+"</small></div>"
   +'<div class="smeta">'+stateTxt+"<br>"+ev.desc+"</div>"
   +'<div class="sdecor" aria-hidden="true">'+ev.decor.join("")+"</div>"
-  +'<div class="smeta">🎨 主題預覽切換（🧪 試玩版）：</div>'
   +'<div class="seasonbtns"><button class="seasonbtn'+(!s.preview?" on":"")
-  +'" data-seasonpreview="" aria-pressed="'+(!s.preview)+'">📅 自動（依日期）</button>'
+  +'" data-seasonpreview="" aria-pressed="'+(!s.preview)+'">📅 自動</button>'
+  +'<select id="seasonPreviewSel" aria-label="預覽其他季節活動">'
+  +'<option value="">🧪 預覽活動…</option>'
   +SEASON_EVENTS.map(function(e2){
-    return '<button class="seasonbtn'+(s.preview===e2.id?" on":"")
-     +'" data-seasonpreview="'+e2.id+'" aria-pressed="'+(s.preview===e2.id)+'">'
-     +e2.icon+" "+e2.name+"</button>";}).join("")+"</div>"
+    return '<option value="'+e2.id+'"'+(s.preview===e2.id?" selected":"")+'>'
+     +e2.icon+" "+e2.name+"</option>";}).join("")+"</select>"
+  +'<button class="seasonbtn" data-seasonbase="1">🏫 套用基地主題</button></div>'
   +'<div class="smeta">⚔ 活動限定關卡（已通關 '+clrCount+' / 3・'
   +"敵人以"+SUBJ[ev.subj].name+"屬性為主，用"+SUBJ[counterOf(ev.subj)].name+"相剋）</div>"
   +'<div class="seasonstages">'+ev.stages.map(function(nm,i){
@@ -15833,8 +15861,6 @@ function renderSeasonCard(){
          +'">領全隊 +'+m.exp+" 經驗</button>"
        :'<span style="font-weight:900;font-size:12.5px;opacity:.7">進行中</span>')
      +"</div>";}).join("")
-  +'<div class="seasonbtns"><button class="seasonbtn" data-seasonbase="1">🏫 套用活動基地主題「'
-  +ev.icon+" "+ev.name+'」</button></div>'
   +'<div class="seasonnote">'+ev.icon+" 活動裝飾會出現在戰場邊緣，基地主題與紀念裝飾在「🎁 今日任務與收集」頁的「🏫 學院基地」也能選；"
   +"戰鬥中第一題保證是"+ev.icon+"節日情境題，之後也會隨機出現。累積打贏活動關卡 <b>"
   +s.wins+" 場</b>・打贏活動魔王 <b>"+s.bossWins+" 次</b>・活動情境題第一次答對 <b>"
@@ -15851,6 +15877,14 @@ function renderSeasonCard(){
    toast(e2.icon+" 季節活動主題換成「"+e2.name+"」"
     +(id?"（🧪 試玩版預覽）":"（📅 依日期自動）")+"，戰場裝飾與關卡都換好了！");
   });});
+ var psel=el.querySelector("#seasonPreviewSel");
+ if(psel)psel.addEventListener("change",function(){
+  ensureAudio();ensureSeasonal().preview=psel.value||null;
+  if(eventMode&&eventId!==seasonCurrentEvent().id)eventMode=false;
+  saveProgress();sfx("click");resetToPrep();
+  var e2=seasonCurrentEvent();
+  toast(e2.icon+" 季節活動主題換成「"+e2.name+"」"
+   +(psel.value?"（🧪 試玩版預覽）":"（📅 依日期自動）")+"，戰場裝飾與關卡都換好了！");});
  Array.prototype.forEach.call(el.querySelectorAll("[data-seasonstage]"),function(b){
   b.addEventListener("click",function(){
    enterSeasonStage(+b.getAttribute("data-seasonstage"));});});
