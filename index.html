@@ -4544,6 +4544,8 @@ function heroGearBonus(h){
  GEAR_EQUIP_KEYS.forEach(function(key){
   var it=equippedGear(h.id,key);if(it&&it.subj===h.subj)same++;});
  tot.setCount=same;
+ if(same>=3)tot.atk+=0.06; /* v217 套裝真的套用（原只算 setCount 死碼） */
+ if(same>=5)tot.hp+=0.08;
  return tot;
 }
 function gearVal(heroId,kind){
@@ -4885,6 +4887,7 @@ function renderGear(){
   +Math.round(bonus.hp*100)+"%・防禦 +"+bonus.def+"・暴擊 +"
   +Math.round(bonus.crit*100)+"%・聚氣 +"+Math.round(bonus.energy*100)
   +"%・治療 +"+Math.round(bonus.heal*100)+"%"
+  +(bonus.setCount>=3?"・👑同科套裝 "+bonus.setCount+"/5":"")
   +(function(){var hb=(progress.heroBuffs&&progress.heroBuffs[hero.id])||{};
     var parts=[];if(hb.atk)parts.push("攻擊強化 ×"+hb.atk);
     if(hb.hp)parts.push("生命強化 ×"+hb.hp);
@@ -7335,11 +7338,11 @@ function renderPrepPanel(){
 $("counterBox").innerHTML=counterHTML();
 
 /* 通用確認視窗（階段9第23輪）：重置兩段確認、匯入還原確認共用 */
-var pendingConfirm=null;
+var pendingConfirm=null,confirmOpenedAt=0; /* v217 確認開啟時間，擋雙擊穿透兩段確認 */
 function askConfirm(html,yesLabel,fn){
  $("confirmText").innerHTML=html;
  $("confirmYesBtn").textContent=yesLabel;
- pendingConfirm=fn;
+ pendingConfirm=fn;confirmOpenedAt=Date.now();
  $("confirmModal").classList.add("open");
 }
 function startResetConfirm(){
@@ -7357,10 +7360,10 @@ $("confirmNoBtn").addEventListener("click",function(){
  pendingConfirm=null;
  $("confirmModal").classList.remove("open");sfx("click");});
 $("confirmYesBtn").addEventListener("click",function(){
+ if(Date.now()-confirmOpenedAt<400)return; /* v217 雙擊第二擊落在換字的同一鈕上不算數 */
  $("confirmModal").classList.remove("open");
  var fn=pendingConfirm;pendingConfirm=null;
- if(fn){fn();return;}
- doResetProgress();
+ if(fn)fn(); /* v217 無 callback 就什麼都不做，絕不 fallback 重置進度 */
 });
 function doResetProgress(){
  $("endModal").classList.remove("open");
@@ -10452,6 +10455,7 @@ function setPhaseUI(){
 }
 function resetToPrep(){
  phase="prep";paused=false;endTimer=-1;endResult=null;skillGate=0;closeCutin();closeLinkCutin();resetLink();
+ qUnit=null;qData=null;var qm=$("qModal");if(qm)qm.classList.remove("open"); /* v217 回佈陣清答題狀態 */
  var tm=$("towerModal");if(tm)tm.classList.remove("open");
  var bm=$("bossRushModal");if(bm)bm.classList.remove("open");
  pendingLevelFx=[];
@@ -10461,6 +10465,7 @@ function resetToPrep(){
 }
 var CUTIN_PRELOAD=[];
 function startBattleInner(){
+ qUnit=null;qData=null;var qm0=$("qModal");if(qm0)qm0.classList.remove("open"); /* v217 開戰清舊答題狀態 */
  ensureAudio();resetStats();
  /* 只預載上場五人的必殺演出圖（v28），不在啟動時載入全部舊圖 */
  CUTIN_PRELOAD=teamHeroes().map(function(h){
@@ -11781,7 +11786,8 @@ function startQuestion(u){
  $("castBtn").classList.add("hidden");
  renderQOpts(opts);
  setPhaseUI();sfx("chant");
- setTimeout(function(){$("qModal").classList.add("open");},420);
+ var qOpenUnit=u,qOpenData=qData; /* v217 開窗前回佈陣/重開，舊彈窗不可在佈陣上打開領獎 */
+ setTimeout(function(){if(phase==="question"&&qUnit===qOpenUnit&&qData===qOpenData)$("qModal").classList.add("open");},420);
  effects.push({kind:"magic",gx:u.gx,gy:u.gy,color:SUBJ[subj].color,t:0,dur:999,qmark:true});
  burstParticles(u.gx,u.gy,SUBJ[subj].color,22,true);
 }
@@ -11889,7 +11895,7 @@ function pickOrder(el){
   var right=qData.orderPick.every(function(p,k){
    return qData.orderPool[p].i===k;});
   qJudging=true; /* v209 判定前鎖定，免改答案後仍以舊結果判定 */
-  setTimeout(function(){judgeAnswer(right,null);},380);
+  var qJudgeData=qData;setTimeout(function(){if(phase==="question"&&qData===qJudgeData)judgeAnswer(right,null);},380); /* v217 */
  }
 }
 function paintMatch(){
@@ -11928,7 +11934,7 @@ function pickMatchRight(el){
   var right=Object.keys(qData.matchDone).every(function(k){
    return qData.matchRights[qData.matchDone[k]].i===+k;});
   qJudging=true; /* v209 同排序題 */
-  setTimeout(function(){judgeAnswer(right,null);},380);
+  var qJudgeData=qData;setTimeout(function(){if(phase==="question"&&qData===qJudgeData)judgeAnswer(right,null);},380); /* v217 */
  }
 }
 function resetQInteract(){
@@ -11948,7 +11954,7 @@ function answerQuestion(el){
  judgeAnswer(!!opt.right,el);
 }
 function judgeAnswer(isRight,el){
- if(qAnswered)return;
+ if(qAnswered||phase!=="question"||!qUnit||!qData)return; /* v217 */
  var skill=chosenSkill(qUnit.hero);
  if(isRight){
   qAnswered=true;if(el)el.classList.add("right");petCheer();
@@ -12077,6 +12083,7 @@ $("hintBtn").addEventListener("click",function(){
  this.disabled=true;sfx("click");
 });
 $("castBtn").addEventListener("click",function(){
+ if(phase!=="question"||!qUnit)return; /* v217 已回佈陣的舊施放鈕不可打預覽敵人 */
  $("qModal").classList.remove("open");
  var u=qUnit;qUnit=null;
  if(qPower<=0)failSkill(u);
@@ -16129,7 +16136,7 @@ function backToCover(){
   <div class="helpgrid">
    <div><b>⚔ 怎麼玩</b><p>選 1–5 位英雄上場，佈陣後自動戰鬥；人越少，經驗越集中在上場者身上（五星連攜需要 5 人）。英雄聚滿能量會出必殺技題目，答對放招、答錯不懲罰，看解說再等下一次。寵物會主動衝去攻擊敵人再跑回來。關卡地圖分兩層：大地圖點區域，再進子地圖點關卡。</p></div>
    <div><b>📚 科目相剋</b><p>國語剋自然、自然剋數學、數學剋社會、社會剋英語、英語剋國語，剋到傷害 1.5 倍。</p></div>
-   <div><b>🎒 裝備</b><p>打贏掉武器、防具、戒指、項鍊。戒指配專屬英雄強化必殺技，項鍊有復活、無敵等特殊效果。強化裝備要答對題目，答錯不扣素材。魔王掉寶三選一和升級三選一沒選完會保存，回首頁點「🎁 待領獎勵」隨時領，不會消失。</p></div>
+   <div><b>🎒 裝備</b><p>打贏掉武器、防具、戒指、項鍊。戒指配專屬英雄強化必殺技，項鍊有復活、無敵等特殊效果。同科目裝備湊 3 件攻擊 +6%、5 件再生命 +8%。強化裝備要答對題目，答錯不扣素材。魔王掉寶三選一和升級三選一沒選完會保存，回首頁點「🎁 待領獎勵」隨時領，不會消失。</p></div>
    <div><b>📒 錯題本</b><p>答錯的題目會收進錯題本，之後化身復仇怪再出現。連續第一次就答對 2 次就移出，復仇挑戰答對雙倍獎勵。</p></div>
    <div><b>🎯 練習與挑戰</b><p>單元練習、考試衝刺、每日挑戰、試煉塔、魔王連戰、鏡像挑戰、季節活動，都在「練習與挑戰」。</p></div>
    <div><b>🎁 任務與收集</b><p>今日小任務、學習護照、學院基地、歷史戰報在「任務與收集」；英雄、知識卡、成就、小劇場在「圖鑑與成就」。基地裝飾會出現在戰場邊緣（戰鬥中自動隱藏）；英雄小劇場在圖鑑裡，答對該科題與上場勝利累積好感解鎖。</p></div>
