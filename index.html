@@ -10725,8 +10725,8 @@ function updateAliveLabel(){
  if(phase==="prep"){$("aliveLabel").textContent=narrow?"點英雄再點格子":"點英雄再點格子，或拖曳佈陣";return;}
  $("aliveLabel").textContent=(narrow&&coopShort?coopShort
   :narrow
-  ?"我"+alive("hero").length+"・敵"+alive("enemy").length+(combo>=2?" 🔥"+combo:"")
-  :"我方 "+alive("hero").length+" 人　敵方 "+alive("enemy").length+" 隻"
+  ?"我"+alive("hero").filter(function(u){return !u.summon;}).length+"・敵"+alive("enemy").length+(combo>=2?" 🔥"+combo:"")
+  :"我方 "+alive("hero").filter(function(u){return !u.summon;}).length+" 人　敵方 "+alive("enemy").length+" 隻"
    +(combo>=2?"　🔥 連擊 "+combo:""))+((narrow&&coopShort)?"":coopTxt);
 }
 function setPhaseUI(){
@@ -10759,6 +10759,19 @@ function resetToPrep(){
  if(typeof renderBasePanel==="function"&&typeof BASE_THEMES!=="undefined")renderBasePanel();
 }
 var CUTIN_PRELOAD=[];
+function registerSeenUnits(list){ /* v232 小怪/精英遇見登記:開戰與每波共用,預覽不呼叫 */
+ if(!progress.monSeen)progress.monSeen={};
+ if(!progress.eliteStats)progress.eliteStats={kills:0,seen:{},killed:{}};
+ var saw=false;
+ list.forEach(function(u){
+  if(u.side!=="enemy")return;
+  if(u.kind&&ALL_KINDS.indexOf(u.kind)>=0){
+   progress.monSeen[u.kind]=(progress.monSeen[u.kind]|0)+1;saw=true;}
+  if(u.elite){battleElites.seen++;
+   progress.eliteStats.seen[u.elite]=(progress.eliteStats.seen[u.elite]|0)+1;saw=true;}
+ });
+ if(saw){saveProgress();checkAchievements();}
+}
 function startBattleInner(){
  var bb1=$("banner"),bo1=$("bossBanner");if(bb1)bb1.classList.remove("show");if(bo1)bo1.classList.remove("show"); /* v230 */
  qUnit=null;qData=null;var qm0=$("qModal");if(qm0)qm0.classList.remove("open"); /* v217 開戰清舊答題狀態 */
@@ -10803,20 +10816,7 @@ function startBattleInner(){
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
  makeUnits();setPhaseUI();renderRoster();
  if(Math.random()<0.15&&!(curLevel()&&curLevel().boss))(function(tok){setTimeout(function(){if(battleBannerAlive(tok))showBanner("😆 "+funnyLine(),"#fff3d6");},900);})(battleSeq); /* v230 */
- /* 小怪/精英圖鑑：實際開戰遇見才記錄 */
- if(!progress.monSeen)progress.monSeen={};
- if(!progress.eliteStats)progress.eliteStats={kills:0,seen:{},killed:{}};
- var sawMon=false;
- units.forEach(function(u){
-  if(u.side!=="enemy")return;
-  if(u.kind&&ALL_KINDS.indexOf(u.kind)>=0){
-   progress.monSeen[u.kind]=(progress.monSeen[u.kind]|0)+1;sawMon=true;}
-  if(u.elite){
-   battleElites.seen++;
-   progress.eliteStats.seen[u.elite]
-    =(progress.eliteStats.seen[u.elite]|0)+1;sawMon=true;}
- });
- if(sawMon){saveProgress();checkAchievements();}
+ registerSeenUnits(units); /* v232 開戰遇見登記(共用) */
  /* 魔王圖鑑：實際開戰遇見才點亮 */
  var sawBoss=false;
  units.forEach(function(u){
@@ -10933,8 +10933,8 @@ function applyDamage(src,dst,raw,isSkill,noCrit){ /* v229 noCrit:擴散/連擊�
  if(crit){addFloater(dst.gx,dst.gy-0.55,"🎯 暴擊！","#ff8a5c",24);sfx("crit");}
  if(counter){addFloater(dst.gx,dst.gy-0.55,"相剋 1.5倍！","#e9b949",21);sfx("crit");}
  else sfx("hit");
- if(dst.side==="hero"&&dst.hp>0)dst.energy=Math.min(100,dst.energy+0.5);
- if(src&&src.side==="hero"&&src.hp>0)src.energy=Math.min(100,src.energy+0.25);
+ if(dst.side==="hero"&&dst.hero&&dst.hp>0)dst.energy=Math.min(100,dst.energy+0.5); /* v232 */
+ if(src&&src.side==="hero"&&src.hero&&src.hp>0)src.energy=Math.min(100,src.energy+0.25); /* v232 */
  /* 吸血被動 */
  if(src&&src.side==="hero"&&src.hero&&src.hp>0&&dmg>0){
   var ls=passiveVal(src.hero.id,"lifesteal");
@@ -12007,6 +12007,7 @@ function powerForType(type,attempts){
 }
 var qUnit=null,qData=null,qAttempts=0,qPower=1,qAnswered=false,qJudging=false,qRevengeMul=1; /* v209 qJudging:排序/配對排滿判定中鎖定操作 */
 function startQuestion(u){
+ if(!u||!u.hero)return; /* v232 防禦 */
  phase="question";qUnit=u;qAttempts=0;qAnswered=false;qJudging=false;qRevengeMul=1;
  $("qModal").classList.remove("answered"); /* v221 */
  u.chantT=99;u.moving=false;
@@ -12697,7 +12698,7 @@ function castSkill(u,power,revengeMul){
    var isDeer=h.subj==="nat";
    var exist=units.filter(function(x){return x.summon&&x.ownerId===h.id&&x.hp>0;})[0];
    if(exist){
-    exist.lifeT=8+4*power;exist.hp=exist.maxHp;
+    exist.lifeT=8+4*power;exist.hp=exist.maxHp;exist.energy=0; /* v232 */
     addFloater(exist.gx,exist.gy,(isDeer?"🦌":"🦅")+" 再次出擊！",col,24);
     burstParticles(exist.gx,exist.gy,col,30,true);
    }else{
@@ -12850,7 +12851,7 @@ function update(rawDt){
    }
   }
   if(skillGate>0)skillGate-=battleDt;
-  var ready=alive("hero").filter(function(u){return u.energy>=100;});
+  var ready=alive("hero").filter(function(u){return u.hero&&!u.summon&&u.energy>=100;}); /* v232 召喚獸不答題 */
   /* 排隊公平：還沒放過必殺技的優先，避免有人一直被排到後面 */
   ready.sort(function(a,b){return (a.castCount-b.castCount)||(b.energy-a.energy);});
   if(examMode&&examRun&&!examRun.finished
@@ -14211,7 +14212,7 @@ function towerWaveClear(){
   var pos=prep[u.hero.id].pos;u.gx=pos[0];u.gy=pos[1];
   u.target=null;u.stunT=0;u.moving=false;u.energy=Math.min(u.energy,85);
  });
- units=units.filter(function(u){return u.side==="hero";});
+ units=units.filter(function(u){return u.side==="hero"&&!u.summon;}); /* v232 波間清召喚獸 */
  renderRoster();updateAliveLabel();
  setTimeout(function(){
   if(phase!=="towerpick")return;
@@ -14255,6 +14256,7 @@ function towerNextWave(){
  toast(currentWeather().icon+" 試煉塔天氣換成「"+curRegion().name+"・"+currentWeather().name+"」："+currentWeather().short);
  var specs=towerSpecs(towerWave);
  specs.forEach(function(e,i){makeEnemyUnit(e,i);});
+ registerSeenUnits(units); /* v232 每波遇見登記 */
  var sawBoss=false;
  units.forEach(function(u){
   if(u.boss&&u.bossKind&&progress.bossesSeen.indexOf(u.bossKind)<0){
@@ -14370,7 +14372,7 @@ function bossRushWaveClear(){
   var pos=prep[u.hero.id].pos;u.gx=pos[0];u.gy=pos[1];
   u.target=null;u.stunT=0;u.moving=false;u.energy=Math.min(u.energy,85);
  });
- units=units.filter(function(u){return u.side==="hero";});
+ units=units.filter(function(u){return u.side==="hero"&&!u.summon;}); /* v232 波間清召喚獸 */
  renderRoster();updateAliveLabel();
  setTimeout(function(){
   if(phase!=="bosspick")return;
@@ -14398,6 +14400,7 @@ function bossRushNext(){
  toast(currentWeather().icon+" 場地換成「"+curRegion().name+"・"+currentWeather().name+"」："+currentWeather().short);
  var specs=bossRushSpecs(bossRushIdx);
  specs.forEach(function(e,i){makeEnemyUnit(e,i);});
+ registerSeenUnits(units); /* v232 每波遇見登記 */
  var sawBoss=false;
  units.forEach(function(u){
   if(u.boss&&u.bossKind&&progress.bossesSeen.indexOf(u.bossKind)<0){
@@ -14684,8 +14687,9 @@ function examWaveClear(){
  aliveHeroUnits().forEach(function(u){
   var pos=prep[u.hero.id].pos;u.gx=pos[0];u.gy=pos[1];
   u.target=null;u.stunT=0;u.moving=false;});
- units=units.filter(function(u){return u.side==="hero";});
+ units=units.filter(function(u){return u.side==="hero"&&!u.summon;}); /* v232 波間清召喚獸 */
  examEnemySpecs(examRun.wave).forEach(function(e,i){makeEnemyUnit(e,i);});
+ registerSeenUnits(units); /* v232 每波遇見登記 */
  skillGate=Math.max(skillGate,1.0);
  examSaveSession();
  showBanner("📝 第 "+examRun.wave+" 波守衛來了！已答 "
