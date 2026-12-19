@@ -5489,18 +5489,20 @@ window.addEventListener("storage",function(e){ /* v235 跨分頁存檔通知 */
  if(!e||e.key!==SAVE_KEY)return;
  if(e.newValue===lastGoodSaveRaw)return; /* 與本分頁基準相同,無事 */
  noteExternalSave();});
+var deferSaveDepth=0; /* v237 全隊發放先在記憶體完成,最後只存一次,防中途當機/跨分頁重複領 */
 function saveProgress(force){ /* v235 force=loadProgress 回寫清洗版,剛讀完存檔不守衛 */
  try{
+  if(deferSaveDepth>0&&!force)return true; /* v237 延後存檔中 */
   if(!force&&lastGoodSaveRaw!==null){
    var stored=null;try{stored=localStorage.getItem(SAVE_KEY);}catch(e0){}
-   if(stored!==lastGoodSaveRaw){noteExternalSave();return;} /* v235 拒絕舊分頁整包回滾 */
+   if(stored!==lastGoodSaveRaw){noteExternalSave();return false;} /* v235 拒絕舊分頁整包回滾 */
   }
   if(progress.levels)progress.levels.current=currentLevel;
   progress.team=team.slice();
   HEROES.forEach(function(h){
    progress.prep[h.id]={pos:prep[h.id].pos.slice(),skill:prep[h.id].skill};});
   var raw=JSON.stringify(progress);
-  if(raw===lastGoodSaveRaw)return; /* v235 無變更不寫,防分頁同步乒乓 */
+  if(raw===lastGoodSaveRaw)return true; /* v235 無變更不寫,防分頁同步乒乓 */
   /* 備份上一份完好的存檔：主存檔損壞時可回復，不會整批進度消失 */
   try{
    if(lastGoodSaveRaw&&lastGoodSaveRaw!==raw)
@@ -5511,11 +5513,12 @@ function saveProgress(force){ /* v235 force=loadProgress 回寫清洗版,剛讀�
    try{localStorage.removeItem(SAVE_BACKUP_KEY);
     localStorage.setItem(SAVE_KEY,raw);}catch(e2){throw e2;}
   }
-  lastGoodSaveRaw=raw;saveFailToasted=false;
+  lastGoodSaveRaw=raw;saveFailToasted=false;return true;
  }catch(e){
   if(!saveFailToasted){saveFailToasted=true;
    if(typeof toast==="function")
     toast("⚠️ 這台裝置的存檔空間好像滿了，進度可能存不起來，請清出一些瀏覽器空間。");}
+  return false;
  }
 }
 /* v216 存檔清洗共用：計數夾值/字串清單去重白名單。
@@ -5689,13 +5692,17 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
       &&typeof pp.current.week==="string"&&pp.current.week.length<=20)
       cur={week:pp.current.week,counters:counters(pp.current.counters),
        stamped:flags(pp.current.stamped),announced:flags(pp.current.announced)};
-     var hist=Array.isArray(pp.history)?pp.history.filter(function(h){
-       return h&&typeof h==="object"&&typeof h.week==="string"&&h.week.length<=20;})
+     var seenW={},hist=Array.isArray(pp.history)?pp.history.filter(function(h){
+       if(!h||typeof h!=="object"||typeof h.week!=="string"||h.week.length>20)return false;
+       if(seenW[h.week])return false;seenW[h.week]=true;return true;}) /* v237 同週去重,防損壞存檔灌章 */
        .map(function(h){return{week:h.week,counters:counters(h.counters),
         stamps:cleanSeenList(h.stamps,function(k){
          return PASS_GOALS.some(function(m){return m.id===k;});},8)};})
        .slice(0,12):[];
-     return{current:cur,history:hist};})(d.passport),
+     /* v237 lifetime=累計章數(含已截斷歷史);舊存檔缺欄位保留 null 供遷移初始化,不可變 0 */
+     var life=(typeof pp.lifetime==="number"&&isFinite(pp.lifetime))
+       ?cleanCount(pp.lifetime,100000):null;
+     return{current:cur,history:hist,lifetime:life};})(d.passport),
    qSeen:(function(x){var out={};
      if(x&&typeof x==="object")Object.keys(x).slice(0,100).forEach(function(k){
       if(/^[3-6]\|(cn|math|eng|nat|soc)(\|.{1,40})?$/.test(k)
@@ -7021,11 +7028,13 @@ function fixPassCounters(c){
 function ensurePassport(){
  if(!progress.passport||typeof progress.passport!=="object"
   ||Array.isArray(progress.passport))
-  progress.passport={current:null,history:[]};
+  progress.passport={current:null,history:[],lifetime:null};
  var pp=progress.passport;
  if(!Array.isArray(pp.history))pp.history=[];
+ var seenW={};
  pp.history=pp.history.filter(function(h){
-  return h&&typeof h.week==="string"&&Array.isArray(h.stamps);}).slice(0,12);
+  if(!h||typeof h.week!=="string"||!Array.isArray(h.stamps))return false;
+  if(seenW[h.week])return false;seenW[h.week]=true;return true;}).slice(0,12); /* v237 */
  var key=weekMondayKey();
  if(!pp.current||typeof pp.current!=="object"||Array.isArray(pp.current)
   ||typeof pp.current.week!=="string"){
@@ -7038,6 +7047,7 @@ function ensurePassport(){
     &&!Array.isArray(oldCur.stamped))pp.current.stamped=oldCur.stamped;
    if(oldCur.announced&&typeof oldCur.announced==="object"
     &&!Array.isArray(oldCur.announced))pp.current.announced=oldCur.announced;}
+  initPassportLifetime(pp); /* v237 遷移初始化須在補發前 */
   saveProgress();reconcilePassportStamps(pp);return pp;
  }
  pp.current.counters=fixPassCounters(pp.current.counters);
@@ -7045,11 +7055,14 @@ function ensurePassport(){
   ||Array.isArray(pp.current.stamped))pp.current.stamped={};
  if(!pp.current.announced||typeof pp.current.announced!=="object"
   ||Array.isArray(pp.current.announced))pp.current.announced={};
+ initPassportLifetime(pp); /* v237 必須在換週自動蓋章前,否則遷移+增量重複計 */
  if(pp.current.week!==key){
   /* 換週：已完成但還沒蓋的章自動蓋上收進歷史，不懲罰、不消失 */
+  var autoN=0;
   PASS_GOALS.forEach(function(m){
-   if(!pp.current.stamped[m.id]&&m.val(pp.current.counters)>=m.goal)
-    pp.current.stamped[m.id]=true;});
+   if(!pp.current.stamped[m.id]&&m.val(pp.current.counters)>=m.goal){
+    pp.current.stamped[m.id]=true;autoN++;}});
+  pp.lifetime=Math.min(100000,(pp.lifetime||0)+autoN); /* v237 只加本次自動章,手動章領取時已計 */
   var stamps=PASS_GOALS.filter(function(m){return pp.current.stamped[m.id];})
    .map(function(m){return m.id;});
   var c=pp.current.counters;
@@ -7071,13 +7084,26 @@ function ensurePassport(){
    saveProgress 會一併存下，重新整理/重複呼叫都不會重複領。
    只在 prep 發放：戰鬥中 effectiveExp 會套難度/圖圖倍率且污染
    battleExp 結算顯示，延到回佈陣或下次載入（phase=prep）再補。 */
-function reconcilePassportStamps(pp){
- if(phase!=="prep")return;
+/* v237 護照累計章數:history 只留 12 週,舊制 total 封頂後 paid>total,
+   自動蓋章永遠不補發。lifetime 永不截斷;舊存檔遷移以
+   max(可見章數,已付章數) 初始化(已截斷遺失的未付章資料不存在,無法找回,
+   本版止血未來漏發)。owed 夾 52 章防單一欄位損壞巨額發放。 */
+function initPassportLifetime(pp){
  if(!progress.statsTotal||typeof progress.statsTotal!=="object")
   progress.statsTotal={};
- var total=0;
- PASS_GOALS.forEach(function(m){if(pp.current.stamped[m.id])total++;});
- pp.history.forEach(function(h){total+=(h.stamps||[]).length;});
+ var paid=progress.statsTotal.passportStamps||0,visible=0;
+ if(pp.current&&pp.current.stamped)
+  PASS_GOALS.forEach(function(m){if(pp.current.stamped[m.id])visible++;});
+ pp.history.forEach(function(h){visible+=(h.stamps||[]).length;});
+ var life=(typeof pp.lifetime==="number"&&isFinite(pp.lifetime))
+  ?Math.max(0,Math.floor(pp.lifetime)):0;
+ pp.lifetime=Math.min(Math.max(life,visible,paid),paid+52,100000);
+ return pp.lifetime;
+}
+function reconcilePassportStamps(pp){
+ if(phase!=="prep")return;
+ initPassportLifetime(pp);
+ var total=pp.lifetime;
  var paid=progress.statsTotal.passportStamps||0;
  if(total<=paid)return;
  var heroes=teamHeroes();
@@ -7087,20 +7113,21 @@ function reconcilePassportStamps(pp){
  var fxLen=pendingLevelFx.length,upLen=battleLevelUps.length,
      unLen=pendingUnlockFx.length,buLen=battleUnlocks.length;
  var upsAll=[];
- heroes.forEach(function(h){
+ deferSaveDepth++; /* v237 全隊發完只存一次:paid/經驗/待領原子落地 */
+ try{heroes.forEach(function(h){
   gainExp(h.id,10*owed).forEach(function(u){
-   upsAll.push(h.name+" Lv."+u.lv);});});
+   upsAll.push(h.name+" Lv."+u.lv);});});}
+ finally{deferSaveDepth--;}
  pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
  pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
- saveProgress();refreshPendingUI();
+ if(!saveProgress())return; /* v237 存檔被跨分頁守衛拒絕:已同步最新進度,不誤報已領 */
+ refreshPendingUI();
  toast("🛂 護照自動蓋章補發 "+owed+" 個章：上場全隊各 +"+(10*owed)+" 經驗！"
   +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":""));
 }
 function totalPassportStamps(){
- var pp=ensurePassport(),n=0;
- PASS_GOALS.forEach(function(m){if(pp.current.stamped[m.id])n++;});
- pp.history.forEach(function(h){n+=(h.stamps||[]).length;});
- return n;
+ var pp=ensurePassport();
+ return pp.lifetime||0; /* v237 累計含已截斷歷史,不再封頂 */
 }
 function passportEvent(kind,data){
  var pp=ensurePassport(),c=pp.current.counters;
@@ -7167,15 +7194,19 @@ function claimPassportStamp(id){
  var pp=ensurePassport(),m=passGoalById(id);
  if(!m||pp.current.stamped[id]||m.val(pp.current.counters)<m.goal)return;
  pp.current.stamped[id]=true;
+ pp.lifetime=Math.min(100000,(pp.lifetime||0)+1); /* v237 */
  progress.statsTotal.passportStamps=(progress.statsTotal.passportStamps||0)+1;
  var fxLen=pendingLevelFx.length,upLen=battleLevelUps.length,
      unLen=pendingUnlockFx.length,buLen=battleUnlocks.length;
  var upsAll=[];
- teamHeroes().forEach(function(h){
-  gainExp(h.id,10).forEach(function(u){upsAll.push(h.name+" Lv."+u.lv);});});
+ deferSaveDepth++; /* v237 */
+ try{teamHeroes().forEach(function(h){
+  gainExp(h.id,10).forEach(function(u){upsAll.push(h.name+" Lv."+u.lv);});});}
+ finally{deferSaveDepth--;}
  pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
  pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
- saveProgress();ensureAudio();sfx("stamp");
+ if(!saveProgress())return; /* v237 跨分頁已同步,不誤報 */
+ ensureAudio();sfx("stamp");
  var stampedN=PASS_GOALS.filter(function(x){
   return pp.current.stamped[x.id];}).length;
  refreshPendingUI(); /* v219 */
@@ -10946,7 +10977,7 @@ function startBattleInner(){
   examRun.answers.forEach(function(a){
    if(stats[a.subj]){stats[a.subj].asked++;
     if(a.result==="first")stats[a.subj].firstRight++;}});}
- if(challengeMode){var dc0=ensureDailyChallenge();dc0.attempts=(dc0.attempts|0)+1;battleChallengeDate=dc0.date;battleChallengeName=CHALLENGE_RULES[dc0.rule].name;battleChallengeIcon=CHALLENGE_RULES[dc0.rule].icon;} /* v233 本場挑戰固定 */
+ if(challengeMode){var dc0=ensureDailyChallenge();dc0.attempts=(dc0.attempts|0)+1;battleChallengeDate=dc0.date;battleChallengeName=CHALLENGE_RULES[dc0.rule].name;battleChallengeIcon=CHALLENGE_RULES[dc0.rule].icon;battleChallengeClaimed=!!dc0.claimed;} /* v233 本場挑戰固定 v237 固定開戰時首勝領取狀態 */
  saveProgress();
  phase="battle";paused=false;speedMul=progress.speedMul===2?2:1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 "+speedMul+"×";
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
@@ -13926,7 +13957,7 @@ function renderChallenge(){
   window.scrollTo({top:0,behavior:"smooth"});
  });
 }
-var battleChallengeDate=null,battleChallengeName=null,battleChallengeIcon=null; /* v233 */
+var battleChallengeDate=null,battleChallengeName=null,battleChallengeIcon=null,battleChallengeClaimed=false; /* v233 v237 */
 function challengeReward(win){
  var dc=ensureDailyChallenge(),r=CHALLENGE_RULES[dc.rule];
  var sameDay=!battleChallengeDate||battleChallengeDate===dc.date; /* v233 跨午夜完成舊挑戰:不消耗新一天首勝 */
@@ -13934,8 +13965,9 @@ function challengeReward(win){
  if(win){
   if(sameDay){dc.wins=(dc.wins|0)+1;dc.done=true;}
   progress.statsTotal.challengeWins=(progress.statsTotal.challengeWins||0)+1;
-  if(sameDay&&!dc.claimed){
-   dc.claimed=true;firstWin=true;
+  /* v237 跨午夜打贏昨天挑戰:開戰時未領就發首勝,不消耗今天首勝;開戰前已領不重領 */
+  if(!battleChallengeClaimed&&(sameDay?!dc.claimed:true)){
+   if(sameDay)dc.claimed=true;firstWin=true;
    teamHeroes().forEach(function(h){expAmt=gainExp(h.id,60).expAmt||expAmt;});
   }
  }
