@@ -1484,22 +1484,22 @@ body.in-battle .layout{display:grid}
 #pageGear .pagebody{display:grid;grid-template-columns:430px 1fr;grid-template-rows:auto 1fr;gap:12px;overflow:hidden;padding-bottom:4px}
 #pageGear .pagebody>.sect{margin:0;min-height:0}
 #pageGear .pagebody>.sect:nth-child(1){grid-column:1;grid-row:1}
-#pageGear .pagebody>.sect:nth-child(2){grid-column:1;grid-row:2;overflow-y:auto}
-#pageGear .pagebody>.sect:nth-child(3){grid-column:2;grid-row:1/3;overflow-y:auto}
+#pageGear .pagebody>.gearsect-hero{grid-column:1;grid-row:2;overflow-y:auto}
+#pageGear .pagebody>.gearsect-bag{grid-column:2;grid-row:1/3;overflow-y:auto}
 .herorow{grid-template-columns:48px 1fr auto;padding:5px 10px;margin-bottom:6px}
 .herorow .face{width:48px;height:48px}
 .herorow .act{min-height:40px;padding:6px 14px}
 .pagehead{margin-bottom:8px}.pagehead h2{font-size:24px}
 .backbtn{min-height:44px;padding:7px 18px}
 @media(max-width:900px){#pageGear .pagebody{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
-#pageGear .pagebody>.sect:nth-child(2){grid-column:1;grid-row:2}
-#pageGear .pagebody>.sect:nth-child(3){grid-column:1;grid-row:3}}
+#pageGear .pagebody>.gearsect-hero{grid-column:1;grid-row:2}
+#pageGear .pagebody>.gearsect-bag{grid-column:1;grid-row:3}}
 /* v135 裝備庫三欄單畫面：素材橫條＋英雄/裝備欄＋背包 */
 #pageGear .pagebody{grid-template-columns:660px 1fr;grid-template-rows:auto 1fr}
 #pageGear .pagebody>.sect:nth-child(1){grid-column:1/3;grid-row:1;display:flex;align-items:center;gap:12px;padding:8px 14px}
 #pageGear .pagebody>.sect:nth-child(1) h3{margin:0;white-space:nowrap}
-#pageGear .pagebody>.sect:nth-child(2){grid-column:1;grid-row:2;overflow:hidden;display:grid;grid-template-columns:296px 1fr;grid-template-rows:auto auto 1fr;gap:8px 12px;padding:10px 14px}
-#pageGear .pagebody>.sect:nth-child(2)>h3{grid-column:1/3;margin:0}
+#pageGear .pagebody>.gearsect-hero{grid-column:1;grid-row:2;overflow:hidden;display:grid;grid-template-columns:296px 1fr;grid-template-rows:auto auto 1fr;gap:8px 12px;padding:10px 14px}
+#pageGear .pagebody>.gearsect-hero>h3{grid-column:1/3;margin:0}
 #pageGear .gearheroes{grid-column:1;grid-row:2/4;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;margin:0}
 #pageGear .gearheroes button{padding:6px 2px;font-size:14px}
 #pageGear .gearherostats{grid-column:2;grid-row:2;font-size:14px}
@@ -1507,13 +1507,13 @@ body.in-battle .layout{display:grid}
 #pageGear .gearslot{padding:6px 10px}
 #pageGear .gearslot h4{margin:0 0 4px;font-size:14px}
 #pageGear .gearempty{padding:8px}
-#pageGear .pagebody>.sect:nth-child(3){grid-column:2;grid-row:2;padding:10px 14px}
+#pageGear .pagebody>.gearsect-bag{grid-column:2;grid-row:2;padding:10px 14px}
 #pageGear .gearcard{padding:8px 10px}
 .matchips{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:1100px){#pageGear .pagebody{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
 #pageGear .pagebody>.sect:nth-child(1){grid-column:1}
-#pageGear .pagebody>.sect:nth-child(2){grid-column:1;grid-row:2}
-#pageGear .pagebody>.sect:nth-child(3){grid-column:1;grid-row:3}}
+#pageGear .pagebody>.gearsect-hero{grid-column:1;grid-row:2}
+#pageGear .pagebody>.gearsect-bag{grid-column:1;grid-row:3}}
 /* v137 錯題本大字雙欄 */
 #wrongModal .bookbox{max-width:1150px;width:96vw}
 #wrongBody{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1653,7 +1653,7 @@ body.in-battle .layout{display:grid}
 /* v146 裝備庫重新設計 */
 #pageGear .pagebody{grid-template-columns:840px 1fr}
 #pageGear .sect{background:var(--panel);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 rgba(74,52,40,.45)}
-#pageGear .pagebody>.sect:nth-child(2){display:flex;flex-direction:column;gap:10px}
+#pageGear .pagebody>.gearsect-hero{display:flex;flex-direction:column;gap:10px}
 #pageGear .gearheroes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}
 #pageGear .gearheroes button{padding:7px 2px;font-size:15px}
 #pageGear .gearherostats{font-size:15px;line-height:1.55}
@@ -1865,6 +1865,48 @@ body.in-battle .layout{display:grid}
 .cutin-particles span.p-feather{background-image:url(assets/fx-petal-v180-20261218-1020-6b07.webp);background-color:transparent;border-radius:0}
 .cutin-particles span.p-leaf{background-image:url(assets/fx-leaf-v180-20261218-1020-6b07.webp);background-color:transparent;border-radius:0}
 .cutin-particles span.p-shard{background-image:url(assets/fx-snow-v180-20261218-1020-6b07.webp);background-color:transparent;clip-path:none}
+/* v204 裝備庫背包分頁一屏（不捲動） */
+#pageGear .pagebody>.gearsect-bag{overflow:hidden;display:flex;flex-direction:column}
+#pageGear .geargrid{flex:1;min-height:0;overflow:hidden;align-content:start}
+#pageGear .geargrid .gearcard{padding:7px 9px}
+#pageGear .geargrid .gbtns button{min-height:34px;padding:5px 9px}
+#pageGear .gearpager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;font-weight:900;font-size:16px;flex:none}
+#pageGear .gearpager button{background:#fff;border:2.5px solid var(--line);border-radius:999px;padding:7px 18px;font-weight:900;color:var(--ink);cursor:pointer;min-height:40px}
+#pageGear .gearpager button:disabled{opacity:.4;cursor:default}
+#pageGear .geartabs{display:none}
+@media(max-width:1800px){#pageGear .geargrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1100px){
+ #pageGear .pagebody{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+ #pageGear .pagebody>.sect:nth-child(1){grid-column:1;grid-row:1}
+ #pageGear .geartabs{display:flex;gap:8px;grid-column:1;grid-row:2}
+ #pageGear .geartabs button{flex:1;background:#fff;border:2.5px solid var(--line);border-radius:999px;padding:8px;font-weight:900;font-size:16px;color:var(--ink);cursor:pointer;min-height:44px}
+ #pageGear .geartabs button.sel{background:var(--gold)}
+ #pageGear .pagebody>.gearsect-hero{grid-column:1;grid-row:3;min-height:0}
+ #pageGear .pagebody>.gearsect-bag{grid-column:1;grid-row:3;min-height:0}
+ #pageGear .pagebody[data-gtab="bag"]>.gearsect-hero{display:none}
+ #pageGear .pagebody[data-gtab="hero"]>.gearsect-bag{display:none}
+ #pageGear .geargrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+ #pageGear .geargrid{grid-template-columns:1fr}
+ #pageGear .gearfilter{padding:5px 9px;font-size:13px}
+ #pageGear .gearfilterrow{gap:6px;margin-bottom:8px}
+ #pageGear .gearpager{font-size:14px;gap:8px;margin-top:8px}
+ #pageGear .gearpager button{padding:6px 12px;min-height:38px}
+ #pageGear .pagehint{display:none}
+ #pageGear .pagebody>.sect:nth-child(1){padding:6px 10px;gap:8px}
+ #pageGear .pagebody>.sect:nth-child(1) h3{font-size:13px}
+ #pageGear .matchips{gap:4px}
+ #pageGear .matchip{font-size:12px;padding:3px 8px}
+ #pageGear .gearfilter{min-height:34px}
+ #pageGear .gearheroes button{padding:4px 1px;font-size:13px}
+ #pageGear .gearhero small{display:none}
+ #pageGear .gearherostats{font-size:13px;padding:7px 9px;line-height:1.45}
+ #pageGear .gearslot{height:170px;padding:5px}
+ #pageGear .gearslot h4{font-size:12px}
+ #pageGear .gearslot .gearcard{padding:5px 6px}
+ #pageGear .gearslot .gstats{font-size:12px}
+ #pageGear .gearslot .gmeta{font-size:11px}
+ #pageGear .gearslot .gbtns button{padding:4px 6px;font-size:12px;min-height:32px}}
 </style>
 </head>
 <body>
@@ -4138,7 +4180,7 @@ var GEAR_SPECIAL={crit:{name:"暴擊率",icon:"🎯",base:0.03},
  energy:{name:"聚氣速度",icon:"⚡",base:0.04},
  heal:{name:"治療效果",icon:"💚",base:0.05}};
 var GEAR_BAG_MAX=60,GEAR_PLUS_MAX=10;
-var gearSelHero=null,gearFilter="all",gearEnhUid=null,gearEnhQ=null,gearUidSeq=0;
+var gearSelHero=null,gearFilter="all",gearEnhUid=null,gearEnhQ=null,gearUidSeq=0,gearBagPage=0,gearTab="bag"; /* v204 背包分頁 */
 function freshGear(){return{bag:[],equipped:{},
  mats:{stone:0,cn:0,math:0,eng:0,nat:0,soc:0,star:0},
  pity:0,drops:0,enhances:0};}
@@ -4480,6 +4522,17 @@ function gearCardHTML(it,hero){
   +"</div></div>";
 }
 var gearNewClearTimer=null;
+var gearResizeTimer=null;
+window.addEventListener("resize",function(){ /* v204 縮放後依新欄列重分頁 */
+ if(document.body.getAttribute("data-view")!=="gear")return;
+ clearTimeout(gearResizeTimer);
+ gearResizeTimer=setTimeout(function(){
+  if(document.body.getAttribute("data-view")==="gear")renderGear();},200);});
+function gearBagPageSize(){ /* v204 依欄數×列數，矮螢幕少一列保一屏 */
+ var w=window.innerWidth||1200,h=window.innerHeight||900;
+ var cols=w>1800?3:w>640?2:1;
+ var rows=(w>1800&&h>=940)?3:(h<720?1:2);
+ return cols*rows;}
 function renderGear(){
  if(gearNewClearTimer)clearTimeout(gearNewClearTimer);
  var gearPage=$("pageGear");
@@ -4522,6 +4575,11 @@ function renderGear(){
   return gearFilter==="all"||it.slot===gearFilter;})
   .slice().sort(function(a,b){
    return (b.isNew?1:0)-(a.isNew?1:0)||b.rarity-a.rarity||b.plus-a.plus;});
+ var bagPages=Math.max(1,Math.ceil(bag.length/gearBagPageSize()));
+ if(gearBagPage>=bagPages)gearBagPage=bagPages-1;
+ if(gearBagPage<0)gearBagPage=0;
+ var bagPageItems=bag.slice(gearBagPage*gearBagPageSize(),
+  (gearBagPage+1)*gearBagPageSize());
  var filters=[["all","全部"],["up","▲ 只看變強"],
   ["weapon",gearIconHTML("weapon")+" 武器"],
   ["armor",gearIconHTML("armor")+" 防具"],
@@ -4533,7 +4591,11 @@ function renderGear(){
  box.innerHTML=
   '<div class="sect"><h3>🧱 強化素材</h3><div class="matchips">'+matsHtml+"</div>"
     +"</div>"
-  +'<div class="sect"><h3>👥 選擇英雄（金框＝上場中）</h3><div class="gearheroes">'
+  +'<div class="geartabs"><button type="button" data-gear-tab="hero"'
+  +(gearTab==="hero"?' class="sel"':"")+'>👥 英雄裝備</button>'
+  +'<button type="button" data-gear-tab="bag"'
+  +(gearTab==="bag"?' class="sel"':"")+'>🎒 背包</button></div>'
+  +'<div class="sect gearsect-hero"><h3>👥 選擇英雄（金框＝上場中）</h3><div class="gearheroes">'
   +heroChips+"</div>"
   +'<div class="gearherostats"><b>'+hero.title+"・"+hero.name+"</b>（"
   +SUBJ[hero.subj].name+"）生命 "+st.hp+"・攻擊 "+st.atk+"・防禦 "+st.def
@@ -4548,21 +4610,34 @@ function renderGear(){
     return parts.length?"<br>🎉 升級強化："+parts.join("・"):"";})()
   +'</small><br><button type="button" class="cbtn" id="gearBestBtn">✨ 一鍵裝備最佳</button></div>' 
   +'<div class="gearslots">'+slotsHtml+"</div></div>"
-  +'<div class="sect"><h3>🎒 背包（'+g.bag.length+" / "+GEAR_BAG_MAX+"）</h3>"
+  +'<div class="sect gearsect-bag"><h3>🎒 背包（'+g.bag.length+" / "+GEAR_BAG_MAX+"）</h3>"
   +'<div class="gearfilterrow">'+filters+'<button type="button" class="gearfilter" id="gearFuseBtn">🔥 三合一合成</button><button type="button" class="gearfilter" id="gearCleanBtn">🧹 分解普通裝備</button></div>'
-  +(bag.length?'<div class="geargrid">'+bag.map(function(it){
+  +(bag.length?'<div class="geargrid">'+bagPageItems.map(function(it){
       return gearCardHTML(it,hero);}).join("")+"</div>"
+    +(bagPages>1?'<div class="gearpager"><button type="button" data-gear-page="-1"'
+      +(gearBagPage<=0?" disabled":"")+'>◀ 上一頁</button><span>第 '
+      +(gearBagPage+1)+" / "+bagPages+" 頁・共 "+bag.length+' 件</span>'
+      +'<button type="button" data-gear-page="1"'
+      +(gearBagPage>=bagPages-1?" disabled":"")+'>下一頁 ▶</button></div>':"")
     :'<div class="gearempty">'+(gearFilter==="up"
       ?"目前沒有可直接換上、比"+hero.name+"身上更強的裝備（項鍊與其他英雄裝備中的不列入）。打魔王關或合成裝備，就有機會變強！"
       :"背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！"
       +"魔王關和第一次通關必掉一件。")+"</div>")
   +"</div>";
+ box.setAttribute("data-gtab",gearTab);
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-tab]"),
+  function(b){b.addEventListener("click",function(){
+   gearTab=b.getAttribute("data-gear-tab");sfx("click");renderGear();});});
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-hero]"),
   function(b){b.addEventListener("click",function(){
-   gearSelHero=b.getAttribute("data-gear-hero");sfx("click");renderGear();});});
+   gearSelHero=b.getAttribute("data-gear-hero");gearBagPage=0;sfx("click");renderGear();});});
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-filter]"),
   function(b){b.addEventListener("click",function(){
-   gearFilter=b.getAttribute("data-gear-filter");sfx("click");renderGear();});});
+   gearFilter=b.getAttribute("data-gear-filter");gearBagPage=0;sfx("click");renderGear();});});
+ Array.prototype.forEach.call(box.querySelectorAll("[data-gear-page]"),
+  function(b){b.addEventListener("click",function(){
+   gearBagPage+=parseInt(b.getAttribute("data-gear-page"),10)||0;
+   sfx("click");renderGear();});});
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-equip]"),
   function(b){b.addEventListener("click",function(){
    equipGear(gearSelHero,b.getAttribute("data-gear-equip"));});});
@@ -4677,7 +4752,7 @@ function fuseGear(){
    if(ni.slot==="necklace"){if(!ni.effect)ni.effect=["revive","invincible","splash","double"][Math.floor(Math.random()*4)];ni.name=GEAR_NECKLACE[ni.effect].name;}
    ni.isNew=true;g2.bag.push(ni);saveProgress();sfx("levelup");
    toast("🔥 合成成功！獲得「"+ni.name+"」（"+GEAR_RARITY[ni.rarity].name+"）");
-   renderGear();});
+   gearBagPage=0;renderGear();});
 }
 function dismantleGear(uid){
  var it=gearByUid(uid);
@@ -14546,13 +14621,21 @@ function roundRectPath(c,x,y,w,h,r){
  c.closePath();
 }
 function wrapCenterText(c,text,cx,y,maxW,lineH,maxLines){
- var chars=String(text).split(""),lines=[],cur="";
- chars.forEach(function(ch){
-  if(c.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch;}
-  else cur+=ch;
+ /* v204 數字/英文詞整段不拆（如傷害 5196、答對 3/5、MVP） */
+ var tokens=String(text).match(/[0-9A-Za-z]+(?:[/.,:][0-9A-Za-z]+)*|./gu)||[];
+ var lines=[],cur="";
+ tokens.forEach(function(tok){
+  if(c.measureText(cur+tok).width>maxW&&cur){lines.push(cur);cur="";}
+  if(c.measureText(tok).width>maxW){
+   tok.split("").forEach(function(ch){
+    if(c.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch;}
+    else cur+=ch;});
+   return;}
+  cur+=tok;
  });
  if(cur)lines.push(cur);
- lines=lines.slice(0,maxLines);
+ if(lines.length>maxLines){lines=lines.slice(0,maxLines);
+  lines[maxLines-1]+="…";}
  lines.forEach(function(ln,i){c.fillText(ln,cx,y+i*lineH);});
  return lines.length;
 }
