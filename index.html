@@ -7417,9 +7417,10 @@ function renderPrepPanel(){
    var hb=(progress.heroBuffs&&progress.heroBuffs[x.id])||{};
    return a+Math.round((t.hp*(1+0.03*(hb.hp|0))+t.atk*8*(1+0.03*(hb.atk|0))+t.def*20));},0);
   var L=LEVELS[currentLevel];
-  var special=towerMode||examMode||bossRushMode||challengeMode||eventMode;
-  var drop=(eventMode&&eventStage===2)?"🎁 活動魔王關：勝利必掉裝備"
-   :special?"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）"
+  var anyMode=revengeMode||challengeMode||towerMode||bossRushMode||mirrorMode||unitMode||examMode||eventMode; /* v231 與結算 L=null 口徑一致 */
+  var drop=(eventMode&&eventStage===2)?"🎁 活動魔王關：勝利必掉裝備三選一＋星輝碎片"
+   :bossRushMode?"🎁 魔王連戰：勝利必掉裝備三選一＋星輝碎片"
+   :anyMode?"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）"
    :L&&L.boss?"🎁 魔王關：勝利必掉裝備＋星輝碎片"
    :L&&!(progress.levels&&progress.levels.stars&&progress.levels.stars[currentLevel])?"🎁 首次通關必掉裝備！"
    :"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）";
@@ -9444,7 +9445,7 @@ function drawBoard(){
  /* v230 前後排提示字:名牌之上繪製，不再被英雄名牌半遮；加底 pill 保證可讀 */
  if(phase==="prep"){
   ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  [["後排",cellCenter(0.5,9.35)],["前排 → 敵人方向",cellCenter(4.7,0.15)]].forEach(function(it){
+  prepRowLabels().forEach(function(it){ /* v231 後排左移+名牌避讓,兩者都完整 */
    var w=ctx.measureText(it[0]).width+22;
    ctx.beginPath();
    if(ctx.roundRect)ctx.roundRect(it[1].x-w/2,it[1].y-14,w,28,14);
@@ -10033,6 +10034,8 @@ function drawSummonSpirit(u){
   ctx.strokeStyle="rgba(233,185,73,0.85)";ctx.lineWidth=3;ctx.stroke();
  }
 }
+function prepRowLabels(){ /* v231 前後排標籤唯一來源:避讓登記與繪製共用 */
+ return [["後排",cellCenter(0.15,9.55)],["前排 → 敵人方向",cellCenter(4.7,0.15)]];}
 function drawNamePlates(sorted){
  /* 可見邏輯矩形（鏡頭推近/手機寬度下也正確），名字牌夾在這裡面不貼邊被切 */
  var visL=Math.max(0,-view.ox/view.s),visR=Math.min(1240,(view.w-view.ox)/view.s);
@@ -10064,6 +10067,10 @@ function drawNamePlates(sorted){
   }
   return area;
  }
+ if(phase==="prep"){ /* v231 標籤在名牌上層繪製,名牌須避開標籤,否則標籤壓住名牌字 */
+  ctx.font="900 17px 'Noto Sans TC',sans-serif";
+  prepRowLabels().forEach(function(it){
+   placed.push({x:it[1].x,y:it[1].y,w:ctx.measureText(it[0]).width+22,h:28,wt:8});});}
  /* 穩定優先序：英雄先放、魔王/精英其次，避免位置排序翻轉造成牌子跳動 */
  var order=sorted.filter(function(u){return u.hp>0;}).slice().sort(function(a,b){
   function rank(u){return u.side==="hero"?0:(u.boss||u.elite)?1:2;}
