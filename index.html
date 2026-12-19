@@ -2070,6 +2070,25 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
  #wrongBody .wdetail .wq[style]{font-size:18px!important}
  #wrongBody:has(.wrongcard.open) .wrongcard:not(.open){flex-basis:46px}
 }
+/* v212 圖鑑全寬一屏：容器全寬全高（舊 max-width:1250 特異性壓過全寬規則致左右空白），
+   格線 flex 填滿剩餘高度、立繪可縮，15 位英雄三排完整不裁切不捲動 */
+#dexModal{padding:0}
+#dexModal .bookbox{width:100vw;max-width:none;height:100dvh;max-height:100dvh;border-radius:0}
+#dexModal .maphead,#dexModal .filterrow{flex:none}
+#dexBody:has(>.dexgrid){display:flex;flex-direction:column}
+#dexBody .dexgrid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+#dexBody .dexcard{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#dexBody .dexcard .dportrait{flex:1 1 auto;min-height:0;height:auto;max-height:200px;width:100%}
+#dexBody .dexcard>*:last-child{flex:none}
+#dexBody .bosssprite{flex:1;min-height:0;height:auto}
+@media(max-height:820px),(max-width:640px){
+ #dexBody .dexcard{padding:7px}
+ #dexBody .dexcard .dname{font-size:14.5px;margin-top:4px}
+}
+@media(max-width:640px){
+ #dexModal .bookbox{padding:12px 14px}
+ #dexModal .fbtn{padding:4px 9px;min-height:32px;font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -7781,7 +7800,7 @@ function renderDex(){
        :'<button class="wearbtn" data-petpick="'+pet.id+'">選牠上場</button>')
      +"</div></div></div>";
    }).join("")+"</div>"
-   +'<div style="font-weight:900;font-size:14px;margin:14px 0 6px">🌦 五區天氣地形</div>'
+   +'<div class="dexsecthead" style="font-weight:900;font-size:14px;margin:14px 0 6px">🌦 五區天氣地形</div>'
    +REGIONS.map(function(r){var w=WEATHERS[r.subj];
      return '<div class="bondrow on"><span class="bic">'+w.icon+'</span><span><b>'
       +r.icon+" "+r.name+"・"+w.name+"</b><small>"+w.desc+"</small></span></div>";}).join("");
@@ -7831,9 +7850,9 @@ function renderDex(){
      +'<div class="dlist">💡 '+(lit?m.tip:"開戰遇見就會點亮！")
      +"</div></div></div>";
    }).join("")+"</div>"
-   +'<div style="font-weight:900;font-size:15px;margin:16px 0 4px">⭐ 精英怪詞綴圖鑑（累積擊敗 '
+   +'<div class="dexsecthead" style="font-weight:900;font-size:15px;margin:16px 0 4px">⭐ 精英怪詞綴圖鑑（累積擊敗 '
    +(es.kills|0)+" 隻）</div>"
-   +'<div style="font-weight:900;font-size:13px;line-height:1.65;opacity:.85">一般關卡與各模式會隨機出現帶詞綴的精英怪：體型放大、金色光圈、頭上金色標籤，佈陣時就先看得到。擊敗每隻額外全隊經驗 +12（依難度倍率）。</div>'
+   +'<div class="dexsecthead" style="font-weight:900;font-size:13px;line-height:1.65;opacity:.85">一般關卡與各模式會隨機出現帶詞綴的精英怪：體型放大、金色光圈、頭上金色標籤，佈陣時就先看得到。擊敗每隻額外全隊經驗 +12（依難度倍率）。</div>'
    +ELITE_KEYS.map(function(k){
      var af=ELITE_AFFIXES[k];
      var seenN=(es.seen||{})[k]|0,killN=(es.killed||{})[k]|0;
@@ -15927,7 +15946,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  function dexPageSize(body){
   var w=window.innerWidth,h=window.innerHeight;
   if(body.querySelector(".kgrid"))return w<=900?2:(h<820?3:6);
-  if(body.querySelector(".dexgrid"))return w<=900?4:(h<820?5:(w<=1000?6:(body.querySelector('.bondrow')?10:15)));
+  if(body.querySelector(".dexgrid"))return w<=900?4:(w<=1000?6:(body.querySelector('.bondrow')?10:15));
   if(body.querySelector(".theaterrow"))return w<=900?2:((w<1200||h<820)?4:5); /* v206 */
   if(body.querySelector(".storyrow"))return w<=900?4:(h<820?6:8);
   return (h<820||w<=900)?6:8;
@@ -15945,6 +15964,16 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   if(dexPage>=pages)dexPage=pages-1;if(dexPage<0)dexPage=0;
   items.forEach(function(c,i){
    c.style.display=(i>=dexPage*per&&i<(dexPage+1)*per)?"":"none";});
+  Array.prototype.forEach.call(body.querySelectorAll(".dexgrid"),function(g){
+   var any=false;
+   Array.prototype.forEach.call(g.children,function(c){
+    if(c.style.display!=="none")any=true;});
+   g.style.display=any?"":"none";});
+  var anyBond=false;
+  Array.prototype.forEach.call(body.querySelectorAll(":scope > .bondrow"),function(c){
+   if(c.style.display!=="none")anyBond=true;});
+  Array.prototype.forEach.call(body.querySelectorAll(".dexsecthead"),function(c){
+   c.style.display=anyBond?"":"none";});
   var old=body.querySelector(".dexpager");if(old)old.remove();
   if(pages>1){
    var bar=document.createElement("div");bar.className="dexpager";
