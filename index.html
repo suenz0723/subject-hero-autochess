@@ -4408,13 +4408,18 @@ function freshGear(){return{bag:[],equipped:{},
 function cleanGear(x){
  var out=freshGear();
  if(!x||typeof x!=="object")return out;
- var seen={};
+ var seen={},uidMap={},uidSeq=0;
  if(Array.isArray(x.bag))x.bag.forEach(function(it){
   if(!it||typeof it!=="object")return;
   if(it.slot==="charm")it=Object.assign({},it,{slot:"ring"}); /* v69飾品遷移為戒指 */
   if(!GEAR_SLOTS[it.slot]||!SUBJ[it.subj])return;
-  var uid=typeof it.uid==="string"&&it.uid?it.uid:null;
-  if(!uid||seen[uid])return;seen[uid]=true;
+  var rawUid=typeof it.uid==="string"&&it.uid?it.uid:null;
+  if(!rawUid||uidMap[rawUid])return;
+  /* v216 uid 會進 data 屬性/onclick，不合格式就換新 uid 並同步 equipped，不丟裝備 */
+  var uid=/^[A-Za-z0-9_-]{1,64}$/.test(rawUid)?rawUid
+   :"g"+(++uidSeq).toString(36)+"-fix-"+out.bag.length.toString(36);
+  if(seen[uid])uid=uid+"-"+(++uidSeq).toString(36);
+  uidMap[rawUid]=uid;seen[uid]=true;
   var names=it.slot==="necklace"?GEAR_NECK_NAMES[it.subj]
    :GEAR_NAMES[it.subj][it.slot];
   out.bag.push({uid:uid,slot:it.slot,subj:it.subj,
@@ -4431,7 +4436,8 @@ function cleanGear(x){
    var eq=x.equipped[h.id];if(!eq||typeof eq!=="object")return;
    var rec={};
    GEAR_EQUIP_KEYS.forEach(function(key){
-    var uid=eq[key]||(key==="ring1"?eq.charm:null); /* v69飾品欄遷移 */
+    var rawUid2=eq[key]||(key==="ring1"?eq.charm:null); /* v69飾品欄遷移 */
+    var uid=uidMap[rawUid2]||rawUid2;
     var slot=key.indexOf("ring")===0?"ring":key;
     var it=out.bag.filter(function(b){return b.uid===uid&&b.slot===slot;})[0];
     if(it&&!Object.keys(out.equipped).some(function(hid){
@@ -4461,7 +4467,7 @@ function cleanPendingBuffs(x){
  return Array.isArray(x)?x.filter(function(id){return !!heroById(id);}).slice(0,300):[];}
 function cleanPendingGearChoices(x,bag){
  if(!Array.isArray(x))return[];
- var seen={};(bag||[]).forEach(function(it){if(it&&it.uid)seen[it.uid]=true;});
+ var seen={},uidSeq=0;(bag||[]).forEach(function(it){if(it&&it.uid)seen[it.uid]=true;});
  var out=[];
  x.forEach(function(choice){
   if(!Array.isArray(choice))return;
@@ -4470,8 +4476,11 @@ function cleanPendingGearChoices(x,bag){
    if(!it||typeof it!=="object")return;
    if(it.slot==="charm")it=Object.assign({},it,{slot:"ring"});
    if(!GEAR_SLOTS[it.slot]||!SUBJ[it.subj])return;
-   var uid=typeof it.uid==="string"&&it.uid?it.uid:null;
-   if(!uid||seen[uid])return;seen[uid]=true;
+   var rawUid=typeof it.uid==="string"&&it.uid?it.uid:null;
+   if(!rawUid||seen[rawUid])return;seen[rawUid]=true;
+   var uid=/^[A-Za-z0-9_-]{1,64}$/.test(rawUid)?rawUid
+    :"g"+(++uidSeq).toString(36)+"-fixp-"+items.length.toString(36);
+   if(seen[uid])uid=uid+"-"+(++uidSeq).toString(36);seen[uid]=true;
    var names=it.slot==="necklace"?GEAR_NECK_NAMES[it.subj]
     :GEAR_NAMES[it.subj][it.slot];
    items.push({uid:uid,slot:it.slot,subj:it.subj,
@@ -5223,6 +5232,19 @@ function saveProgress(){
     toast("⚠️ 這台裝置的存檔空間好像滿了，進度可能存不起來，請清出一些瀏覽器空間。");}
  }
 }
+/* v216 存檔清洗共用：計數夾值/字串清單去重白名單。
+   注意首次 loadProgress 在 STORY/THEATER/BASE/SEASON 等常數定義前執行，
+   那些集合一律用形狀白名單（regex），不可引用未定義清單誤刪正常進度。 */
+function cleanCount(v,max){return (typeof v==="number"&&isFinite(v))
+ ?Math.max(0,Math.min(max||999999,Math.floor(v))):0;}
+function cleanSeenList(arr,ok,max){var out=[],seen={};
+ if(Array.isArray(arr))arr.forEach(function(x){
+  if(typeof x==="string"&&!seen[x]&&ok(x)){seen[x]=true;out.push(x);}});
+ return out.slice(0,max||999);}
+function cleanFlagMap(x,ok){var out={};
+ if(x&&typeof x==="object")Object.keys(x).forEach(function(k){
+  if(x[k]===true&&ok(k))out[k]=true;});
+ return out;}
 function loadProgress(){
  initProgress();
  try{
@@ -5249,54 +5271,109 @@ function loadProgress(){
      更舊存檔沒有 gear 欄位時自動給空背包，不影響進度。 */
   var cleanedGear=cleanGear(d.gear);
   progress={heroes:{},mastery:{},
-   wrongBook:Array.isArray(d.wrongBook)?d.wrongBook.filter(function(w){
-     return w&&typeof w.q==="string"&&SUBJ[w.subj]&&Array.isArray(w.o);})
-     .map(function(w){return{id:w.id||(w.subj+"|"+w.q),subj:w.subj,q:w.q,o:w.o,
-      a:typeof w.a==="number"?w.a:0,hint:w.hint||"",explain:w.explain||"",
-      answer:w.answer||w.o[w.a]||"",wrongCount:w.wrongCount||1,
-      grade:[3,4,5,6].indexOf(w.grade)>=0?w.grade:3,
-      unit:typeof w.unit==="string"?w.unit:"",
-      diff:typeof w.diff==="number"?w.diff:2,
-      t:typeof w.t==="string"?w.t:"choice",
-      items:Array.isArray(w.items)?w.items:null,
-      pairs:Array.isArray(w.pairs)?w.pairs:null,
-      scene:typeof w.scene==="string"?w.scene:"",
-      streak:w.streak||0,lastWrongAt:w.lastWrongAt||0,
-      dueBattle:typeof w.dueBattle==="number"?w.dueBattle:0,
-      dueAt:w.dueAt||0,
-      lastRightBattle:typeof w.lastRightBattle==="number"?w.lastRightBattle:-1};}):[],
-   bossesSeen:Array.isArray(d.bossesSeen)?d.bossesSeen.filter(function(x){return typeof x==="string";}):[],
-   achSeen:Array.isArray(d.achSeen)?d.achSeen.filter(function(x){return typeof x==="string";}):[],
+   wrongBook:(function(arr){if(!Array.isArray(arr))return[];
+     var seen={},out=[];
+     arr.forEach(function(w){
+      if(out.length>=1000||!w||typeof w!=="object"||typeof w.q!=="string"
+       ||!w.q||!SUBJ[w.subj]||!Array.isArray(w.o))return;
+      var opts=w.o.filter(function(x){return typeof x==="string";})
+       .map(function(x){return x.slice(0,80);}).slice(0,6);
+      if(opts.length<1)return; /* order/match 的 o 只有 1 個正確答案文字 */
+      var q=w.q.slice(0,200),id=(w.subj+"|"+q).slice(0,220); /* id 重算去重 */
+      if(seen[id])return;seen[id]=true;
+      var a=cleanCount(w.a,opts.length-1);
+      function strList(x){return Array.isArray(x)
+       ?x.filter(function(v){return typeof v==="string";})
+         .map(function(v){return v.slice(0,60);}).slice(0,8):null;}
+      var t=["choice","tf","fill","order","match","scene"].indexOf(w.t)>=0?w.t:"choice";
+      var items=strList(w.items);
+      var pairs=Array.isArray(w.pairs)?w.pairs.filter(function(pr){
+         return Array.isArray(pr)&&pr.length>=2
+          &&typeof pr[0]==="string"&&typeof pr[1]==="string";})
+         .map(function(pr){return[pr[0].slice(0,60),pr[1].slice(0,60)];}).slice(0,8):null;
+      if(t==="order"&&(!items||items.length<2))return; /* 無作答資料會卡死答題彈窗 */
+      if(t==="match"&&(!pairs||pairs.length<2))return;
+      if(t!=="order"&&t!=="match"&&opts.length<2)return;
+      out.push({id:id,subj:w.subj,q:q,o:opts,a:a,
+       hint:typeof w.hint==="string"?w.hint.slice(0,200):"",
+       explain:typeof w.explain==="string"?w.explain.slice(0,400):"",
+       answer:typeof w.answer==="string"?w.answer.slice(0,80):opts[a],
+       wrongCount:Math.max(1,cleanCount(w.wrongCount,999)),
+       grade:[3,4,5,6].indexOf(w.grade)>=0?w.grade:3,
+       unit:typeof w.unit==="string"?w.unit.slice(0,40):"",
+       diff:Math.max(1,cleanCount(w.diff,3)),
+       t:t,items:items,pairs:pairs,
+       scene:typeof w.scene==="string"?w.scene.slice(0,120):"",
+       streak:cleanCount(w.streak,1), /* 正常只會 0/1，2 已移出錯題本 */
+       lastWrongAt:cleanCount(w.lastWrongAt,4102444800000),
+       dueBattle:Math.min(cleanCount(w.dueBattle,999999),
+        cleanCount(typeof d.doneBattles==="number"?d.doneBattles:d.battles,1000000)+10),
+       dueAt:cleanCount(w.dueAt,4102444800000),
+       lastRightBattle:(typeof w.lastRightBattle==="number"&&isFinite(w.lastRightBattle))
+        ?Math.max(-1,Math.min(999999,Math.floor(w.lastRightBattle))):-1});});
+     return out;})(d.wrongBook),
+   bossesSeen:cleanSeenList(d.bossesSeen,function(x){return !!SUBJ[x]||x==="final";},6),
+   achSeen:cleanSeenList(d.achSeen,function(x){return !!achById(x);},999),
    achAt:(d.achAt&&typeof d.achAt==="object")?(function(o){var r={};
-    Object.keys(o).forEach(function(k){if(typeof o[k]==="number"&&o[k]>0)r[k]=o[k];});
+    Object.keys(o).forEach(function(k){
+     if(achById(k)&&typeof o[k]==="number"&&isFinite(o[k])&&o[k]>0)
+      r[k]=Math.min(4102444800000,o[k]);});
     return r;})(d.achAt):{},
-   wornTitle:typeof d.wornTitle==="string"?d.wornTitle:null,
+   wornTitle:(typeof d.wornTitle==="string"&&achById(d.wornTitle))?d.wornTitle:null,
    grade:[3,4,5,6].indexOf(d.grade)>=0?d.grade:3,
    difficulty:DIFFS[d.difficulty]?d.difficulty:"normal",
-   bossRushBest:Math.max(0,Math.min(6,d.bossRushBest|0)),
-   bossRushWins:Math.max(0,d.bossRushWins|0),
-   mirrorWins:Math.max(0,d.mirrorWins|0),
-   coop:(d.coop&&typeof d.coop==="object")?d.coop:null,
-   unitStats:(d.unitStats&&typeof d.unitStats==="object")?d.unitStats:{},
-   unitBattles:Math.max(0,d.unitBattles|0),
-   unitDone:(d.unitDone&&typeof d.unitDone==="object")?d.unitDone:{},
-   unitSel:(d.unitSel&&typeof d.unitSel==="object")?d.unitSel:null,
-   examSel:(d.examSel&&typeof d.examSel==="object")?d.examSel:null,
+   bossRushBest:cleanCount(d.bossRushBest,6),
+   bossRushWins:cleanCount(d.bossRushWins,99999),
+   mirrorWins:cleanCount(d.mirrorWins,99999),
+   coop:(function(c){if(!c||typeof c!=="object")return null;
+     var g0=[3,4,5,6].indexOf(d.grade)>=0?d.grade:3;
+     return{on:c.on===true,grades:[0,1].map(function(i){
+      return (Array.isArray(c.grades)&&[3,4,5,6].indexOf(c.grades[i])>=0)
+       ?c.grades[i]:g0;})};})(d.coop),
+   unitStats:(function(x){var out={};
+     if(x&&typeof x==="object")Object.keys(x).slice(0,400).forEach(function(k){
+      var v=x[k];
+      if(/^[3-6]\|(cn|math|eng|nat|soc)\|.{1,40}$/.test(k)
+       &&v&&typeof v==="object"){
+       var asked=cleanCount(v.asked,100000);
+       out[k]={asked:asked,firstRight:Math.min(asked,cleanCount(v.firstRight,100000))};}});
+     return out;})(d.unitStats),
+   unitBattles:cleanCount(d.unitBattles,99999),
+   unitDone:cleanFlagMap(d.unitDone,function(k){
+     return /^[3-6]\|(cn|math|eng|nat|soc)\|.{1,40}$/.test(k);}),
+   unitSel:(function(x){return (x&&typeof x==="object"
+     &&[3,4,5,6].indexOf(x.grade)>=0&&SUBJ[x.subj]
+     &&typeof x.unit==="string"&&x.unit&&x.unit.length<=40)
+     ?{grade:x.grade,subj:x.subj,unit:x.unit}:null;})(d.unitSel),
+   examSel:(function(x){return (x&&typeof x==="object"
+     &&[3,4,5,6].indexOf(x.grade)>=0&&(x.subj==="all"||SUBJ[x.subj])
+     &&(x.count===10||x.count===20))
+     ?{grade:x.grade,subj:x.subj,count:x.count}:null;})(d.examSel),
    examSession:(function(x){if(!x||typeof x!=="object"||!Array.isArray(x.answers))return null;
     if([3,4,5,6].indexOf(x.grade)<0||!(x.subj==="all"||SUBJ[x.subj]))return null;
     if(x.count!==10&&x.count!==20)return null;
-    var ans=x.answers.filter(function(a){return a&&SUBJ[a.subj]
+    var ans=x.answers.filter(function(a){return a&&typeof a==="object"&&SUBJ[a.subj]
      &&typeof a.q==="string"&&["first","second","fail"].indexOf(a.result)>=0;})
-     .map(function(a){return{subj:a.subj,unit:typeof a.unit==="string"?a.unit:"複習",
-      q:a.q,answer:typeof a.answer==="string"?a.answer:"",
-      explain:typeof a.explain==="string"?a.explain:"",
-      type:typeof a.type==="string"?a.type:"choice",result:a.result};});
+     .map(function(a){return{subj:a.subj,
+      unit:typeof a.unit==="string"&&a.unit?a.unit.slice(0,60):"複習",
+      q:a.q.slice(0,500),
+      answer:typeof a.answer==="string"?a.answer.slice(0,200):"",
+      explain:typeof a.explain==="string"?a.explain.slice(0,1000):"",
+      type:["choice","tf","fill","order","match","scene"].indexOf(a.type)>=0?a.type:"choice",
+      result:a.result};});
     if(ans.length>=x.count)return null;
     return{grade:x.grade,subj:x.subj,count:x.count,
-     wave:Math.max(1,x.wave|0||1),answers:ans,at:x.at||0};})(d.examSession),
+     wave:Math.max(1,cleanCount(x.wave,99)),answers:ans,
+     at:cleanCount(x.at,4102444800000)};})(d.examSession),
    examHistory:Array.isArray(d.examHistory)?d.examHistory.filter(function(h){
-     return h&&[3,4,5,6].indexOf(h.grade)>=0&&(h.subj==="all"||SUBJ[h.subj])
-      &&(h.count===10||h.count===20)&&typeof h.score==="number";}).slice(-30):[],
+     return h&&typeof h==="object"&&[3,4,5,6].indexOf(h.grade)>=0
+      &&(h.subj==="all"||SUBJ[h.subj])
+      &&(h.count===10||h.count===20)&&typeof h.score==="number";})
+     .map(function(h){return{at:cleanCount(h.at,4102444800000),grade:h.grade,
+      subj:h.subj,count:h.count,answered:cleanCount(h.answered,20),
+      score:cleanCount(h.score,100),first:cleanCount(h.first,20),
+      second:cleanCount(h.second,20),fail:cleanCount(h.fail,20),
+      completed:h.completed===true};}).slice(-30):[],
    examStats:(d.examStats&&typeof d.examStats==="object")
     ?{done:Math.max(0,d.examStats.done|0),best:Math.max(0,Math.min(100,d.examStats.best|0))}
     :{done:0,best:0},
@@ -5311,31 +5388,115 @@ function loadProgress(){
     return{font:[0,1,2].indexOf(a.font)>=0?a.font:0,
      reduceMotion:a.reduceMotion===true,colorblind:a.colorblind===true,
      bigTouch:a.bigTouch===true};})(d.a11y),
-   passport:(d.passport&&typeof d.passport==="object")?d.passport:null,
-   qSeen:(d.qSeen&&typeof d.qSeen==="object")?d.qSeen:{},
-   adapt:(d.adapt&&typeof d.adapt==="object")?d.adapt:{},
-   daily:(d.daily&&typeof d.daily==="object"&&typeof d.daily.date==="string"
-     &&Array.isArray(d.daily.missions))?d.daily:null,
+   passport:(function(pp){if(!pp||typeof pp!=="object")return null;
+     function counters(c){c=(c&&typeof c==="object")?c:{};
+      return{right:cleanCount(c.right,100000),
+       subjects:cleanSeenList(c.subjects,function(k){return !!SUBJ[k];},5),
+       revenge:cleanCount(c.revenge,100000),battles:cleanCount(c.battles,100000),
+       wins:cleanCount(c.wins,100000)};}
+     function flags(x){return cleanFlagMap(x,function(k){
+       return PASS_GOALS.some(function(m){return m.id===k;});});}
+     var cur=null;
+     if(pp.current&&typeof pp.current==="object"
+      &&typeof pp.current.week==="string"&&pp.current.week.length<=20)
+      cur={week:pp.current.week,counters:counters(pp.current.counters),
+       stamped:flags(pp.current.stamped),announced:flags(pp.current.announced)};
+     var hist=Array.isArray(pp.history)?pp.history.filter(function(h){
+       return h&&typeof h==="object"&&typeof h.week==="string"&&h.week.length<=20;})
+       .map(function(h){return{week:h.week,counters:counters(h.counters),
+        stamps:cleanSeenList(h.stamps,function(k){
+         return PASS_GOALS.some(function(m){return m.id===k;});},8)};})
+       .slice(0,12):[];
+     return{current:cur,history:hist};})(d.passport),
+   qSeen:(function(x){var out={};
+     if(x&&typeof x==="object")Object.keys(x).slice(0,100).forEach(function(k){
+      if(/^[3-6]\|(cn|math|eng|nat|soc)(\|.{1,40})?$/.test(k)
+       &&Array.isArray(x[k]))
+       out[k]=cleanSeenList(x[k],function(v){return v.length<=200;},200);});
+     return out;})(d.qSeen),
+   adapt:(function(x){var out={};
+     if(x&&typeof x==="object")Object.keys(SUBJ).forEach(function(k){
+      var v=x[k];
+      if(v&&typeof v==="object"&&typeof v.streak==="number"&&isFinite(v.streak))
+       out[k]={streak:Math.max(-99,Math.min(99,Math.floor(v.streak)))};});
+     return out;})(d.adapt),
+   daily:(function(x){
+     if(!x||typeof x!=="object"||typeof x.date!=="string"
+      ||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!Array.isArray(x.missions))
+      return null;
+     var missions=cleanSeenList(x.missions,function(id){return !!dailyById(id);},3);
+     if(missions.length!==3)return null;
+     var c=(x.counters&&typeof x.counters==="object")?x.counters:{};
+     function flags(o){return cleanFlagMap(o,function(k){return !!dailyById(k);});}
+     return{date:x.date,missions:missions,
+      counters:{right:cleanCount(c.right,100000),wins:cleanCount(c.wins,100000),
+       battles:cleanCount(c.battles,100000),
+       subjects:cleanSeenList(c.subjects,function(k){return !!SUBJ[k];},5),
+       maxCombo:cleanCount(c.maxCombo,9999),skills:cleanCount(c.skills,100000),
+       revenge:cleanCount(c.revenge,100000)},
+      claimed:flags(x.claimed),announced:flags(x.announced)};})(d.daily),
    tutorialSeen:d.tutorialSeen===true,
-   report:(d.report&&typeof d.report==="object"&&d.report.total
-     &&typeof d.report.total==="object")?d.report:null,
-   dailyChallenge:(d.dailyChallenge&&typeof d.dailyChallenge==="object"
-     &&typeof d.dailyChallenge.date==="string")?d.dailyChallenge:null,
-   storySeen:Array.isArray(d.storySeen)?d.storySeen.filter(function(x){return typeof x==="string";}):[],
-   towerBest:Math.max(0,d.towerBest|0),
+   report:(function(r){
+     if(!r||typeof r!=="object"||!r.total||typeof r.total!=="object")return null;
+     function bucket(b){b=(b&&typeof b==="object")?b:{};
+      var out={asked:cleanCount(b.asked,1000000),
+       firstRight:cleanCount(b.firstRight,1000000),
+       secondRight:cleanCount(b.secondRight,1000000),
+       failed:cleanCount(b.failed,1000000),battles:cleanCount(b.battles,100000),
+       wins:cleanCount(b.wins,100000),playSec:cleanCount(b.playSec,100000000),
+       bySubj:{},wrongUnits:{},byType:{}};
+      Object.keys(SUBJ).forEach(function(k){
+       var v=(b.bySubj&&typeof b.bySubj==="object")?b.bySubj[k]:null;
+       out.bySubj[k]={asked:cleanCount(v&&v.asked,1000000),
+        firstRight:cleanCount(v&&v.firstRight,1000000)};});
+      ["choice","tf","fill","order","match","scene"].forEach(function(k){
+       var v=(b.byType&&typeof b.byType==="object")?b.byType[k]:null;
+       if(v&&typeof v==="object")out.byType[k]={asked:cleanCount(v.asked,1000000),
+        firstRight:cleanCount(v.firstRight,1000000)};});
+      if(b.wrongUnits&&typeof b.wrongUnits==="object")
+       Object.keys(b.wrongUnits).slice(0,80).forEach(function(k){
+        if(k.length<=60)out.wrongUnits[k]=cleanCount(b.wrongUnits[k],100000);});
+      return out;}
+     var days={};
+     if(r.days&&typeof r.days==="object")
+      Object.keys(r.days).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k);})
+       .sort().slice(-60).forEach(function(k){days[k]=bucket(r.days[k]);});
+     return{total:bucket(r.total),days:days};})(d.report),
+   dailyChallenge:(function(x){
+     return (x&&typeof x==="object"&&typeof x.date==="string"
+      &&/^\d{4}-\d{2}-\d{2}$/.test(x.date)
+      &&["boss","single","revenge","elite"].indexOf(x.rule)>=0&&SUBJ[x.subj])
+      ?{date:x.date,rule:x.rule,subj:x.subj,
+        attempts:cleanCount(x.attempts,9999),wins:cleanCount(x.wins,9999),
+        done:x.done===true,claimed:x.claimed===true}:null;})(d.dailyChallenge),
+   storySeen:cleanSeenList(d.storySeen,function(x){
+     return /^(ch2-)?(cn|math|eng|nat|soc)-(intro|pre|post)$/.test(x)
+      ||x==="ending"||x==="ending2";},40),
+   towerBest:cleanCount(d.towerBest,999),
     petId:PETS.some(function(x){return x.id===d.petId;})?d.petId:"cn",
-    petBattles:Math.max(0,d.petBattles|0),
+    petBattles:cleanCount(d.petBattles,99999),
     petUsed:Array.isArray(d.petUsed)?d.petUsed.filter(function(x,i){
      return PETS.some(function(p){return p.id===x;})&&d.petUsed.indexOf(x)===i;}):[],
     weatherSeen:Array.isArray(d.weatherSeen)?d.weatherSeen.filter(function(x){return !!WEATHERS[x];}):[],
-   typeRight:(d.typeRight&&typeof d.typeRight==="object")?d.typeRight:{},
+   typeRight:(function(x){var out={};
+     if(x&&typeof x==="object")
+      ["tf","fill","order","match","scene"].forEach(function(k){
+       if(typeof x[k]==="number")out[k]=cleanCount(x[k],100000);});
+     return out;})(d.typeRight),
    affection:(function(a){var o={};if(a&&typeof a==="object")
      HEROES.forEach(function(h){var v=a[h.id]|0;if(v>0)o[h.id]=Math.min(999,v);});
     return o;})(d.affection),
-   theaterSeen:Array.isArray(d.theaterSeen)?d.theaterSeen.filter(function(x){return typeof x==="string";}):[],
+   theaterSeen:cleanSeenList(d.theaterSeen,function(x){
+     var m=/^(cn|math|eng|nat|soc)([123])?:([0-2])$/.exec(x);
+     return !!m&&heroById(m[1]+(m[2]||""));},45),
    base:(function(b){b=(b&&typeof b==="object")?b:{};
-    return{theme:typeof b.theme==="string"?b.theme:"academy",
-     placed:Array.isArray(b.placed)?b.placed.filter(function(x){return typeof x==="string";}).slice(0,6)
+    /* BASE_THEMES/BASE_DECORS 定義在首次 loadProgress 之後，用形狀白名單；
+       baseState() 之後還會再以真清單過濾 */
+    return{theme:(typeof b.theme==="string"
+       &&/^(academy|forest|star|harbor|night|season-[a-z]+)$/.test(b.theme))
+       ?b.theme:"academy",
+     placed:Array.isArray(b.placed)?cleanSeenList(b.placed,function(x){
+       return /^(flag|books|plant|starlamp|trophy|stamp|globe|lantern|crystal|rainbow|crown|galaxy|seasondecor-[a-z]+)$/.test(x);},6)
       :["flag","books","plant"]};})(d.base),
    eliteSeed:(typeof d.eliteSeed==="number"&&isFinite(d.eliteSeed))
     ?(d.eliteSeed>>>0):(Math.random()*4294967296)>>>0,
@@ -5380,28 +5541,55 @@ function loadProgress(){
        var heroes={},teamIds=r.team.filter(function(id,i){
         return heroById(id)&&r.team.indexOf(id)===i;});
        teamIds.forEach(function(id){var s=(r.heroes&&r.heroes[id])||{};
-        heroes[id]={dmg:num(s.dmg)|0,heal:num(s.heal)|0,kills:num(s.kills)|0,
-         asked:num(s.asked)|0,firstRight:num(s.firstRight)|0};});
+        heroes[id]={dmg:cleanCount(s.dmg,1000000),heal:cleanCount(s.heal,1000000),
+         kills:cleanCount(s.kills,9999),asked:cleanCount(s.asked,100000),
+         firstRight:cleanCount(s.firstRight,100000)};});
        var mvpId=(r.mvp&&heroById(r.mvp.id))?r.mvp.id:teamIds[0];
        return{at:r.at,win:r.win===true,quit:r.quit===true,
         modeLabel:r.modeLabel.slice(0,60),
         stars:(typeof r.stars==="number")?Math.max(0,Math.min(3,r.stars|0)):null,
-        asked:num(r.asked)|0,firstRight:num(r.firstRight)|0,
-        rate:Math.max(0,Math.min(100,num(r.rate)|0)),
-        maxCombo:num(r.maxCombo)|0,team:teamIds,
-        levels:(r.levels&&typeof r.levels==="object")?r.levels:{},
+        asked:cleanCount(r.asked,100000),firstRight:cleanCount(r.firstRight,100000),
+        rate:cleanCount(r.rate,100),
+        maxCombo:cleanCount(r.maxCombo,9999),team:teamIds,
+        levels:(function(x){var out={};
+          if(x&&typeof x==="object")teamIds.forEach(function(id){
+           if(typeof x[id]==="number")out[id]=Math.max(1,cleanCount(x[id],MAX_LV));});
+          return out;})(r.levels),
         petId:PETS.some(function(x){return x.id===r.petId;})?r.petId:"cn",
-        mvp:{id:mvpId},heroes:heroes,titleText:typeof r.titleText==="string"?r.titleText:null,
+        mvp:{id:mvpId},heroes:heroes,
+        titleText:typeof r.titleText==="string"?r.titleText.slice(0,60):null,
         grade:[3,4,5,6].indexOf(r.grade)>=0?r.grade:3,
         difficulty:DIFFS[r.difficulty]?r.difficulty:"normal",
-        eliteKilled:num(r.eliteKilled)|0,link:num(r.link)|0,
-        durationSec:Math.max(0,num(r.durationSec)|0),
-        examScore:(typeof r.examScore==="number")?r.examScore:null};})
+        eliteKilled:cleanCount(r.eliteKilled,9999),link:cleanCount(r.link,9999),
+        durationSec:cleanCount(r.durationSec,86400),
+        examScore:(typeof r.examScore==="number")?cleanCount(r.examScore,100):null};})
       .slice(-30);})(d.battleReports),
-   reportTotal:Math.max(0,d.reportTotal|0),
-   parentExports:Math.max(0,d.parentExports|0),
-   saveExports:Math.max(0,d.saveExports|0),
-   seasonal:(d.seasonal&&typeof d.seasonal==="object")?d.seasonal:null,
+   reportTotal:cleanCount(d.reportTotal,99999),
+   parentExports:cleanCount(d.parentExports,99999),
+   saveExports:cleanCount(d.saveExports,99999),
+   seasonal:(function(x){if(!x||typeof x!=="object")return null;
+     /* SEASON_EVENTS 定義在首次 loadProgress 之後，活動 id 用形狀白名單；
+        ensureSeasonal() 之後還會再以真清單過濾 */
+     function evId(k){return /^[a-z]{3,20}$/.test(k);}
+     var cleared={},tasks={};
+     if(x.cleared&&typeof x.cleared==="object")
+      Object.keys(x.cleared).slice(0,20).forEach(function(k){
+       var c=x.cleared[k];
+       if(evId(k)&&Array.isArray(c))
+        cleared[k]=[c[0]===true,c[1]===true,c[2]===true];});
+     if(x.tasks&&typeof x.tasks==="object")
+      Object.keys(x.tasks).slice(0,20).forEach(function(k){
+       var t=x.tasks[k];
+       if(evId(k)&&t&&typeof t==="object")
+        tasks[k]={wins:cleanCount(t.wins,100000),qRight:cleanCount(t.qRight,100000),
+         boss:cleanCount(t.boss,100000),
+         claimed:cleanFlagMap(t.claimed,function(id){
+          return ["win","q3","boss"].indexOf(id)>=0;})};});
+     return{preview:(typeof x.preview==="string"&&evId(x.preview))?x.preview:null,
+      cleared:cleared,tasks:tasks,wins:cleanCount(x.wins,100000),
+      bossWins:cleanCount(x.bossWins,100000),qRight:cleanCount(x.qRight,100000),
+      claimed:cleanCount(x.claimed,100000),
+      seen:cleanSeenList(x.seen,evId,20)};})(d.seasonal),
    cards:(function(x){var out={owned:{},fam:{},claimed:{},drops:0};
      if(x&&typeof x==="object"){
       if(x.owned&&typeof x.owned==="object")
@@ -5417,7 +5605,16 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
-   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},
+   heroBuffs:(function(x){var out={};
+     if(x&&typeof x==="object")HEROES.forEach(function(h){
+      var v=x[h.id];if(!v||typeof v!=="object")return;
+      var rec={};
+      var left=19; /* 升級三選一共 19 次，單項與總和上限都是 19 */
+      ["atk","hp","energy"].forEach(function(k){
+       if(typeof v[k]==="number"&&v[k]>0&&left>0){
+        rec[k]=Math.min(left,cleanCount(v[k],19));left-=rec[k];}});
+      if(Object.keys(rec).length)out[h.id]=rec;});
+     return out;})(d.heroBuffs),
    blessingDraws:(function(x){var ids=["atk","hp","def","crit","energy","shield"],out={};
      if(!x||typeof x!=="object")return out;
      Object.keys(x).slice(0,80).forEach(function(key){
@@ -5428,35 +5625,64 @@ function loadProgress(){
       if(opts.length===3)out[key]={options:opts,
        picked:opts.indexOf(v.picked)>=0?v.picked:null};});
      return out;})(d.blessingDraws),
-   lastSeen:d.lastSeen|0,speedMul:d.speedMul===2?2:1,weekTrack:(function(w){return{key:String(w&&w.key||""),right:Math.max(0,(w&&w.right)|0),claimed:Array.isArray(w&&w.claimed)?w.claimed.filter(function(x){return[20,50,100].indexOf(x)>=0;}):[]};})(d.weekTrack),
-   winStreak:Math.max(0,d.winStreak|0),bestWinStreak:Math.max(0,d.bestWinStreak|0),lastChestDay:(typeof d.lastChestDay==="string"?d.lastChestDay:""),
+   lastSeen:cleanCount(d.lastSeen,4102444800000),speedMul:d.speedMul===2?2:1,weekTrack:(function(w){w=(w&&typeof w==="object")?w:{};
+     return{key:(typeof w.key==="string"&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(w.key))?w.key:"",
+      right:cleanCount(w.right,9999),
+      claimed:Array.isArray(w.claimed)?[20,50,100].filter(function(x){
+       return w.claimed.indexOf(x)>=0;}):[]};})(d.weekTrack),
+   winStreak:cleanCount(d.winStreak,99999),bestWinStreak:cleanCount(d.bestWinStreak,99999),lastChestDay:(typeof d.lastChestDay==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.lastChestDay)?d.lastChestDay:""),
    gear:cleanedGear,
    pendingBuffs:cleanPendingBuffs(d.pendingBuffs),
    pendingGearChoices:cleanPendingGearChoices(d.pendingGearChoices,cleanedGear.bag),
-   learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
+   learnDays:(function(x){var out={};
+     if(x&&typeof x==="object")Object.keys(x).sort().slice(-3660).forEach(function(k){
+      var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(k);
+      if(!m)return;
+      var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+      if(dt.getUTCFullYear()===+m[1]&&dt.getUTCMonth()===+m[2]-1
+       &&dt.getUTCDate()===+m[3])out[k]=true;});
+     return out;})(d.learnDays),
    statsTotal:(d.statsTotal&&typeof d.statsTotal==="object")?{
-     answered:d.statsTotal.answered|0,firstRight:d.statsTotal.firstRight|0,
-     maxCombo:d.statsTotal.maxCombo|0,revengeWins:d.statsTotal.revengeWins|0,
-     cleared:d.statsTotal.cleared|0,dailyDone:d.statsTotal.dailyDone|0,
-     link:d.statsTotal.link|0,challengeWins:d.statsTotal.challengeWins|0,
-     hardWins:d.statsTotal.hardWins|0,coopBattles:d.statsTotal.coopBattles|0,
-     coopBoth:d.statsTotal.coopBoth|0,passportStamps:d.statsTotal.passportStamps|0}
+     answered:cleanCount(d.statsTotal.answered,1000000),
+     firstRight:cleanCount(d.statsTotal.firstRight,1000000),
+     maxCombo:cleanCount(d.statsTotal.maxCombo,9999),
+     revengeWins:cleanCount(d.statsTotal.revengeWins,100000),
+     cleared:cleanCount(d.statsTotal.cleared,100000),
+     dailyDone:cleanCount(d.statsTotal.dailyDone,100000),
+     link:cleanCount(d.statsTotal.link,100000),
+     challengeWins:cleanCount(d.statsTotal.challengeWins,100000),
+     hardWins:cleanCount(d.statsTotal.hardWins,100000),
+     coopBattles:cleanCount(d.statsTotal.coopBattles,100000),
+     coopBoth:cleanCount(d.statsTotal.coopBoth,100000),
+     passportStamps:cleanCount(d.statsTotal.passportStamps,100000)}
      :{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
    team:DEFAULT_TEAM.slice(),
-   heroSeen:Array.isArray(d.heroSeen)?d.heroSeen.filter(function(x){return typeof x==="string";}):[],
-   unlockSeen:(d.unlockSeen&&typeof d.unlockSeen==="object")?d.unlockSeen:{},
-   battles:typeof d.battles==="number"?d.battles:0,
+   heroSeen:cleanSeenList(d.heroSeen,function(x){return !!heroById(x);},15),
+   unlockSeen:(function(x){var out={};
+     if(x&&typeof x==="object")HEROES.forEach(function(h){
+      var v=cleanSeenList(x[h.id],function(k){return /^[sp][0-4]$/.test(k);},20);
+      if(v.length)out[h.id]=v;});
+     return out;})(d.unlockSeen),
+   battles:cleanCount(d.battles,1000000),
    /* v207 錯題間隔以完成結算場次計；舊存檔以 battles 為初始同尺度 */
-   doneBattles:typeof d.doneBattles==="number"?Math.max(0,d.doneBattles|0)
-    :(typeof d.battles==="number"?Math.max(0,d.battles|0):0),
-   wins:typeof d.wins==="number"?d.wins:0,
-   prep:(d.prep&&typeof d.prep==="object")?d.prep:{},
+   doneBattles:typeof d.doneBattles==="number"?cleanCount(d.doneBattles,1000000)
+    :cleanCount(d.battles,1000000),
+   wins:cleanCount(d.wins,1000000),
+   prep:(function(x){var out={};
+     if(x&&typeof x==="object")HEROES.forEach(function(h){
+      var v=x[h.id];if(!v||typeof v!=="object")return;
+      out[h.id]={pos:Array.isArray(v.pos)
+        ?[Math.max(0,Math.min(HERO_COL,v.pos[0]|0)),
+          Math.max(0,Math.min(ROWS-1,v.pos[1]|0))]:h.start.slice(),
+       skill:typeof v.skill==="number"
+        ?Math.max(0,Math.min(h.skills.length-1,v.skill|0)):0};});
+     return out;})(d.prep),
    levels:{stars:{},unlocked:1,current:0,chapter:1}};
   if(d.levels&&typeof d.levels==="object"){
    if(d.levels.stars&&typeof d.levels.stars==="object")
     Object.keys(d.levels.stars).forEach(function(k){
      var v=d.levels.stars[k]|0,ki=+k;
-     if(v>0&&ki>=0&&ki<50)progress.levels.stars[k]=Math.min(3,v);});
+     if(v>0&&/^([0-9]|[1-4][0-9])$/.test(k))progress.levels.stars[k]=Math.min(3,v);}); /* v216 非正規鍵(01/1.0)不可重複計星 */
    progress.levels.unlocked=Math.max(1,Math.min(50,d.levels.unlocked|0||1));
    progress.levels.current=Math.max(0,Math.min(49,d.levels.current|0)); /* v194：null（舊自由練習）正規化為0 */
    progress.levels.chapter=(d.levels.chapter===2||(typeof d.levels.current==="number"&&d.levels.current>=25))?2:1;
@@ -5471,13 +5697,22 @@ function loadProgress(){
     team=cand;
   }
   progress.team=team.slice();
+  (function(){ /* v216 上場隊伍同格重疊：後者移到最近空格，休息英雄不動 */
+   var used={};
+   team.forEach(function(id){
+    var rec=progress.prep[id];if(!rec)return;
+    var key=rec.pos[0]+","+rec.pos[1];
+    if(!used[key]){used[key]=true;return;}
+    for(var y=0;y<ROWS;y++)for(var x=0;x<=HERO_COL;x++)
+     if(!used[x+","+y]){rec.pos=[x,y];used[x+","+y]=true;return;}
+   });})();
   Object.keys(SUBJ).forEach(function(k){
-   progress.mastery[k]=(d.mastery&&typeof d.mastery[k]==="number")?d.mastery[k]:0;});
+   progress.mastery[k]=cleanCount(d.mastery&&d.mastery[k],100000);});
   HEROES.forEach(function(h){
-   var rec=d.heroes[h.id]||{};
+   var rec=(d.heroes[h.id]&&typeof d.heroes[h.id]==="object")?d.heroes[h.id]:{};
    progress.heroes[h.id]={
-    lv:Math.max(1,Math.min(MAX_LV,rec.lv||1)),
-    exp:Math.max(0,rec.exp||0)};
+    lv:Math.max(1,cleanCount(rec.lv,MAX_LV)),
+    exp:cleanCount(rec.exp,100000)};
    if(progress.prep[h.id]){
     var pp=progress.prep[h.id];
     if(Array.isArray(pp.pos))prep[h.id].pos=[
@@ -5590,7 +5825,8 @@ function toast(msg){
  toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
 }
 /* ============ 錯題本・復仇・成就（進度存本機，舊存檔相容） ============ */
-function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");} /* v216 引號也要跳脫，屬性值才不會被突破 */
 function wrongIdOf(subj,q){return subj+"|"+q;}
 function wrongEntry(id){
  return (progress.wrongBook||[]).filter(function(w){return w.id===id;})[0]||null;}
@@ -6152,14 +6388,16 @@ function ensureDaily(){
  var key=todayKey(),d=progress.daily;
  if(d&&d.date===key&&Array.isArray(d.missions)
     &&d.missions.length===3&&d.missions.every(function(id){return dailyById(id);})){
-  if(!d.counters)d.counters={};
+  if(!d.counters||typeof d.counters!=="object"||Array.isArray(d.counters))d.counters={};
   ["right","wins","battles","maxCombo","skills","revenge"].forEach(function(k){
    if(typeof d.counters[k]!=="number")d.counters[k]=0;});
   if(!Array.isArray(d.counters.subjects))d.counters.subjects=[];
-  if(!d.claimed||typeof d.claimed!=="object")d.claimed={};
-  if(!d.announced||typeof d.announced!=="object")d.announced={};
+  if(!d.claimed||typeof d.claimed!=="object"||Array.isArray(d.claimed))d.claimed={};
+  if(!d.announced||typeof d.announced!=="object"||Array.isArray(d.announced))d.announced={};
   return d;
  }
+ /* v216 同日但 missions 損壞：重抽任務時保留 counters/claimed/announced，防同日重領 */
+ var keep=(d&&d.date===key&&typeof d==="object"&&!Array.isArray(d))?d:null;
  /* 依日期決定今天的 3 個任務（不同類別），同一天重新整理不變 */
  var seed=0;for(var i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;
  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
@@ -6173,8 +6411,13 @@ function ensureDaily(){
   var opts=pool.filter(function(m){return m.cat===cat;});
   return opts[Math.floor(rnd()*opts.length)].id;});
  progress.daily={date:key,missions:missions,
-  counters:{right:0,wins:0,battles:0,subjects:[],maxCombo:0,skills:0,revenge:0},
-  claimed:{},announced:{}};
+  counters:(keep&&keep.counters&&typeof keep.counters==="object"
+   &&!Array.isArray(keep.counters))?keep.counters
+   :{right:0,wins:0,battles:0,subjects:[],maxCombo:0,skills:0,revenge:0},
+  claimed:(keep&&keep.claimed&&typeof keep.claimed==="object"
+   &&!Array.isArray(keep.claimed))?keep.claimed:{},
+  announced:(keep&&keep.announced&&typeof keep.announced==="object"
+   &&!Array.isArray(keep.announced))?keep.announced:{}};
  saveProgress();
  return progress.daily;
 }
@@ -6392,19 +6635,32 @@ function fixPassCounters(c){
  return c;
 }
 function ensurePassport(){
- if(!progress.passport||typeof progress.passport!=="object")
+ if(!progress.passport||typeof progress.passport!=="object"
+  ||Array.isArray(progress.passport))
   progress.passport={current:null,history:[]};
  var pp=progress.passport;
  if(!Array.isArray(pp.history))pp.history=[];
  pp.history=pp.history.filter(function(h){
   return h&&typeof h.week==="string"&&Array.isArray(h.stamps);}).slice(0,12);
  var key=weekMondayKey();
- if(!pp.current||typeof pp.current!=="object"||typeof pp.current.week!=="string"){
-  pp.current=freshPassWeek(key);saveProgress();return pp;
+ if(!pp.current||typeof pp.current!=="object"||Array.isArray(pp.current)
+  ||typeof pp.current.week!=="string"){
+  var oldCur=(pp.current&&typeof pp.current==="object"
+   &&!Array.isArray(pp.current))?pp.current:null;
+  pp.current=freshPassWeek(key);
+  if(oldCur){ /* v216 week 損壞時保留 counters/stamped，防同週重蓋章 */
+   pp.current.counters=fixPassCounters(oldCur.counters);
+   if(oldCur.stamped&&typeof oldCur.stamped==="object"
+    &&!Array.isArray(oldCur.stamped))pp.current.stamped=oldCur.stamped;
+   if(oldCur.announced&&typeof oldCur.announced==="object"
+    &&!Array.isArray(oldCur.announced))pp.current.announced=oldCur.announced;}
+  saveProgress();return pp;
  }
  pp.current.counters=fixPassCounters(pp.current.counters);
- if(!pp.current.stamped||typeof pp.current.stamped!=="object")pp.current.stamped={};
- if(!pp.current.announced||typeof pp.current.announced!=="object")pp.current.announced={};
+ if(!pp.current.stamped||typeof pp.current.stamped!=="object"
+  ||Array.isArray(pp.current.stamped))pp.current.stamped={};
+ if(!pp.current.announced||typeof pp.current.announced!=="object"
+  ||Array.isArray(pp.current.announced))pp.current.announced={};
  if(pp.current.week!==key){
   /* 換週：已完成但還沒蓋的章自動蓋上收進歷史，不懲罰、不消失 */
   PASS_GOALS.forEach(function(m){
@@ -13134,10 +13390,13 @@ function ensureDailyChallenge(){
  var seed=(dn*2654435761)>>>0;seed=(seed^(seed>>>13))>>>0;
  seed=(seed*1274126177)>>>0;seed=(seed^(seed>>>16))>>>0;
  var rules=Object.keys(CHALLENGE_RULES),subjs=Object.keys(SUBJ);
+ var keepDc=(d&&d.date===key&&typeof d==="object")?d:null; /* v216 同日損壞保留領獎紀錄防重領 */
  progress.dailyChallenge={date:key,
   rule:rules[seed%rules.length],
   subj:subjs[(seed>>>8)%subjs.length],
-  attempts:0,wins:0,done:false,claimed:false};
+  attempts:keepDc?Math.max(0,keepDc.attempts|0):0,
+  wins:keepDc?Math.max(0,keepDc.wins|0):0,
+  done:keepDc?!!keepDc.done:false,claimed:keepDc?!!keepDc.claimed:false};
  saveProgress();
  return progress.dailyChallenge;
 }
