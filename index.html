@@ -1441,6 +1441,8 @@ body.in-battle .layout{display:grid}
  .collectgrid{display:block;overflow-y:auto}
  .pagecol{overflow:visible;flex:none}
  .modesgrid{grid-template-columns:1fr}
+ #modesBody[data-tab="0"]{grid-template-rows:minmax(0,.5fr) minmax(0,1fr) minmax(0,1fr)}
+ #modesBody[data-tab="1"]{grid-template-rows:repeat(4,minmax(0,1fr))}
  .herorow{grid-template-columns:60px 1fr auto;gap:10px}
  .herorow .face{width:60px;height:60px}
  .herorow .hn{font-size:16px}
@@ -1907,6 +1909,63 @@ body.in-battle .layout{display:grid}
  #pageGear .gearslot .gstats{font-size:12px}
  #pageGear .gearslot .gmeta{font-size:11px}
  #pageGear .gearslot .gbtns button{padding:4px 6px;font-size:12px;min-height:32px}}
+
+/* v205 一屏修正：佈陣手風琴/圖鑑分頁/手機頁籤（不捲動） */
+#bondHint{font-size:13px;font-weight:900;margin-top:4px;line-height:1.5}
+.dexpager{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px;font-weight:900;font-size:16px}
+.dexpager button{background:#fff;border:2.5px solid var(--line);border-radius:999px;padding:7px 18px;font-weight:900;color:var(--ink);cursor:pointer;min-height:40px}
+.dexpager button:disabled{opacity:.4;cursor:default}
+#dexModal .qbox{overflow:hidden;display:flex;flex-direction:column}
+#dexBody{flex:1;min-height:0;overflow:hidden}
+#dexBody .kprog{display:none}
+#dexBody .kprog:nth-child(2){display:grid}
+#dexBody .kprog:has([data-cardclaim]){display:grid}
+.printbar{position:sticky;top:0;z-index:2}
+.mobiletabs{display:none}
+@media(max-width:900px){
+ .mobiletabs{display:flex;gap:8px;margin-bottom:8px;flex:none}
+ .mobiletabs button{flex:1;font-weight:900;font-size:16px;padding:9px;border:2.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink);min-height:46px}
+ .mobiletabs button.on{background:var(--gold)}
+ /* 編隊手機：名單/詳情頁籤，一欄一屏 */
+ .teamgrid{display:block;overflow:hidden}
+ #pageTeam[data-mtab="list"] #teamColMain{display:none}
+ #pageTeam[data-mtab="hero"] #teamColSide{display:none}
+ #teamList{grid-template-columns:repeat(5,1fr)}
+ .herorow .face{width:36px;height:36px}
+ .herorow .hn{font-size:12px}
+ .herorow .act{padding:2px 6px;font-size:12px}
+ /* 佈陣手機：戰場/側欄頁籤 */
+ body[data-view="prep"]:not(.in-battle) .layout{grid-template-rows:minmax(0,1fr)}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) .stage{display:none}
+ body[data-view="prep"][data-preptab="stage"]:not(.in-battle) aside.panel{display:none}
+ body.in-battle #prepTabs{display:none}
+ #prepTabs{display:none}
+ body[data-view=\"prep\"]:not(.in-battle) #prepTabs{display:flex}
+ #gradeModal .mobiletabs{grid-column:1/-1}
+ .boardwrap{max-height:none}
+ /* 收集/練習手機單欄不裁卡 */
+ .collectgrid{display:block;overflow:hidden}
+ #collectColMain .sect{grid-template-columns:1fr}
+ .passportcard{grid-template-columns:1fr}
+ .modesgrid{grid-template-columns:1fr}
+ /* 設定手機頁籤 */
+ #gradeModal .qbox{overflow:hidden}
+ #gradeModal .qbox[data-gtab="0"] [data-ggroup="1"],
+ #gradeModal .qbox[data-gtab="0"] [data-ggroup="2"],
+ #gradeModal .qbox[data-gtab="1"] [data-ggroup="0"],
+ #gradeModal .qbox[data-gtab="1"] [data-ggroup="2"],
+ #gradeModal .qbox[data-gtab="2"] [data-ggroup="0"],
+ #gradeModal .qbox[data-gtab="2"] [data-ggroup="1"]{display:none}
+ /* 說明手機分頁 */
+ .helpgrid{grid-template-columns:1fr}
+ /* 結算手機頁籤 */
+ .endbox{overflow:hidden}
+ .endcols{grid-template-columns:1fr}
+ #endModal[data-etab="report"] .endright{display:none}
+ #endModal[data-etab="reward"] .endleft{display:none}
+ #endModal[data-etab="reward"] #examReport{display:none}
+ .dexgrid{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
@@ -2063,7 +2122,7 @@ body.in-battle .layout{display:grid}
   <aside class="panel">
    <div id="prepPanel">
     <div class="prepquick"><button type="button" data-nav="team">👥 編隊</button><button type="button" id="prepMapBtn">🗺 關卡地圖</button><button type="button" id="prepGradeBtn">🎓 年級設定</button></div>
-    <div class="lvinfo" id="levelInfo"></div><div style="font-size:12.5px;opacity:.85">📚 隊伍共學：等級較低的英雄會跟上隊伍，不用每隻重練。</div><div id="teamPower" style="font-size:13px;font-weight:900;margin-top:4px"></div><button type="button" class="cbtn" onclick="autoFormation()">🧭 一鍵最佳站位（近戰前排・遠程後排）</button>
+    <div class="lvinfo" id="levelInfo"></div><div id="bondHint"></div><div id="teamPower" style="font-size:13px;font-weight:900;margin-top:4px"></div><button type="button" class="cbtn" onclick="autoFormation()">🧭 一鍵最佳站位（近戰前排・遠程後排）</button>
     <div class="sect"><h3>🌟 戰前祝福（三選一・只限下一場）</h3>
      <div id="relicRow" style="display:flex;gap:6px;flex-wrap:wrap">
       <button type="button" class="cbtn" onclick="chooseRelic('atk')">⚔ 力量祝福<br><small>全隊攻擊 +8%</small></button>
@@ -2071,8 +2130,6 @@ body.in-battle .layout{display:grid}
       <button type="button" class="cbtn" onclick="chooseRelic('def')">🛡 守護祝福<br><small>全隊防禦 +4</small></button>
      </div><div id="relicNote" style="font-size:13px;font-weight:900;margin-top:4px"></div></div>
     <div id="guideCard"></div>
-    <div class="diffbar" id="diffBar"></div>
-    <div id="coopCard"></div>
     <div class="herohead">
      <div class="portrait" id="selPortrait"></div>
      <div>
@@ -6390,10 +6447,29 @@ function renderBondPanel(){
   +Object.keys(groups).map(function(t){
     return (groups[t].length===heroes.length?"全隊":groups[t].join("、"))+"："+t;
    }).join("；");
+ /* v205 佈陣羈絆一行提示：模擬加入/換入未上場英雄，真的多啟動才指名 */
+ (function(){var bh=$("bondHint");if(!bh)return;
+  var base=bd.activeCount,best=null;
+  var bench=HEROES.filter(function(h){return team.indexOf(h.id)<0;});
+  bench.forEach(function(h){
+   var tries=[];
+   if(heroes.length<5)tries.push({list:heroes.concat([h]),swap:null});
+   else heroes.forEach(function(out){
+    tries.push({list:heroes.map(function(x){return x.id===out.id?h:x;}),swap:out});});
+   tries.forEach(function(t){
+    var nb=computeBonds(t.list);
+    if(nb.activeCount>base&&(!best||nb.activeCount>best.n)){
+     var gained=nb.list.filter(function(x,i){return x.on&&!bd.list[i].on;})
+      .map(function(x){return x.name;});
+     best={n:nb.activeCount,hero:h,swap:t.swap,gained:gained};}});});
+  bh.textContent="🌈 羈絆 "+base+" / "+bd.list.length
+   +(best?("・"+(best.swap?("換入 "+best.hero.name):("再加 "+best.hero.name))
+     +" 啟動「"+best.gained.join("、")+"」"):"");
+ })();
  /* 相剋與站位提示 */
  var specs=currentEnemySpecs(),tips=[];
  var wth=currentWeather();
- tips.push(wth.icon+" 天氣地形「<b>"+wth.name+"</b>」："+wth.desc);
+ var weatherTip=wth.icon+" 天氣地形「<b>"+wth.name+"</b>」："+wth.desc;
  var boss=specs.filter(function(e){return e.boss;})[0];
  if(boss){
   var need=counterOf(boss.subj);
@@ -6442,7 +6518,8 @@ function renderBondPanel(){
  if(posTips.length)tips=tips.concat(posTips.slice(0,3));
  else tips.push("✅ 站位很好：前排擋敵、後排輸出與治療！");
  tips.push(team.length===5?"⭐ 五星連攜：五位英雄各第一次答對 1 題集滿，答錯不熄滅，集滿發動全螢幕連攜斬！":"⭐ 目前 "+team.length+" 人上場，經驗由上場者平分（五星連攜需要 5 人）。");
- $("tipList").innerHTML=tips.slice(0,11).map(function(t){
+ tips.push(weatherTip);
+ $("tipList").innerHTML=tips.slice(0,5).map(function(t){
   return "<div>"+t+"</div>";}).join("");
 }
 function renderRoster(){
@@ -7250,7 +7327,7 @@ function renderWrongBook(){
      :"錯題本是空的，全部都答對了，超棒！🌟<br><small>之後答錯的題目會自動收進來，化身復仇怪等你挑戰。</small>")
    +"</div>";
  }else{
-  var per=12,pages=Math.max(1,Math.ceil(list.length/per));
+  var per=(window.innerHeight<820?6:8),pages=Math.max(1,Math.ceil(list.length/per));
   if(wrongPage>=pages)wrongPage=pages-1;if(wrongPage<0)wrongPage=0;
   var pageList=list.slice(wrongPage*per,wrongPage*per+per);
   $("wrongBody").innerHTML=pageList.map(function(w){
@@ -10746,6 +10823,7 @@ function chooseRelic(kind){
  battleRelic=kind;sfx("stamp");
  var names={atk:"⚔ 力量祝福（全隊攻擊 +8%）",hp:"❤ 生命祝福（全隊生命 +10%）",def:"🛡 守護祝福（全隊防禦 +4）"};
  var el=$("relicNote");if(el)el.textContent="已選："+names[kind]+"，下一場生效";
+ var rs=document.querySelector("#prepPanel .prepsect summary");if(rs)rs.textContent="🌟 戰前祝福：已選"+names[kind].split("（")[0].slice(2);
  toast("🌟 "+names[kind]);
 }
 function chooseLevelBuff(kind){
@@ -15033,14 +15111,14 @@ var GUIDE_CATS=[
   {icon:"🎯",name:"單元練習",desc:"選年級科目單元，專項加強這一課。",act:"scroll:unitCard"},
   {icon:"📝",name:"考試衝刺",desc:"10／20 題模擬考，不倒數、可中途休息。",act:"scroll:examCard"},
   {icon:"📒",name:"錯題本・復仇挑戰",desc:"答錯的題化身復仇怪，雙倍獎勵。",act:"wrong"},
-  {icon:"👥",name:"親子共玩",desc:"兩人輪流答題，可設定不同年級。",act:"scroll:coopCard"},
+  {icon:"👥",name:"親子共玩",desc:"兩人輪流答題，可設定不同年級。",act:"grade"},
   {icon:"🃏",name:"知識卡翻卡",desc:"翻卡複習成語、公式、單字與地名。",act:"dex:cards"}]},
  {id:"challenge",icon:"👑",name:"挑戰",items:[
   {icon:"🏯",name:"無盡試煉塔",desc:"逐波變強、每 5 波魔王，可隨時收工。",act:"scroll:towerCard"},
   {icon:"👑",name:"魔王連戰",desc:"連打 6 位魔王，可中途收工領獎。",act:"scroll:bossRushCard"},
   {icon:"🪞",name:"鏡像競技場",desc:"對戰自己的編隊，答題威力定勝負。",act:"scroll:mirrorCard"},
   {icon:"⭐",name:"精英怪與新敵人",desc:"金色詞綴精英與 5 種新小怪圖鑑。",act:"dex:mons"},
-  {icon:"🎚",name:"難度選擇",desc:"簡單／普通／挑戰，影響強度與經驗。",act:"scroll:diffBar"}]},
+  {icon:"🎚",name:"難度選擇",desc:"簡單／普通／挑戰，影響強度與經驗。",act:"grade"}]},
  {id:"collect",icon:"📖",name:"收集",items:[
   {icon:"📖",name:"收集圖鑑",desc:"英雄、夥伴、魔王、成就與稱號。",act:"dex:heroes"},
   {icon:"🎯",name:"今日小任務",desc:"每天 3 個小目標，完成領全隊經驗。",act:"scroll:dailyList"},
@@ -15328,6 +15406,7 @@ function showView(v){
 })();
 /* 佈陣側欄收合：戰場為主，介紹文字點標題才展開 */
 (function(){
+ var dets=[];
  Array.prototype.forEach.call(document.querySelectorAll("#prepPanel .sect"),function(sec){
   var h=sec.querySelector("h3");if(!h)return;
   var det=document.createElement("details");det.className="prepsect";
@@ -15335,8 +15414,15 @@ function showView(v){
   det.appendChild(sum);
   Array.prototype.slice.call(sec.childNodes).forEach(function(n){
    if(n!==h)det.appendChild(n);});
-  sec.innerHTML="";sec.appendChild(det);
+  sec.innerHTML="";sec.appendChild(det);dets.push(det);
  });
+ /* v205 祝福預設展開且豁免手風琴；其餘三區開一關其他，避免擠出裁切 */
+ if(dets[0])dets[0].open=true;
+ dets.slice(1).forEach(function(det){
+  det.addEventListener("toggle",function(){
+   if(!det.open)return;
+   dets.slice(1).forEach(function(o){if(o!==det)o.open=false;});
+  });});
 })();
 
 
@@ -15493,6 +15579,131 @@ document.getElementById("helpCloseBtn").addEventListener("click",function(){
 </script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+
+<script>
+/* v205 圖鑑分頁：一屏呈現，不捲動。扁平化格線子項與列項，依視窗大小分頁 */
+(function(){
+ var dexPage=0,dexKey="";
+ function dexItems(body){
+  var items=[];
+  Array.prototype.forEach.call(body.querySelectorAll(".dexgrid,.kgrid"),function(g){
+   Array.prototype.forEach.call(g.children,function(c){items.push(c);});});
+  Array.prototype.forEach.call(body.querySelectorAll(
+   ":scope > .achrow,:scope > .theaterrow,:scope > .bondrow,:scope > .achcat"),function(c){
+   items.push(c);});
+  var storyWrap=body.querySelector(":scope > div:last-child");
+  if(storyWrap&&storyWrap.querySelector(".storyrow"))
+   Array.prototype.forEach.call(storyWrap.children,function(c){items.push(c);});
+  return items;
+ }
+ function dexPageSize(body){
+  var w=window.innerWidth,h=window.innerHeight;
+  if(body.querySelector(".kgrid"))return w<=900?2:(h<820?3:6);
+  if(body.querySelector(".dexgrid"))return w<=900?4:(w<=1000?6:((h<820||body.querySelector('.bondrow'))?10:15));
+  if(body.querySelector(".theaterrow"))return w<=900?4:5;
+  return (h<820||w<=900)?6:8;
+ }
+ function dexPaginate(){
+  var body=document.getElementById("dexBody");if(!body)return;
+  var key=(typeof dexTab!=="undefined"?dexTab:"")+"|"+body.children.length;
+  if(key!==dexKey){dexKey=key;dexPage=0;}
+  var items=dexItems(body),per=dexPageSize(body);
+  var pages=Math.max(1,Math.ceil(items.length/per));
+  if(dexPage>=pages)dexPage=pages-1;if(dexPage<0)dexPage=0;
+  items.forEach(function(c,i){
+   c.style.display=(i>=dexPage*per&&i<(dexPage+1)*per)?"":"none";});
+  var old=body.querySelector(".dexpager");if(old)old.remove();
+  if(pages>1){
+   var bar=document.createElement("div");bar.className="dexpager";
+   bar.innerHTML='<button type="button" data-dp="-1"'+(dexPage===0?" disabled":"")
+    +'>◀ 上一頁</button><span>第 '+(dexPage+1)+" / "+pages+" 頁</span>"
+    +'<button type="button" data-dp="1"'+(dexPage>=pages-1?" disabled":"")
+    +'>下一頁 ▶</button>';
+   body.appendChild(bar);
+   Array.prototype.forEach.call(bar.querySelectorAll("[data-dp]"),function(b){
+    b.addEventListener("click",function(){
+     dexPage+=+b.getAttribute("data-dp");dexPaginate();});});
+  }
+ }
+ ["renderDex","renderDexCards","renderDexAch"].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig==="function")window[name]=function(){orig();dexPaginate();};
+ });
+ window.addEventListener("resize",function(){
+  var m=document.getElementById("dexModal");
+  if(m&&m.classList.contains("open"))dexPaginate();});
+})();
+/* v205 手機頁籤：編隊名單/詳情、佈陣戰場/側欄、設定三組、說明分頁、結算兩頁 */
+(function(){
+ function tabs(labels,onPick){
+  var bar=document.createElement("div");bar.className="mobiletabs";
+  labels.forEach(function(t,i){
+   var b=document.createElement("button");b.type="button";b.textContent=t;
+   if(i===0)b.className="on";
+   b.addEventListener("click",function(){
+    Array.prototype.forEach.call(bar.children,function(x){x.classList.remove("on");});
+    b.classList.add("on");onPick(i);});
+   bar.appendChild(b);});
+  return bar;
+ }
+ var pageTeam=document.getElementById("pageTeam");
+ if(pageTeam){
+  pageTeam.dataset.mtab="list";
+  var grid=pageTeam.querySelector(".teamgrid");
+  pageTeam.insertBefore(tabs(["👥 編隊名單","🦸 英雄詳情"],function(i){
+   pageTeam.dataset.mtab=i===0?"list":"hero";}),grid);
+ }
+ document.body.dataset.preptab="stage";
+ var layout=document.querySelector(".layout");
+ if(layout){
+  var pb=tabs(["⚔ 戰場","🌟 祝福與提示"],function(i){
+   document.body.dataset.preptab=i===0?"stage":"panel";});
+  pb.id="prepTabs";
+  layout.parentNode.insertBefore(pb,layout);
+ }
+ var gradeBox=document.querySelector("#gradeModal .qbox");
+ if(gradeBox){
+  gradeBox.dataset.gtab="0";
+  [["gradeBtns",0],["diffBarGrade",0],["coopCardGrade",0],
+   ["soundCard",1],["a11yCard",1],["saveCard",2]].forEach(function(pair){
+   var el=document.getElementById(pair[0]);
+   if(el)el.dataset.ggroup=String(pair[1]);});
+  var head=gradeBox.querySelector(".maphead");
+  gradeBox.insertBefore(tabs(["🎓 年級・難度","🔊 聲音・無障礙","💾 存檔"],function(i){
+   gradeBox.dataset.gtab=String(i);}),head?head.nextSibling:gradeBox.firstChild);
+ }
+ var helpGrid=document.querySelector(".helpgrid");
+ if(helpGrid){
+  var hp=0,cards=Array.prototype.slice.call(helpGrid.children);
+  var per=function(){return window.innerWidth<=900?2:cards.length;};
+  var bar=document.createElement("div");bar.className="dexpager";
+  function showHelp(){
+   var n=per(),pages=Math.max(1,Math.ceil(cards.length/n));
+   if(hp>=pages)hp=pages-1;
+   cards.forEach(function(c,i){
+    c.style.display=(i>=hp*n&&i<(hp+1)*n)?"":"none";});
+   bar.style.display=pages>1?"":"none";
+   bar.innerHTML='<button type="button" data-hp="-1"'+(hp===0?" disabled":"")
+    +'>◀ 上一頁</button><span>第 '+(hp+1)+" / "+pages+" 頁</span>"
+    +'<button type="button" data-hp="1"'+(hp>=pages-1?" disabled":"")
+    +'>下一頁 ▶</button>';
+   Array.prototype.forEach.call(bar.querySelectorAll("[data-hp]"),function(b){
+    b.addEventListener("click",function(){hp+=+b.getAttribute("data-hp");showHelp();});});
+  }
+  helpGrid.parentNode.appendChild(bar);showHelp();
+  window.addEventListener("resize",showHelp);
+ }
+ var endModal=document.getElementById("endModal");
+ if(endModal){
+  endModal.dataset.etab="report";
+  var endBox=endModal.querySelector(".endbox");
+  var endCols=endModal.querySelector(".endcols");
+  if(endBox&&endCols)endBox.insertBefore(
+   tabs(["📋 戰報","🎁 獎勵與統計"],function(i){
+    endModal.dataset.etab=i===0?"report":"reward";}),endCols);
+ }
+})();
 </script>
 </body>
 </html>
