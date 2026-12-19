@@ -4485,6 +4485,8 @@ function collectHeroUnlocks(){
  return fresh;
 }
 var phase="prep"; /* prep battle question casting end */
+var battleSeq=0; /* v230 戰鬥世代 token:延遲 banner 只屬於排程當下那一場 */
+function battleBannerAlive(tok){return tok===battleSeq&&(phase==="battle"||phase==="casting"||phase==="question");}
 var units=[],projectiles=[],particles=[],floaters=[],effects=[],pendings=[];
 /* v180 手繪特效圖 */
 var FX_IMG={};
@@ -9379,12 +9381,7 @@ function drawBoard(){
   ctx.fillStyle="rgba(176,125,16,0.4)";
   for(var zy=0;zy<ROWS;zy++)for(var zx=0;zx<=HERO_COL;zx++){
    var zp=cellCenter(zx,zy);ctx.beginPath();ctx.arc(zp.x,zp.y+8,3,0,7);ctx.fill();}
-  /* 前後排提示字 */
-  ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
-  ctx.lineWidth=4;ctx.strokeStyle="rgba(255,250,240,0.9)";
-  var bp=cellCenter(0.5,9.35),fp=cellCenter(4.7,0.15);
-  ctx.strokeText("後排",bp.x,bp.y);ctx.fillStyle="#8a6a10";ctx.fillText("後排",bp.x,bp.y);
-  ctx.strokeText("前排 → 敵人方向",fp.x,fp.y);ctx.fillText("前排 → 敵人方向",fp.x,fp.y);
+  /* 前後排提示字改在名牌之後繪製（v230），見 drawNamePlates 後 */
  }
  FLOWERS.forEach(function(f){var p=g2p(f.x,f.y);
   ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();
@@ -9444,6 +9441,19 @@ function drawBoard(){
   drawUnit(u);});
  if(!petDrawn)drawPet();
  drawNamePlates(sorted);
+ /* v230 前後排提示字:名牌之上繪製，不再被英雄名牌半遮；加底 pill 保證可讀 */
+ if(phase==="prep"){
+  ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  [["後排",cellCenter(0.5,9.35)],["前排 → 敵人方向",cellCenter(4.7,0.15)]].forEach(function(it){
+   var w=ctx.measureText(it[0]).width+22;
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(it[1].x-w/2,it[1].y-14,w,28,14);
+   else ctx.rect(it[1].x-w/2,it[1].y-14,w,28);
+   ctx.fillStyle="rgba(255,250,240,0.88)";ctx.fill();
+   ctx.strokeStyle="rgba(176,125,16,0.75)";ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle="#8a6a10";ctx.fillText(it[0],it[1].x,it[1].y+1);});
+  ctx.textBaseline="alphabetic";
+ }
  /* 投射物（v180 手繪圖） */
  projectiles.forEach(function(pr){
   var p=g2p(pr.x+0.5,pr.y+0.5);p.y-=62;
@@ -10491,7 +10501,7 @@ function makeUnits(){
    cm.atk=Math.max(1,Math.round(srcE.atk*0.3));cm.speed=srcE.speed*1.3;
    cm.gx=13;cm.gy=1;cm.seed=99;cm.shield=0;cm.bossShield=false;
    units.push(cm);
-   setTimeout(function(){showBanner("🎁 寶箱怪出現！打倒必掉裝備！","#e9b949");},600);
+   (function(tok){setTimeout(function(){if(battleBannerAlive(tok))showBanner("🎁 寶箱怪出現！打倒必掉裝備！","#e9b949");},600);})(battleSeq); /* v230 */
   }
  }
  initPetState(phase!=="prep");
@@ -10730,6 +10740,8 @@ function setPhaseUI(){
  updateAliveLabel();
 }
 function resetToPrep(){
+ battleSeq++; /* v230 離場失效:上一場延遲 banner 不跨頁誤報 */
+ var bb0=$("banner"),bo0=$("bossBanner");if(bb0)bb0.classList.remove("show");if(bo0)bo0.classList.remove("show"); /* v230 清 banner 動畫殘留 */
  phase="prep";paused=false;endTimer=-1;endResult=null;skillGate=0;closeCutin();closeLinkCutin();resetLink();
  qUnit=null;qData=null;var qm=$("qModal");if(qm)qm.classList.remove("open","answered"); /* v217 回佈陣清答題狀態 */
  var tm=$("towerModal");if(tm)tm.classList.remove("open");
@@ -10741,6 +10753,7 @@ function resetToPrep(){
 }
 var CUTIN_PRELOAD=[];
 function startBattleInner(){
+ var bb1=$("banner"),bo1=$("bossBanner");if(bb1)bb1.classList.remove("show");if(bo1)bo1.classList.remove("show"); /* v230 */
  qUnit=null;qData=null;var qm0=$("qModal");if(qm0)qm0.classList.remove("open"); /* v217 開戰清舊答題狀態 */
  ensureAudio();resetStats();
  /* 只預載上場五人的必殺演出圖（v28），不在啟動時載入全部舊圖 */
@@ -10752,7 +10765,7 @@ function startBattleInner(){
  battleUnlocks=[];pendingUnlockFx=[];
  battleRevengeWins=0;battleCleared=0;battleAchievements=[];battleEventAsked=0;seasonLastResult=null;
  battleCards=[];
- battleElites={seen:0,killed:0,affixes:[]};battleChestKilled=false; /* v226 開戰重置，防必掉殘留 */
+ battleElites={seen:0,killed:0,affixes:[]};battleChestKilled=false;battleSeq++; /* v226 開戰重置，防必掉殘留；v230 新世代，舊場延遲 banner 失效 */
  combo=0;maxCombo=0;lastRewards=null;rewardsGranted=false;battleQuit=false;resetLink();closeLinkCutin();
  coopActive=coopOn();coopTurn=0;coopCurrent=null;coopBattle=freshCoopBattle();battleUnit={asked:0,firstRight:0};
  progress.battles++;battleStartedAt=Date.now();battlePlaySec=0;
@@ -10782,7 +10795,7 @@ function startBattleInner(){
  phase="battle";paused=false;speedMul=progress.speedMul===2?2:1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 "+speedMul+"×";
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
  makeUnits();setPhaseUI();renderRoster();
- if(Math.random()<0.15&&!(curLevel()&&curLevel().boss))setTimeout(function(){showBanner("😆 "+funnyLine(),"#fff3d6");},900);
+ if(Math.random()<0.15&&!(curLevel()&&curLevel().boss))(function(tok){setTimeout(function(){if(battleBannerAlive(tok))showBanner("😆 "+funnyLine(),"#fff3d6");},900);})(battleSeq); /* v230 */
  /* 小怪/精英圖鑑：實際開戰遇見才記錄 */
  if(!progress.monSeen)progress.monSeen={};
  if(!progress.eliteStats)progress.eliteStats={kills:0,seen:{},killed:{}};
@@ -10818,8 +10831,8 @@ function startBattleInner(){
   :L?((L.chapter===2?"第二章・":"")+"第 "+(L.idx+1)+" 關・"+L.name+(L.boss?" 👑":"")):"自由練習開始！","#fff3b0");
  if(L&&L.boss&&!reduceMotionOn()){
   var bossUnit=units.filter(function(u){return u.boss;})[0];
-  if(bossUnit)setTimeout(function(){
-   if(phase==="battle")showBossBanner(bossUnit);},1550);
+  if(bossUnit)(function(tok){setTimeout(function(){
+   if(battleBannerAlive(tok)&&bossUnit.hp>0)showBossBanner(bossUnit);},1550);})(battleSeq); /* v230 */
  }
  var bdNow=computeBonds(teamHeroes());
  var petStart=selectedPet(),wStart=currentWeather();
