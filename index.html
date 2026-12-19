@@ -927,6 +927,24 @@ button.stamp.ready:active{transform:rotate(-9deg) translateY(2px);box-shadow:0 1
 .endstats{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0;font-weight:900;font-size:13px}
 .endstats span{border:2px solid var(--line);border-radius:99px;padding:3px 10px;background:#fff}
 .endbox .qbtns{margin-top:8px;padding:6px 0 0}
+/* v196 結算左欄緊湊：掉寶明細完整可見 */
+.endbox{padding:10px 18px 8px}.endbox .big{font-size:34px;line-height:1.15}
+#endHeroes .eface{width:36px;height:36px}
+.endleft .reportcard{padding:8px 12px;margin-bottom:6px}
+.endleft .rctitle{font-size:16px}.endleft .rcmode{font-size:13.5px;line-height:1.35;margin-top:2px}
+.endleft .rcstars{display:none}
+.endleft .reportfaces{margin:4px 0 0;gap:8px}
+.endleft .reportface{width:52px}.endleft .reportface .rface{width:36px;height:36px}
+.endleft .reportface small{font-size:10.5px;line-height:1.25;margin-top:2px}
+.endleft .reportstats{grid-template-columns:repeat(6,1fr);gap:5px;margin-top:5px}
+.endleft .reportstats div{padding:3px 2px;border-radius:9px}
+.endleft .reportstats b{font-size:14px;line-height:1.2}.endleft .reportstats span{font-size:10.5px}
+.endleft .reportmvp{font-size:12.5px;line-height:1.4;padding:4px 8px;margin-top:5px}
+.endleft .reportbtns{margin-top:5px;gap:6px}.endleft .reportbtns .claimbtn{min-height:34px;font-size:13.5px}
+.endleft .endstars{font-size:30px;line-height:1.1}
+.endcols .rewardnote{line-height:1.45}
+.endleft .geardrop{padding:5px 9px;margin-top:5px}
+.endleft .geardrop .gic{font-size:20px}
 @media(max-width:900px){.endcols{grid-template-columns:1fr}.endbox{overflow-y:auto}}
 #endConfetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 #endConfetti span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;opacity:0}
@@ -10613,7 +10631,7 @@ function renderEndRewards(){
   starBlock='<div class="rewardsect" style="text-align:center">'
    +'<div class="endstars">'+[0,1,2].map(function(i){
      return '<span class="'+(i<r.level.stars?"on":"")+'">★</span>';}).join("")+"</div>"
-   +'<div style="font-weight:900;font-size:15px;line-height:1.45">第 '+(r.level.idx+1)
+   +'<div style="font-weight:900;font-size:13.5px;line-height:1.35">第 '+(r.level.idx+1)
    +" 關「"+r.level.name+"」拿到 "+r.level.stars+" 顆星！"
    +(r.level.stars>r.level.prevBest&&r.level.prevBest>0?"（新紀錄！）":"")
    +"<br><small style='opacity:.8'>勝利 ★"
