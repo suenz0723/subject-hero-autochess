@@ -3323,6 +3323,9 @@ var LEVELS=[];
 });
 var currentLevel=0; /* null = 自由練習 */
 function curLevel(){return currentLevel===null?null:LEVELS[currentLevel];}
+function playedLevel(){ /* v215 首通後 currentLevel 已指向下一關，結算/劇情/重玩/下一關一律以本場關卡推導，防跳關與魔王後劇情不播 */
+ return (typeof lastRewards!=="undefined"&&lastRewards&&lastRewards.level)
+  ?LEVELS[lastRewards.level.idx]:curLevel();}
 function curRegion(){if(typeof eventMode!=="undefined"&&eventMode&&typeof seasonEvent==="function")return REGIONS[Object.keys(SUBJ).indexOf(seasonEvent().subj)];if(typeof unitMode!=="undefined"&&unitMode)return REGIONS[Object.keys(SUBJ).indexOf(unitSel.subj)];if(typeof bossRushMode!=="undefined"&&bossRushMode)return REGIONS[[0,1,2,3,4,4][Math.min(5,Math.max(0,bossRushIdx))]];if(typeof towerMode!=="undefined"&&towerMode)return REGIONS[(Math.max(1,towerWave)-1)%5];if(typeof challengeMode!=="undefined"&&challengeMode)return REGIONS[Object.keys(SUBJ).indexOf(ensureDailyChallenge().subj)];var L=curLevel();return L?(L.chapter===2?REGIONS2:REGIONS)[L.region]:REGIONS[3];}
 function enemyTemplate(subj){
  return ENEMIES.filter(function(e){return e.subj===subj;})[0];
@@ -4975,9 +4978,10 @@ function equipBestGear(){
    var sb=(b.subj===hero.subj?100:0)+(b.affinity===hero.id?80:0)+b.rarity*10+b.plus;
    return sb-sa;});
   var best=cands[0],cur=equippedGear(hero.id,key);
+  chosen[best.uid]=1; /* v215 已是最佳也要標記，防同一枚戒指同時裝進 ring1+ring2 雙倍加成 */
   if(!cur||cur.uid!==best.uid){
    if(!g.equipped[hero.id])g.equipped[hero.id]={};
-   g.equipped[hero.id][key]=best.uid;best.isNew=false;chosen[best.uid]=1;changed++;}
+   g.equipped[hero.id][key]=best.uid;best.isNew=false;changed++;}
  });
  saveProgress();sfx("stamp");
  toast(changed?"✨ "+hero.name+" 已換上最佳裝備（"+changed+" 件）":"已經是最佳裝備了！");
@@ -7113,6 +7117,7 @@ function doResetProgress(){
  HEROES.forEach(function(h){prep[h.id]={pos:h.start.slice(),skill:0};});
  team=DEFAULT_TEAM.slice();swapArm=null;revengeMode=false;challengeMode=false;towerMode=false;towerWave=1;towerCleared=0;
  bossRushMode=false;bossRushIdx=0;bossRushCleared=0;mirrorMode=false;unitMode=false;eventMode=false;
+ examMode=false;examRun=null;examResume=false;examSel={grade:keepGrade,subj:"all",count:10}; /* v215 重置清考試狀態 */
  var keepDiff=progress?progress.difficulty:"normal";
  var keepCoop=progress?progress.coop:null;
  var keepAudio=progress?progress.audio:null;
@@ -7320,6 +7325,7 @@ function applyImportedSave(data,okText){
  HEROES.forEach(function(h){prep[h.id]={pos:h.start.slice(),skill:0};});
  swapArm=null;revengeMode=false;challengeMode=false;towerMode=false;
  bossRushMode=false;mirrorMode=false;unitMode=false;eventMode=false;
+ examMode=false;examRun=null;examResume=false;examSel={grade:3,subj:"all",count:10}; /* v215 匯入清考試狀態，設定由匯入存檔重新載入 */
  loadProgress();
  ensurePassport();applyA11y();applyAudioSettings();
  renderGradeLabel();renderWrongBadge();renderTitleChip();renderStarChip();
@@ -10178,7 +10184,7 @@ function setPhaseUI(){
   :({prep:"戰前佈陣",battle:"自動戰鬥中",question:"聚氣完成・必殺技答題",cutin:"必殺技！",casting:"必殺技施放！",linkcutin:"五星連攜！",towerpick:"試煉塔・選擇增益",bosspick:"魔王連戰・休整",end:"戰鬥結束"}[phase]||phase);
  $("prepControls").classList.toggle("hidden",phase!=="prep");
  $("battleControls").classList.toggle("hidden",phase==="prep");
- var erb=$("examRestBtn");if(erb)erb.classList.toggle("hidden",!(examMode&&phase!=="prep"));
+ var erb=$("examRestBtn");if(erb)erb.classList.toggle("hidden",!(examMode&&(phase==="battle"||phase==="casting"))); /* v215 答題/結算階段按了沒反應的死按鈕不顯示 */
  document.body.classList.toggle("in-battle",phase!=="prep");
  if(typeof showView==="function"){
   if(phase!=="prep")showView("battle");
@@ -10993,7 +10999,8 @@ function grantRewards(win){
  if(win&&L){
   var accEff=total?acc:1; /* 沒答到題就贏，不扣星 */
   var aliveHeroes=alive("hero").filter(function(u){return !u.summon;}).length;
-  var stars=1+(accEff>=0.5?1:0)+(aliveHeroes>=3?1:0);
+  var aliveNeed=Math.min(3,team.length); /* v215 小隊(1-2人)全員存活即達門檻，不再永遠少一星 */
+  var stars=1+(accEff>=0.5?1:0)+(aliveHeroes>=aliveNeed?1:0);
   /* 難度星星獎勵：簡單單關最多2星、挑戰打贏額外+1星（最多3星） */
   if(diffKey()==="easy")stars=Math.min(2,stars);
   if(diffKey()==="hard")stars=Math.min(3,stars+1);
@@ -11005,7 +11012,7 @@ function grantRewards(win){
   if(prevBest===0&&L.idx+1<50)currentLevel=L.idx+1; /* 首通後自動指向下一關 */
   levelResult={idx:L.idx,name:L.name,chapter:L.chapter,boss:!!L.boss,stars:stars,prevBest:prevBest,
    best:progress.levels.stars[L.idx],newUnlock:newUnlock,
-   acc:accEff,aliveHeroes:aliveHeroes,totalStars:totalStars(),diff:diffKey()};
+   acc:accEff,aliveHeroes:aliveHeroes,aliveNeed:aliveNeed,totalStars:totalStars(),diff:diffKey()};
  }
  var gearDrop=grantGearDrops(win,{boss:!!(L&&L.boss)||bossRushMode||(eventMode&&eventStage===2),firstClear:!!(levelResult&&levelResult.prevBest===0),eliteKilled:battleElites.killed||0,chestKilled:battleChestKilled,regionSubj:curRegion().subj,chapter:L?L.chapter:1});
  /* 每日寶箱：每天第一次打贏，額外素材寶箱 */
@@ -11181,7 +11188,9 @@ function renderEndRewards(){
    +(r.level.stars>r.level.prevBest&&r.level.prevBest>0?"（新紀錄！）":"")
    +"<br><small style='opacity:.8'>勝利 ★"
    +(r.level.acc>=0.5?"＋答對率過半 ★":"（答對率過半可再拿一星）")
-   +(r.level.aliveHeroes>=3?"＋存活 3 人以上 ★":"（存活 3 人以上可再拿一星）")
+   +(function(){var need=r.level.aliveNeed||3;
+     var label=need<3?"全員存活":"存活 3 人以上";
+     return r.level.aliveHeroes>=need?"＋"+label+" ★":"（"+label+"可再拿一星）";})()
    +"・總星星 ⭐ "+r.level.totalStars+" / 150</small>"
    +""
    +(r.level.newUnlock?'<br>🔓 解鎖「'+LEVELS[r.level.idx+1].name+"」":"")
@@ -11324,7 +11333,7 @@ function showEndInner(){
   return '<span style="border-color:'+SUBJ[k].color+';color:'+SUBJ[k].color+'">'
    +SUBJ[k].name+" "+stats[k].firstRight+"/"+stats[k].asked+"</span>";
  }).join("");
- var L=(revengeMode||challengeMode||towerMode||bossRushMode||mirrorMode||unitMode||examMode||eventMode)?null:curLevel();
+ var L=(revengeMode||challengeMode||towerMode||bossRushMode||mirrorMode||unitMode||examMode||eventMode)?null:playedLevel();
  var canNext=eventMode?(endResult==="win"&&eventStage<2):(endResult==="win"&&L&&L.idx+1<LEVELS.length); /* v208 兩章50關 */
  $("nextBtn").classList.toggle("hidden",!canNext);
  if(canNext)$("nextBtn").textContent=eventMode
@@ -12428,6 +12437,8 @@ $("restartBtn").addEventListener("click",function(){
  if(examMode){examResume=false;progress.examSession=null;saveProgress();}
  $("qModal").classList.remove("open");$("endModal").classList.remove("open");closeCutin();closeLinkCutin();
  /* v207 結算後重開：祝福已重抽，先回佈陣選好再開戰，不默默無祝福 */
+ if(phase==="end"&&!revengeMode&&!challengeMode&&!towerMode&&!bossRushMode&&!mirrorMode&&!unitMode&&!examMode&&!eventMode){
+  var pl2=playedLevel();if(pl2)currentLevel=pl2.idx;} /* v215 結算重開=重玩本場 */
  if(phase==="end"&&!blessingPicked()){resetToPrep();
   toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
  startBattle();});
@@ -12439,6 +12450,8 @@ $("backPrepBtn").addEventListener("click",function(){
 $("againBtn").addEventListener("click",function(){
  $("endModal").classList.remove("open");
  if(revengeMode&&(progress.wrongBook||[]).length===0)revengeMode=false;
+ if(!revengeMode&&!challengeMode&&!towerMode&&!bossRushMode&&!mirrorMode&&!unitMode&&!examMode&&!eventMode){
+  var pl=playedLevel();if(pl)currentLevel=pl.idx;} /* v215 重玩本場關卡，不是首通後指向的下一關 */
  if(!blessingPicked()){resetToPrep();
   toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
  startBattle();});
@@ -12447,7 +12460,7 @@ $("nextBtn").addEventListener("click",function(){
   $("endModal").classList.remove("open");resetToPrep();
   if(!blessingPicked()){toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
   startBattle();return;}
- var L=curLevel();if(!L||L.idx+1>=LEVELS.length)return; /* v208 */
+ var L=playedLevel();if(!L||L.idx+1>=LEVELS.length)return; /* v215 下一關=本場+1，首通不跳關 */
  $("endModal").classList.remove("open");
  selectLevel(L.idx+1);
  if(!blessingPicked()){toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
@@ -13478,7 +13491,7 @@ function startBattle(){
 /* 魔王戰後劇情＋最終結局：結算畫面前先播放（可略過） */
 function showEnd(){
  if(!towerMode&&!revengeMode&&!challengeMode&&!bossRushMode&&!mirrorMode&&!unitMode&&!examMode&&!eventMode&&endResult==="win"){
-  var L=curLevel();
+  var L=playedLevel(); /* v215 首通魔王關也要播魔王後劇情/結局 */
   var sp=L&&L.chapter===2?"ch2-":"";
   if(L&&L.boss&&!storySeen(sp+L.subj+"-post")){
    showStory(sp+L.subj+"-post",function(){
@@ -14007,7 +14020,9 @@ function ensureExamSel(){
  if(s&&[3,4,5,6].indexOf(s.grade)>=0&&(s.subj==="all"||SUBJ[s.subj])
     &&(s.count===10||s.count===20))
   examSel={grade:s.grade,subj:s.subj,count:s.count};
- else if(!examSel||![3,4,5,6].indexOf(examSel.grade)>=0)
+ else if(!examSel||[3,4,5,6].indexOf(examSel.grade)<0
+    ||!(examSel.subj==="all"||SUBJ[examSel.subj])
+    ||(examSel.count!==10&&examSel.count!==20)) /* v215 修運算子優先序恆真 */
   examSel={grade:([3,4,5,6].indexOf(progress.grade)>=0?progress.grade:3),
    subj:"all",count:10};
  progress.examSel={grade:examSel.grade,subj:examSel.subj,count:examSel.count};
@@ -14273,20 +14288,24 @@ function renderExamCard(){
      +"衝刺・"+examSel.count+" 題"))
   +"</button></div>";
  $("examGradeSel").addEventListener("change",function(){
-  examSel.grade=+this.value;sfx("click");selectExam(false,false);});
+  examSel.grade=+this.value;progress.examSel={grade:examSel.grade,subj:examSel.subj,count:examSel.count}; /* v215 先寫存檔，ensureExamSel 才不會把新設定還原 */
+  sfx("click");selectExam(false,false);});
  Array.prototype.forEach.call(el.querySelectorAll("[data-examsubj]"),function(b){
   b.addEventListener("click",function(){
-   examSel.subj=b.getAttribute("data-examsubj");sfx("click");
+   examSel.subj=b.getAttribute("data-examsubj");
+   progress.examSel={grade:examSel.grade,subj:examSel.subj,count:examSel.count};sfx("click");
    selectExam(false,false);});});
  Array.prototype.forEach.call(el.querySelectorAll("[data-examcount]"),function(b){
   b.addEventListener("click",function(){
-   examSel.count=+b.getAttribute("data-examcount");sfx("click");
+   examSel.count=+b.getAttribute("data-examcount");
+   progress.examSel={grade:examSel.grade,subj:examSel.subj,count:examSel.count};sfx("click");
    selectExam(false,false);});});
  var resumeBtn=$("examResumeBtn");
  if(resumeBtn)resumeBtn.addEventListener("click",function(){
   ensureAudio();
   var s2=progress.examSession;
   examSel={grade:s2.grade,subj:s2.subj,count:s2.count};
+  progress.examSel={grade:examSel.grade,subj:examSel.subj,count:examSel.count}; /* v215 接續設定先寫存檔，防 ensure 覆寫後 session 不符被新局蓋掉 */
   selectExam(true,true);});
  var dropBtn=$("examDropBtn");
  if(dropBtn)dropBtn.addEventListener("click",function(){
