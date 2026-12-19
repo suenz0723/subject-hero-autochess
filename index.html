@@ -5443,7 +5443,7 @@ function initProgress(){
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
   cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},pendingBuffs:[],pendingGearChoices:[],blessingDraws:{},weekTrack:{key:"",right:0,claimed:[]},speedMul:1,lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
   team:DEFAULT_TEAM.slice(),heroSeen:[],
-  wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
+  wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,dailyCarry:[],
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
   levels:{stars:{},unlocked:1,current:0,chapter:1}};
  team=DEFAULT_TEAM.slice();
@@ -5679,6 +5679,15 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
        maxCombo:cleanCount(c.maxCombo,9999),skills:cleanCount(c.skills,100000),
        revenge:cleanCount(c.revenge,100000)},
       claimed:flags(x.claimed),announced:flags(x.announced)};})(d.daily),
+   dailyCarry:(function(x){ /* v234 跨日未領小任務佇列清洗 */
+     if(!Array.isArray(x))return[];
+     var seen={},out=[];
+     x.forEach(function(e){
+      if(!e||typeof e!=="object"||typeof e.date!=="string"
+       ||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||!dailyById(e.id))return;
+      var k=e.date+"|"+e.id;if(seen[k])return;seen[k]=1;
+      out.push({date:e.date,id:e.id});});
+     return out.slice(0,30);})(d.dailyCarry),
    tutorialSeen:d.tutorialSeen===true,
    report:(function(r){
      if(!r||typeof r!=="object"||!r.total||typeof r.total!=="object")return null;
@@ -6675,6 +6684,7 @@ function ensureDaily(){
   if(!Array.isArray(d.counters.subjects))d.counters.subjects=[];
   if(!d.claimed||typeof d.claimed!=="object"||Array.isArray(d.claimed))d.claimed={};
   if(!d.announced||typeof d.announced!=="object"||Array.isArray(d.announced))d.announced={};
+  reconcileDailyCarry();
   return d;
  }
  /* v216 同日但 missions 損壞：重抽任務時保留 counters/claimed/announced，防同日重領 */
@@ -6691,6 +6701,25 @@ function ensureDaily(){
  var missions=cats.slice(0,3).map(function(cat){
   var opts=pool.filter(function(m){return m.cat===cat;});
   return opts[Math.floor(rnd()*opts.length)].id;});
+ /* v234 換日：昨天已達標但未領的小任務入列補發，不蒸發 */
+ if(d&&typeof d==="object"&&!Array.isArray(d)&&typeof d.date==="string"
+    &&d.date!==key&&Array.isArray(d.missions)){
+  var oc=(d.counters&&typeof d.counters==="object"&&!Array.isArray(d.counters))
+   ?d.counters:{};
+  ["right","wins","battles","maxCombo","skills","revenge"].forEach(function(k){
+   if(typeof oc[k]!=="number")oc[k]=0;});
+  if(!Array.isArray(oc.subjects))oc.subjects=[];
+  var oclaimed=(d.claimed&&typeof d.claimed==="object"
+   &&!Array.isArray(d.claimed))?d.claimed:{};
+  if(!Array.isArray(progress.dailyCarry))progress.dailyCarry=[];
+  d.missions.forEach(function(id){
+   var m=dailyById(id);
+   if(!m||oclaimed[id]||m.val(oc)<m.goal)return;
+   if(!progress.dailyCarry.some(function(e){
+     return e.date===d.date&&e.id===id;}))
+    progress.dailyCarry.push({date:d.date,id:id});});
+  progress.dailyCarry=progress.dailyCarry.slice(-30);
+ }
  progress.daily={date:key,missions:missions,
   counters:(keep&&keep.counters&&typeof keep.counters==="object"
    &&!Array.isArray(keep.counters))?keep.counters
@@ -6700,7 +6729,36 @@ function ensureDaily(){
   announced:(keep&&keep.announced&&typeof keep.announced==="object"
    &&!Array.isArray(keep.announced))?keep.announced:{}};
  saveProgress();
+ reconcileDailyCarry();
  return progress.daily;
+}
+/* v234 跨日未領小任務補發：只在 prep 發（同護照，防戰鬥倍率/結算污染），
+   先清空佇列再發經驗，gainExp 內 saveProgress 一併存下，防重複領。 */
+function reconcileDailyCarry(){
+ if(phase!=="prep")return;
+ if(!Array.isArray(progress.dailyCarry)||!progress.dailyCarry.length)return;
+ var heroes=teamHeroes();
+ if(!heroes.length)return; /* 無上場隊伍先不結清 */
+ var carry=progress.dailyCarry.filter(function(e){
+  return e&&dailyById(e.id);});
+ progress.dailyCarry=[];
+ if(!carry.length){saveProgress();return;}
+ if(!progress.statsTotal||typeof progress.statsTotal!=="object")
+  progress.statsTotal={};
+ progress.statsTotal.dailyDone=(progress.statsTotal.dailyDone||0)+carry.length;
+ var fxLen=pendingLevelFx.length,upLen=battleLevelUps.length,
+     unLen=pendingUnlockFx.length,buLen=battleUnlocks.length;
+ var upsAll=[];
+ heroes.forEach(function(h){
+  gainExp(h.id,20*carry.length).forEach(function(u){
+   upsAll.push(h.name+" Lv."+u.lv);});});
+ pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
+ pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
+ saveProgress();refreshPendingUI();
+ toast("🎯 之前完成未領的小任務補發 "+carry.length+" 個（"
+  +carry.map(function(e){var m=dailyById(e.id);return m.icon+m.name;}).join("、")
+  +"）：上場全隊各 +"+(20*carry.length)+" 經驗！"
+  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":""));
 }
 function dailyEvent(kind,data){
  var d=ensureDaily(),c=d.counters;
@@ -6936,7 +6994,7 @@ function ensurePassport(){
     &&!Array.isArray(oldCur.stamped))pp.current.stamped=oldCur.stamped;
    if(oldCur.announced&&typeof oldCur.announced==="object"
     &&!Array.isArray(oldCur.announced))pp.current.announced=oldCur.announced;}
-  saveProgress();return pp;
+  saveProgress();reconcilePassportStamps(pp);return pp;
  }
  pp.current.counters=fixPassCounters(pp.current.counters);
  if(!pp.current.stamped||typeof pp.current.stamped!=="object"
@@ -6959,7 +7017,40 @@ function ensurePassport(){
   pp.current=freshPassWeek(key);
   saveProgress();
  }
+ reconcilePassportStamps(pp);
  return pp;
+}
+/* v234 護照自動蓋章補發：換週時已完成未蓋的章會自動蓋上收進歷史，
+   但舊版沒發蓋章的 +10 經驗/人、也沒計 statsTotal.passportStamps。
+   手動蓋章兩者都計，故「總章數－已計章數」＝未補發章數，差額對帳
+   一次補齊（含過去跨週遺失）；先結清計數再發經驗，gainExp 內
+   saveProgress 會一併存下，重新整理/重複呼叫都不會重複領。
+   只在 prep 發放：戰鬥中 effectiveExp 會套難度/圖圖倍率且污染
+   battleExp 結算顯示，延到回佈陣或下次載入（phase=prep）再補。 */
+function reconcilePassportStamps(pp){
+ if(phase!=="prep")return;
+ if(!progress.statsTotal||typeof progress.statsTotal!=="object")
+  progress.statsTotal={};
+ var total=0;
+ PASS_GOALS.forEach(function(m){if(pp.current.stamped[m.id])total++;});
+ pp.history.forEach(function(h){total+=(h.stamps||[]).length;});
+ var paid=progress.statsTotal.passportStamps||0;
+ if(total<=paid)return;
+ var heroes=teamHeroes();
+ if(!heroes.length)return; /* 無上場隊伍先不結清，之後再補 */
+ var owed=total-paid;
+ progress.statsTotal.passportStamps=total;
+ var fxLen=pendingLevelFx.length,upLen=battleLevelUps.length,
+     unLen=pendingUnlockFx.length,buLen=battleUnlocks.length;
+ var upsAll=[];
+ heroes.forEach(function(h){
+  gainExp(h.id,10*owed).forEach(function(u){
+   upsAll.push(h.name+" Lv."+u.lv);});});
+ pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
+ pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
+ saveProgress();refreshPendingUI();
+ toast("🛂 護照自動蓋章補發 "+owed+" 個章：上場全隊各 +"+(10*owed)+" 經驗！"
+  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":""));
 }
 function totalPassportStamps(){
  var pp=ensurePassport(),n=0;
