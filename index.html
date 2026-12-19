@@ -4572,7 +4572,7 @@ var GEAR_NECKLACE={
  splash:{name:"擴散項鍊",icon:"💥",desc:function(v){
    return "普攻擴散 "+Math.round(v*100)+"%";}},
  double:{name:"連擊項鍊",icon:"⚡",desc:function(v){
-   return "普攻 "+Math.round(v*100)+"% 連擊";}}};
+   return "普攻 "+Math.round(v*100)+"% 連擊（60% 傷害）";}}};
 function necklaceValue(it){
  if(!it||it.slot!=="necklace")return 0;
  var r=it.rarity,p=it.plus;
@@ -10838,7 +10838,7 @@ function startBattleInner(){
  checkAchievements();
  sfx("full");
 }
-function applyDamage(src,dst,raw,isSkill){
+function applyDamage(src,dst,raw,isSkill,noCrit){ /* v229 noCrit:擴散/連擊衍生傷害不再重複暴擊 */
  if(phase!=="battle"&&phase!=="casting")return; /* v219 結算/波間選獎後延遲命中不再打人，星星存活判定與場上一致；連攜斬已先切 casting、其餘呼叫點皆 battle */
  if(dst.hp<=0)return;
  if(dst.side==="hero"&&dst.invulnT>0){
@@ -10854,10 +10854,10 @@ function applyDamage(src,dst,raw,isSkill){
   return;
  }
  var counter=src&&SUBJ[src.subj].beats===dst.subj;
- var crit=false;
- if(!isSkill&&src&&src.side==="hero"&&src.hero
+ var crit=false,rawBase=raw; /* v229 暴擊前基礎值，擴散/連擊以此計 */
+ if(!noCrit&&!isSkill&&src&&src.side==="hero"&&src.hero
     &&Math.random()<passiveVal(src.hero.id,"crit")+gearVal(src.hero.id,"crit")+(battleRelic==="crit"?0.08:0)+(selectedPet().id==="math"?0.06:0)){crit=true;raw*=1.6;}
- if(!isSkill&&src&&src.side==="enemy"&&src.kind==="sniper"
+ if(!noCrit&&!isSkill&&src&&src.side==="enemy"&&src.kind==="sniper"
     &&Math.random()<0.22){crit=true;raw*=1.5;} /* 星瞳狙擊獸：狙擊暴擊 */
  var counterMul=counter?1.5*(1+(src&&src.hero?passiveVal(src.hero.id,"counter"):0)):1;
  var skillMul=isSkill&&src&&src.hero?1+passiveVal(src.hero.id,"skill"):1;
@@ -10887,7 +10887,7 @@ function applyDamage(src,dst,raw,isSkill){
    alive("enemy").forEach(function(t){
     if(t!==dst&&dist(t,dst)<=1.6){
      addFloater(t.gx,t.gy-0.55,"💥 擴散！","#f2a48f",20);
-     applyDamage(src,t,raw*necklaceValue(src.neck),false);}});
+     applyDamage(src,t,rawBase*necklaceValue(src.neck),false,true);}});
    src._splashing=false;
   }
   if(src.neck.effect==="double"&&!src._doubling&&dst.hp>0
@@ -10895,7 +10895,7 @@ function applyDamage(src,dst,raw,isSkill){
    src._doubling=true;
    addFloater(dst.gx,dst.gy-0.55,"⚡ 連擊！","#e9b949",24);
    sfx("crit");
-   applyDamage(src,dst,raw*0.6,false);
+   applyDamage(src,dst,rawBase*0.6,false,true);
    src._doubling=false;
   }
  }
@@ -12970,8 +12970,15 @@ cv.addEventListener("pointerdown",function(ev){
   moveHeroTo(selectedId,cell);
  }
 });
+function cancelDrag(){ /* v229 取消拖曳:還原站位並清除狀態，不落位 */
+ if(!dragInfo)return;dragInfo=null;
+ if(phase!=="prep")return; /* 戰鬥中只清狀態，不可把單位拉回佈陣位 */
+ units.forEach(function(u){
+  if(u.side==="hero"&&prep[u.hero.id]){u.gx=prep[u.hero.id].pos[0];u.gy=prep[u.hero.id].pos[1];}});}
+cv.addEventListener("pointercancel",cancelDrag);
 cv.addEventListener("pointermove",function(ev){
- if(phase!=="prep")return;
+ if(phase!=="prep"){cancelDrag();return;}
+ if(dragInfo&&ev.buttons===0){cancelDrag();return;}
  var p=canvasPos(ev);hoverCell=p2cell(p.x,p.y);
  if(dragInfo){
   dragInfo.moved=true;
@@ -12981,7 +12988,8 @@ cv.addEventListener("pointermove",function(ev){
  }
 });
 cv.addEventListener("pointerup",function(ev){
- if(phase!=="prep"||!dragInfo)return;
+ if(!dragInfo)return;
+ if(phase!=="prep"){cancelDrag();return;}
  var p=canvasPos(ev),cell=p2cell(p.x,p.y+16);
  cell[0]=Math.max(0,Math.min(HERO_COL,cell[0]));
  if(dragInfo.moved)moveHeroTo(dragInfo.id,cell);
