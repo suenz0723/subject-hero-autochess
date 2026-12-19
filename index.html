@@ -906,7 +906,28 @@ button.stamp.ready:active{transform:rotate(-9deg) translateY(2px);box-shadow:0 1
 @keyframes fxWisp{0%{transform:translate(var(--sx),0);opacity:0}22%{opacity:.95}100%{transform:translate(0,-34vh);opacity:0}}
 @media(max-width:640px){.volrow{grid-template-columns:78px 1fr 40px}.cutin-fx .fx-portal{bottom:20%}.cutin-fx .fx-summonbeast{bottom:27%}}
 @media(prefers-reduced-motion:reduce){#cutin.open .cutin-fx span,#cutin.fx-strong.open .cutin-inner{animation:none!important}.cutin-fx span{opacity:.35}}
-.endbox{position:relative;overflow-y:auto;overflow-x:hidden}
+.endbox{position:relative;overflow:hidden;width:min(1520px,97vw);height:min(94dvh,920px);display:flex;flex-direction:column;padding:14px 20px 10px}
+.endbox .big{font-size:40px;margin:0}
+#endSub{font-size:14.5px!important}
+#endHeroes .eface{width:44px;height:44px}
+.endcols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;text-align:left}
+.endleft,.endright{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.endleft .reportcard{margin:0 0 8px;padding:10px 14px}
+.endleft .reportface .rface{width:44px;height:44px}
+.endleft .reportstats{margin-top:6px}.endleft .reportstats b{font-size:16px}
+.endleft .reportmvp{margin-top:6px;padding:5px 8px}
+.endleft .reportbtns{margin-top:7px}.endleft .reportbtns .claimbtn{min-height:38px}
+.endcols .rewardsect{margin:0 0 8px}
+.endcols .rewardsect>h3{font-size:16px;margin:0 0 5px}
+.endcols .rewardnote{margin-top:5px!important;padding:5px 9px;font-size:14px}
+.expchips{display:flex;gap:7px;flex-wrap:wrap}
+.expchip{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:99px;padding:3px 11px 3px 4px;font-weight:900;font-size:13.5px}
+.expchip .cface{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;border:2px solid var(--line);background:#eaf2f8}
+.expchip .cface img{width:100%;height:100%;object-fit:cover;display:block}
+.endstats{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0;font-weight:900;font-size:13px}
+.endstats span{border:2px solid var(--line);border-radius:99px;padding:3px 10px;background:#fff}
+.endbox .qbtns{margin-top:8px;padding:6px 0 0}
+@media(max-width:900px){.endcols{grid-template-columns:1fr}.endbox{overflow-y:auto}}
 #endConfetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 #endConfetti span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;opacity:0}
 #endModal.celebrate #endConfetti span{animation:confettiFall var(--d) var(--delay) ease-in forwards}
@@ -2311,9 +2332,8 @@ body.in-battle .layout{display:grid}
   <div id="endHeroes" aria-hidden="true"></div>
   <div class="big" id="endTitle"></div>
   <div id="endSub" style="font-weight:900;font-size:16px"></div>
-  <div id="endReportCard"></div>
-  <div id="endRewards"></div>
-  <div class="endstats" id="endStats"></div>
+  <div class="endcols"><div class="endleft"><div id="endReportCard"></div><div id="endLeftRewards"></div></div>
+  <div class="endright"><div id="endRewards"></div><div class="endstats" id="endStats"></div></div></div>
   <div id="examReport"></div>
   <div class="wronglist" id="wrongBox"></div>
   <div class="qbtns">
@@ -10581,21 +10601,19 @@ function chooseLevelBuff(kind){
 function renderEndRewards(){
  var r=lastRewards;
  if(!r){$("endRewards").innerHTML="";return;}
- var expRows=teamHeroes().map(function(h){
+ var expRows='<div class="expchips">'+teamHeroes().map(function(h){
   var rec=progress.heroes[h.id];
   var ups=r.levelUps.filter(function(u){return u.heroId===h.id;});
-  var pct=rec.lv>=MAX_LV?100:Math.min(100,rec.exp/expNeed(rec.lv)*100);
-  return '<div class="exprow"><span>'+h.name+' Lv.'+rec.lv
-   +(ups.length?'<span class="lvuptag">🎉 升級！</span>':"")+'</span>'
-   +'<span class="bar exp" style="display:block"><i style="width:'+pct+'%"></i></span>'
-   +'<span style="text-align:right">+'+(r.exp[h.id]||0)+' 經驗</span></div>';
- }).join("");
+  return '<span class="expchip"><span class="cface">'+portraitHTML(h,false)+'</span>'
+   +h.name+' Lv.'+rec.lv+' +'+(r.exp[h.id]||0)
+   +(ups.length?' <span class="lvuptag">🎉升級</span>':"")+'</span>';
+ }).join("")+"</div>";
  var starBlock="";
  if(r.level){
   starBlock='<div class="rewardsect" style="text-align:center">'
    +'<div class="endstars">'+[0,1,2].map(function(i){
      return '<span class="'+(i<r.level.stars?"on":"")+'">★</span>';}).join("")+"</div>"
-   +'<div style="font-weight:900;font-size:15px;line-height:1.7">第 '+(r.level.idx+1)
+   +'<div style="font-weight:900;font-size:15px;line-height:1.45">第 '+(r.level.idx+1)
    +" 關「"+r.level.name+"」拿到 "+r.level.stars+" 顆星！"
    +(r.level.stars>r.level.prevBest&&r.level.prevBest>0?"（新紀錄！）":"")
    +"<br><small style='opacity:.8'>勝利 ★"
@@ -10609,14 +10627,15 @@ function renderEndRewards(){
  var buffBlock="";
  if(r.levelUps&&r.levelUps.length&&(r.buffIdx||0)<r.levelUps.length){
   var bh=heroById(r.levelUps[r.buffIdx||0].heroId);
-  buffBlock='<div class="rewardsect" style="text-align:center"><h3>🎉 '+bh.name+' 升級三選一（永久強化）</h3>'
+  buffBlock='<div class="rewardsect" style="text-align:center"><h3>🎉 '+bh.name+' 升級三選一</h3>'
    +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
    +'<button class="cbtn" onclick="chooseLevelBuff(\'atk\')">⚔ 攻擊 +3%</button>'
    +'<button class="cbtn" onclick="chooseLevelBuff(\'hp\')">❤ 生命 +3%</button>'
    +'<button class="cbtn" onclick="chooseLevelBuff(\'energy\')">⚡ 聚氣 +4%</button>'
    +"</div></div>";
  }
- $("endRewards").innerHTML=starBlock+buffBlock+gearDropHTML(r.gear)
+ $("endLeftRewards").innerHTML=starBlock+gearDropHTML(r.gear);
+ $("endRewards").innerHTML=buffBlock
   +'<div class="rewardsect"><h3>⭐ 經驗與升級'
   +'（全隊 '+(r.win?"勝利":"參戰")+' +'+r.teamExp+'）</h3>'+expRows
   +((r.newHeroes&&r.newHeroes.length)?'<div class="rewardnote" style="background:#d9efc8;border:2px solid #69a84f;border-radius:10px;padding:6px 10px">🎉 新英雄解鎖：'
@@ -10736,8 +10755,8 @@ function showEndInner(){
  renderEndRewards();
  renderEndReportCard();
  $("endStats").innerHTML=Object.keys(SUBJ).map(function(k){
-  return '<div style="border-color:'+SUBJ[k].color+'"><span style="color:'+SUBJ[k].color+'">'
-   +SUBJ[k].name+'</span><b>'+stats[k].firstRight+" / "+stats[k].asked+'</b><span>答對 / 題數</span></div>';
+  return '<span style="border-color:'+SUBJ[k].color+';color:'+SUBJ[k].color+'">'
+   +SUBJ[k].name+" "+stats[k].firstRight+"/"+stats[k].asked+"</span>";
  }).join("");
  var L=(revengeMode||challengeMode||towerMode||bossRushMode||mirrorMode||unitMode||examMode||eventMode)?null:curLevel();
  var canNext=eventMode?(endResult==="win"&&eventStage<2):(endResult==="win"&&L&&L.idx+1<25);
