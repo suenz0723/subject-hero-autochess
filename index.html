@@ -4644,6 +4644,7 @@ function grantGearDrops(win,ctx){
  addGearMats(g.mats,out.mats);
  return out;
 }
+var lastBuffClaimAt=0,lastGearClaimAt=0; /* v218 待領雙擊守衛：重繪後第二擊不可誤領下一份 */
 function chooseGearDrop(i){
  ensurePending();
  var choice=progress.pendingGearChoices[0];
@@ -4651,6 +4652,7 @@ function chooseGearDrop(i){
  var it=choice[i];if(!it)return;
  var g=ensureGear();
  if(g.bag.length>=GEAR_BAG_MAX){toast("背包滿了，先分解一些裝備再選（待領獎勵還在，不會消失）。");return;}
+ if(Date.now()-lastGearClaimAt<400)return;lastGearClaimAt=Date.now(); /* v218 背包滿檢查後才計時，不擋正常重試 */
  g.bag.push(it);g.drops=(g.drops|0)+1;
  progress.pendingGearChoices.shift(); /* v210 領取才出列，不可重領 */
  if(lastRewards&&lastRewards.gear&&lastRewards.gear.choice===choice){
@@ -4767,6 +4769,9 @@ function missingMatsHTML(cost){
 function gearScoreFor(x,hero){var t=gearStats(x,hero.subj);
  return t.atk*100+t.hp*100+t.def*2+t.crit*100+t.energy*100+t.heal*100
   +(x.affinity===hero.id?5:0);}
+function equipBestScore(it,hero){return gearScoreFor(it,hero) /* v218 一鍵最佳用實際屬性分，與「比目前強」判定一致 */
+ +(it.slot==="necklace"?it.rarity*2+it.plus*0.2:0) /* 項鍊無數值分，用稀有度/強化代理 */
+ +(it.subj===hero.subj?1:0);} /* 同科小額 tie-break（套裝邊際） */
 function gearUpgradeDiff(it,hero){
  if(!hero||it.slot==="necklace")return null;
  var cur;
@@ -4986,8 +4991,8 @@ function equipBestGear(){
    return !w||w.heroId===hero.id;});
   if(!cands.length)return;
   cands.sort(function(a,b){
-   var sa=(a.subj===hero.subj?100:0)+(a.affinity===hero.id?80:0)+a.rarity*10+a.plus;
-   var sb=(b.subj===hero.subj?100:0)+(b.affinity===hero.id?80:0)+b.rarity*10+b.plus;
+   var sa=equipBestScore(a,hero); /* v218 */
+   var sb=equipBestScore(b,hero); /* v218 */
    return sb-sa;});
   var best=cands[0],cur=equippedGear(hero.id,key);
   chosen[best.uid]=1; /* v215 已是最佳也要標記，防同一枚戒指同時裝進 ring1+ring2 雙倍加成 */
@@ -11421,6 +11426,7 @@ function chooseLevelBuff(kind){
  ensurePending();
  var hid=progress.pendingBuffs[0];
  if(!hid||!heroById(hid))return;
+ if(Date.now()-lastBuffClaimAt<400)return;lastBuffClaimAt=Date.now(); /* v218 */
  if(!progress.heroBuffs)progress.heroBuffs={};
  if(!progress.heroBuffs[hid])progress.heroBuffs[hid]={};
  progress.heroBuffs[hid][kind]=(progress.heroBuffs[hid][kind]|0)+1;
