@@ -11244,9 +11244,9 @@ function powerForType(type,attempts){
  if(attempts===0)return type==="tf"?0.85:1;
  return type==="tf"?0.6:0.7;
 }
-var qUnit=null,qData=null,qAttempts=0,qPower=1,qAnswered=false,qRevengeMul=1;
+var qUnit=null,qData=null,qAttempts=0,qPower=1,qAnswered=false,qJudging=false,qRevengeMul=1; /* v209 qJudging:排序/配對排滿判定中鎖定操作 */
 function startQuestion(u){
- phase="question";qUnit=u;qAttempts=0;qAnswered=false;qRevengeMul=1;
+ phase="question";qUnit=u;qAttempts=0;qAnswered=false;qJudging=false;qRevengeMul=1;
  u.chantT=99;u.moving=false;
  var foes=alive("enemy");
  if(foes.length){foes.sort(function(a,b){return dist(u,a)-dist(u,b);});
@@ -11397,7 +11397,7 @@ function renderQOpts(opts){
   Array.prototype.forEach.call(box.querySelectorAll(".chipbtn"),function(el){
    el.addEventListener("click",function(){pickOrder(el);});});
   $("ordClear").addEventListener("click",function(){
-   if(qAnswered)return;qData.orderPick=[];paintOrder();sfx("click");});
+   if(qAnswered||qJudging)return;qData.orderPick=[];paintOrder();sfx("click");});
   return;
  }
  if(type==="match"){
@@ -11441,13 +11441,14 @@ function paintOrder(){
  });
 }
 function pickOrder(el){
- if(qAnswered)return;
+ if(qAnswered||qJudging)return;
  var pi=+el.getAttribute("data-oi");
  if(qData.orderPick.indexOf(pi)>=0)return;
  qData.orderPick.push(pi);sfx("click");paintOrder();
  if(qData.orderPick.length===(qData.items||[]).length){
   var right=qData.orderPick.every(function(p,k){
    return qData.orderPool[p].i===k;});
+  qJudging=true; /* v209 判定前鎖定，免改答案後仍以舊結果判定 */
   setTimeout(function(){judgeAnswer(right,null);},380);
  }
 }
@@ -11470,14 +11471,14 @@ function paintMatch(){
  });
 }
 function pickMatchLeft(el){
- if(qAnswered)return;
+ if(qAnswered||qJudging)return;
  var i=+el.getAttribute("data-mi");
  if(qData.matchDone[i]!==undefined){delete qData.matchDone[i];qData.matchSel=-1;}
  else qData.matchSel=(qData.matchSel===i?-1:i);
  sfx("click");paintMatch();
 }
 function pickMatchRight(el){
- if(qAnswered||qData.matchSel<0)return;
+ if(qAnswered||qJudging||qData.matchSel<0)return;
  var j=+el.getAttribute("data-mj");
  Object.keys(qData.matchDone).forEach(function(k){
   if(qData.matchDone[k]===j)delete qData.matchDone[k];});
@@ -11486,6 +11487,7 @@ function pickMatchRight(el){
  if(Object.keys(qData.matchDone).length===(qData.pairs||[]).length){
   var right=Object.keys(qData.matchDone).every(function(k){
    return qData.matchRights[qData.matchDone[k]].i===+k;});
+  qJudging=true; /* v209 同排序題 */
   setTimeout(function(){judgeAnswer(right,null);},380);
  }
 }
@@ -13288,6 +13290,16 @@ function takePendingGearChoice(){
   lastRewards.gear.choiceDone=true;saveProgress();}}catch(e){}
 }
 function startBattle(){
+ /* v209 佈陣主鈕也要擋未選祝福（原只有結算後按鈕擋，佈陣按開始會默默無祝福） */
+ if(!blessingPicked()){
+  if(phase!=="prep")resetToPrep();
+  renderBlessing();
+  var bd=document.querySelector("#prepPanel .prepsect");if(bd)bd.open=true;
+  document.body.dataset.preptab="panel";
+  var pt=document.getElementById("prepTabs");
+  if(pt)Array.prototype.forEach.call(pt.children,function(x,i){
+   x.classList.toggle("on",i===1);});
+  toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
  takePendingGearChoice();
  if(!towerMode&&!revengeMode&&!challengeMode&&!bossRushMode&&!mirrorMode&&!unitMode&&!examMode&&!eventMode){
   var L=curLevel(),sid=preStoryIdForLevel(L);
