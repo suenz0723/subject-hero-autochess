@@ -7078,8 +7078,11 @@ function selectFree(){
  resetToPrep();
  toast("自由練習：打一場練練手，不算關卡進度。");
 }
-$("mapBtn").addEventListener("click",function(){
- ensureAudio();renderMap();$("mapModal").classList.add("open");sfx("click");});
+function openMap(){
+ if(currentLevel!=null&&LEVELS[currentLevel]&&progress.levels)
+  progress.levels.chapter=LEVELS[currentLevel].chapter;
+ mapRegion=null;renderMap();$("mapModal").classList.add("open");sfx("click");}
+$("mapBtn").addEventListener("click",function(){ensureAudio();openMap();});
 
 /* ============ 年級設定介面 ============ */
 function renderGradeLabel(){
@@ -7107,8 +7110,7 @@ $("gradeCloseBtn").addEventListener("click",function(){
 $("mapCloseBtn").addEventListener("click",function(){
  $("mapModal").classList.remove("open");sfx("click");});
 $("mapBtn2").addEventListener("click",function(){
- $("endModal").classList.remove("open");renderMap();
- $("mapModal").classList.add("open");sfx("click");});
+ $("endModal").classList.remove("open");openMap();});
 
 /* ============ 錯題本介面 ============ */
 var wrongFilter="all";
@@ -9259,7 +9261,7 @@ function petCheer(){
 function petAttackHit(target){
  var pet=selectedPet();
  var hs=alive("hero").filter(function(u){return !u.summon;});
- var avg=hs.length?hs.reduce(function(a,u){return a+(u.atk||40);},0)/hs.length:40;
+ var total=hs.length?hs.reduce(function(a,u){return a+(u.atk||40);},0):40;
  addFloater(target.gx,target.gy-0.55,pet.icon+" "+pet.name+"攻擊！",
   SUBJ[pet.subj].color,20);
  burstParticles(target.gx,target.gy,SUBJ[pet.subj].color,10,true);
@@ -9269,7 +9271,7 @@ function petAttackHit(target){
  effects.push({kind:"slash",gx:target.gx,gy:target.gy,face:petState.face,
   ang:Math.atan2(pb.y-pa.y,pb.x-pa.x),color:SUBJ[pet.subj].color,t:0,dur:0.3});
  applyDamage({side:"hero",subj:pet.subj,hp:1,energy:0,
-  gx:petState.gx,gy:petState.gy},target,Math.max(3,avg*0.15),false);
+  gx:petState.gx,gy:petState.gy},target,Math.max(3,total*0.08),false);
  sfx("hit");
 }
 function updatePet(dt){
@@ -9886,7 +9888,7 @@ function applyDamage(src,dst,raw,isSkill){
  dst.kb=src?(screenDir(src,dst).rawX>=0?1:-1)*(isSkill?16:7):0;
  if(isSkill&&dmg>0)hitstopT=Math.max(hitstopT,0.045);
  burstParticles(dst.gx,dst.gy,counter?"#e9b949":"#f2a48f",counter?16:9,counter);
- if(dmg>0&&!reduceMotionOn())imgFx(!src?"boom":src.subj==="nat"?"splash"
+ if(dmg>0&&!reduceMotionOn()&&(isSkill||crit||counter||Math.random()<0.4))imgFx(!src?"boom":src.subj==="nat"?"splash"
   :src.subj==="eng"?"bolt":src.subj==="math"?"star":"boom",
   dst.gx,dst.gy,isSkill?75:46,isSkill?0.55:0.38);
  if(absorbed>0&&dmg===0)addFloater(dst.gx,dst.gy,"護盾擋下！","#7fc4d8",20);
