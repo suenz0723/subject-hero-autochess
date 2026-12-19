@@ -5020,7 +5020,7 @@ var battleRevengeWins=0,battleCleared=0,battleAchievements=[];
 var battleElites={seen:0,killed:0,affixes:[]};battleChestKilled=false;var battleChestKilled=false; /* 本場精英怪：遇見/擊敗/詞綴 */
 var activeRevengeMul=1; /* 施放必殺技當下對復仇怪的傷害倍率 */
 function initProgress(){
- progress={heroes:{},mastery:{},battles:0,wins:0,prep:{},unlockSeen:{},
+ progress={heroes:{},mastery:{},battles:0,doneBattles:0,wins:0,prep:{},unlockSeen:{},
   grade:3,difficulty:"normal",qSeen:{},adapt:{},tutorialSeen:false,report:null,dailyChallenge:null,
   storySeen:[],towerBest:0,bossRushBest:0,bossRushWins:0,mirrorWins:0,
   coop:null,passport:null,unitStats:{},unitBattles:0,unitDone:{},unitSel:null,
@@ -5033,7 +5033,7 @@ function initProgress(){
   eliteStats:{kills:0,seen:{},killed:{}},monSeen:{},
   presets:[null,null,null],battleReports:[],reportTotal:0,parentExports:0,saveExports:0,
   seasonal:{preview:null,cleared:{},tasks:{},wins:0,bossWins:0,qRight:0,claimed:0,seen:[]},
-  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},weekTrack:{key:"",right:0,claimed:[]},speedMul:1,lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
+  cards:{owned:{},fam:{},claimed:{},drops:0},gear:freshGear(),learnDays:{},heroBuffs:{},blessingDraws:{},weekTrack:{key:"",right:0,claimed:[]},speedMul:1,lastSeen:0,winStreak:0,bestWinStreak:0,lastChestDay:"",
   team:DEFAULT_TEAM.slice(),heroSeen:[],
   wrongBook:[],bossesSeen:[],achSeen:[],achAt:{},wornTitle:null,daily:null,
   statsTotal:{answered:0,firstRight:0,maxCombo:0,revengeWins:0,cleared:0,dailyDone:0,link:0,challengeWins:0,hardWins:0,coopBattles:0,coopBoth:0,passportStamps:0},
@@ -5259,7 +5259,18 @@ function loadProgress(){
         if(x.claimed[k]===true)out.claimed[k]=true;});
       out.drops=Math.max(0,x.drops|0);}
      return out;})(d.cards),
-   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},lastSeen:d.lastSeen|0,speedMul:d.speedMul===2?2:1,weekTrack:(function(w){return{key:String(w&&w.key||""),right:Math.max(0,(w&&w.right)|0),claimed:Array.isArray(w&&w.claimed)?w.claimed.filter(function(x){return[20,50,100].indexOf(x)>=0;}):[]};})(d.weekTrack),
+   heroBuffs:(d.heroBuffs&&typeof d.heroBuffs==="object")?d.heroBuffs:{},
+   blessingDraws:(function(x){var ids=["atk","hp","def","crit","energy","shield"],out={};
+     if(!x||typeof x!=="object")return out;
+     Object.keys(x).slice(0,80).forEach(function(key){
+      var v=x[key];if(key.length>120||!v||typeof v!=="object"
+       ||!Array.isArray(v.options))return;
+      var opts=[];v.options.forEach(function(id){
+       if(ids.indexOf(id)>=0&&opts.indexOf(id)<0)opts.push(id);});
+      if(opts.length===3)out[key]={options:opts,
+       picked:opts.indexOf(v.picked)>=0?v.picked:null};});
+     return out;})(d.blessingDraws),
+   lastSeen:d.lastSeen|0,speedMul:d.speedMul===2?2:1,weekTrack:(function(w){return{key:String(w&&w.key||""),right:Math.max(0,(w&&w.right)|0),claimed:Array.isArray(w&&w.claimed)?w.claimed.filter(function(x){return[20,50,100].indexOf(x)>=0;}):[]};})(d.weekTrack),
    winStreak:Math.max(0,d.winStreak|0),bestWinStreak:Math.max(0,d.bestWinStreak|0),lastChestDay:(typeof d.lastChestDay==="string"?d.lastChestDay:""),
    gear:cleanGear(d.gear),
    learnDays:(function(x){var out={};if(x&&typeof x==="object")Object.keys(x).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))out[k]=true;});return out;})(d.learnDays),
@@ -5275,6 +5286,9 @@ function loadProgress(){
    heroSeen:Array.isArray(d.heroSeen)?d.heroSeen.filter(function(x){return typeof x==="string";}):[],
    unlockSeen:(d.unlockSeen&&typeof d.unlockSeen==="object")?d.unlockSeen:{},
    battles:typeof d.battles==="number"?d.battles:0,
+   /* v207 錯題間隔以完成結算場次計；舊存檔以 battles 為初始同尺度 */
+   doneBattles:typeof d.doneBattles==="number"?Math.max(0,d.doneBattles|0)
+    :(typeof d.battles==="number"?Math.max(0,d.battles|0):0),
    wins:typeof d.wins==="number"?d.wins:0,
    prep:(d.prep&&typeof d.prep==="object")?d.prep:{},
    levels:{stars:{},unlocked:1,current:0,chapter:1}};
@@ -5420,7 +5434,7 @@ function wrongIdOf(subj,q){return subj+"|"+q;}
 function wrongEntry(id){
  return (progress.wrongBook||[]).filter(function(w){return w.id===id;})[0]||null;}
 function wrongDue(w){
- return progress.battles>=(w.dueBattle||0)||Date.now()>=(w.dueAt||0);}
+ return (progress.doneBattles|0)>=(w.dueBattle||0)||Date.now()>=(w.dueAt||0);}
 function recordWrong(subj,raw){
  /* raw: {q,o,a,h,e} 或 qData 形狀 {q,opts...} 統一存題庫原始形狀 */
  var id=wrongIdOf(subj,raw.q),w=wrongEntry(id),now=Date.now();
@@ -5442,15 +5456,15 @@ function recordWrong(subj,raw){
  if(raw.d||raw.diff)w.diff=raw.d||raw.diff;
  w.wrongCount++;w.streak=0;w.lastWrongAt=now;w.lastRightBattle=-1;
  askedWrongIds[id]=true; /* 本場剛答錯的題，本場不再重出 */
- w.dueBattle=progress.battles+1;w.dueAt=now+20*3600*1000;
+ w.dueBattle=(progress.doneBattles|0)+1;w.dueAt=now+20*3600*1000;
  saveProgress();renderWrongBadge();
  return w;
 }
 function recordWrongRight(w){
  /* 第一次就答對錯題：連續 2 次移出；第 1 次後間隔 2 場或隔天再出。
     防繞過：同一場第二次計入直接擋下，連對必須跨場、等到期。 */
- if(w.lastRightBattle===progress.battles)return false;
- w.lastRightBattle=progress.battles;
+ if(w.lastRightBattle===(progress.doneBattles|0))return false;
+ w.lastRightBattle=progress.doneBattles|0;
  w.streak=(w.streak||0)+1;
  battleRevengeWins++;progress.statsTotal.revengeWins++;
  var cleared=false;
@@ -5458,7 +5472,7 @@ function recordWrongRight(w){
   progress.wrongBook=progress.wrongBook.filter(function(x){return x.id!==w.id;});
   cleared=true;battleCleared++;progress.statsTotal.cleared++;
  }else{
-  w.dueBattle=progress.battles+2;w.dueAt=Date.now()+24*3600*1000;
+  w.dueBattle=(progress.doneBattles|0)+2;w.dueAt=Date.now()+24*3600*1000;
  }
  saveProgress();renderWrongBadge();
  return cleared;
@@ -6699,12 +6713,7 @@ function autoFormation(){
  sfx("stamp");toast("🧭 已排好站位：近戰前排、遠程後排！");
 }
 function renderPrepPanel(){
- /* v206 祝福已消耗（battleRelic 清空）時還原標題並重新展開，不留過期「已選」 */
- if(!battleRelic){var rs0=document.querySelector("#prepPanel .prepsect summary");
-  if(rs0&&rs0.textContent.indexOf("已選")>=0){
-   rs0.textContent="🌟 戰前祝福（三選一・只限下一場）";
-   var rn=$("relicNote");if(rn)rn.textContent="";
-   var bd0=document.querySelector("#prepPanel .prepsect");if(bd0)bd0.open=true;}}
+ renderBlessing(); /* v207 本場固定抽取：重開/收合/重整都不重抽 */
  var h=heroById(selectedId),p=prep[h.id],st=heroStats(h),s=SUBJ[h.subj];
  (function(){var el=$("teamPower");if(!el)return;
   var pw=teamHeroes().reduce(function(a,x){var t=heroStats(x);
@@ -7405,7 +7414,7 @@ function renderWrongBook(){
   var pageList=list.slice(wrongPage*per,wrongPage*per+per);
   $("wrongBody").innerHTML=pageList.map(function(w){
    var due=wrongDue(w);
-   var wait=Math.max(0,(w.dueBattle||0)-progress.battles);
+   var wait=Math.max(0,(w.dueBattle||0)-(progress.doneBattles|0));
    return '<div class="wrongcard">'
     +'<button type="button" class="wrow">'
     +'<span class="chip" style="background:'+SUBJ[w.subj].color+'">'+SUBJ[w.subj].name+(w.unit?"・"+esc(w.unit):"")+'</span>'
@@ -9748,11 +9757,11 @@ function makeUnits(){
    hp:maxHp,maxHp:maxHp,atk:Math.round(st.atk*(battleRelic==="atk"?1.08:1)*(1+0.03*(hb.atk|0))*(1+bd.atk)*(1+wAtk)*(petNow.id==="cn2"?1.05:1)),def:st.def+bd.def+wDef+(battleRelic==="def"?4:0), /* 卷卷詩心鼓舞 */
    bond:bd,range:h.range,speed:h.speed*0.88,
    cd:h.cd*(1-passiveVal(h.id,"haste"))*(petNow.id==="math2"?1/1.08:1),cdT:0.4+i*0.15, /* 八算八手快算 */
-   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(1+0.04*(hb.energy|0))*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
+   energy:Math.min(100,(examMode?62:35)+(petNow.id==="eng2"?15:0)), /* 信信晨光來信 */energyRate:100/h.energyTime*(examMode?2.3:1)*(battleRelic==="energy"?1.12:1)*(1+0.04*(hb.energy|0))*(1+passiveVal(h.id,"energy")+gearVal(h.id,"energy"))*(1+bd.energy)
     *(petNow.id==="cn"?1.08:1)*(1+wEnergy),fullNotified:false,castCount:0,
    atkBuffT:0,atkBuffMul:1,weakenT:0,vulnT:0,
    face:1,atkDirX:0.89,atkDirY:0.45,hx:1,hy:0,moving:false,walkPhase:Math.random()*6,atkAnim:0,hurtT:0,chantT:0,stunT:0,
-   shield:(phase==="prep"?0:bd.shield+(petNow.id==="eng"?80:0)), /* 詞詞開場護盾 */kb:0,deadT:0,walkBlend:0,chantBlend:0,castAnim:0,seed:i*1.7,target:null,invulnT:0,reviveUsed:false,neck:heroNecklace(h.id)});
+   shield:(phase==="prep"?0:bd.shield+(petNow.id==="eng"?80:0)+(battleRelic==="shield"?80:0)), /* 詞詞開場護盾 */kb:0,deadT:0,walkBlend:0,chantBlend:0,castAnim:0,seed:i*1.7,target:null,invulnT:0,reviveUsed:false,neck:heroNecklace(h.id)});
  });
  var specs=currentEnemySpecs();
  specs.forEach(function(e,i){makeEnemyUnit(e,i);});
@@ -10129,7 +10138,7 @@ function applyDamage(src,dst,raw,isSkill){
  var counter=src&&SUBJ[src.subj].beats===dst.subj;
  var crit=false;
  if(!isSkill&&src&&src.side==="hero"&&src.hero
-    &&Math.random()<passiveVal(src.hero.id,"crit")+gearVal(src.hero.id,"crit")+(selectedPet().id==="math"?0.06:0)){crit=true;raw*=1.6;}
+    &&Math.random()<passiveVal(src.hero.id,"crit")+gearVal(src.hero.id,"crit")+(battleRelic==="crit"?0.08:0)+(selectedPet().id==="math"?0.06:0)){crit=true;raw*=1.6;}
  if(!isSkill&&src&&src.side==="enemy"&&src.kind==="sniper"
     &&Math.random()<0.22){crit=true;raw*=1.5;} /* 星瞳狙擊獸：狙擊暴擊 */
  var counterMul=counter?1.5*(1+(src&&src.hero?passiveVal(src.hero.id,"counter"):0)):1;
@@ -10752,9 +10761,12 @@ function learnWeekHTML(){
  return "🏆 答對里程碑：本週 "+((progress.weekTrack&&progress.weekTrack.key===weekKeyNow())?progress.weekTrack.right:0)+" 題（20題送2顆、50題送5顆、100題送10顆強化石）<br>📅 本週學習 "+out+"・累計 "+total+" 天";
 }
 function grantRewards(win){
- markLearnDay();battleRelic=null;
+ markLearnDay();
  if(rewardsGranted)return;
  rewardsGranted=true;
+ battleRelic=null;
+ if(progress.blessingDraws)delete progress.blessingDraws[blessingKey()]; /* v207 打完才重抽 */
+ progress.doneBattles=(progress.doneBattles|0)+1; /* v207 結算完成才算一場（錯題間隔） */
  lastBattleDurationSec=battleStartedAt
   ?Math.max(0,Math.min(3600,Math.round((Date.now()-battleStartedAt)/1000))):0;
  var total=0,right=0;
@@ -10892,14 +10904,76 @@ function processLevelFx(rawDt){
  }
  renderRoster();
 }
+/* v207 戰前祝福：6 種抽 3，同一場佈陣固定（存檔保存，收合重開/回佈陣/重整都不重抽；
+   換關卡或模式、或打完一場才重抽），不可反覆重抽挑最好的 */
+var RELIC_POOL={
+ atk:{icon:"⚔",name:"力量祝福",desc:"全隊攻擊+8%"},
+ hp:{icon:"❤",name:"生命祝福",desc:"全隊生命+10%"},
+ def:{icon:"🛡",name:"守護祝福",desc:"全隊防禦+4"},
+ crit:{icon:"🎯",name:"銳利祝福",desc:"全隊暴擊+8%"},
+ energy:{icon:"⚡",name:"聚氣祝福",desc:"全隊聚氣+12%"},
+ shield:{icon:"🔷",name:"護盾祝福",desc:"開場護盾+80"}};
+function blessingKey(){
+ var mode=revengeMode?"revenge":challengeMode?"challenge"+todayKey()
+  :towerMode?"tower":bossRushMode?"bossrush":mirrorMode?"mirror"
+  :unitMode?"unit"+(typeof unitSel!=="undefined"
+    ?unitSel.grade+"/"+unitSel.subj+"/"+unitSel.unit:"")
+  :examMode?"exam"+(typeof examSel!=="undefined"
+    ?examSel.grade+"/"+examSel.subj+"/"+examSel.count:"")
+  :eventMode?"event"+eventId+"/"+eventStage:"level"+currentLevel;
+ return mode;}
+function ensureBlessingDraw(){
+ var key=blessingKey();
+ if(!progress.blessingDraws||typeof progress.blessingDraws!=="object")
+  progress.blessingDraws={};
+ var d=progress.blessingDraws[key];
+ if(d&&Array.isArray(d.options)&&d.options.length===3
+  &&d.options.every(function(id){return RELIC_POOL[id];})){
+  battleRelic=RELIC_POOL[d.picked]?d.picked:null;
+  return{key:key,draw:d,isNew:false};}
+ var ids=Object.keys(RELIC_POOL);
+ for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
+  var t=ids[i];ids[i]=ids[j];ids[j]=t;}
+ d={options:ids.slice(0,3),picked:null};
+ progress.blessingDraws[key]=d;battleRelic=null;
+ var keys=Object.keys(progress.blessingDraws);
+ while(keys.length>80){var old=keys.shift();
+  if(old!==key)delete progress.blessingDraws[old];}
+ try{saveProgress();}catch(e){}
+ return{key:key,draw:d,isNew:true};}
+function renderBlessing(){
+ var row=$("relicRow");if(!row||typeof RELIC_POOL==="undefined")return;
+ var cur=ensureBlessingDraw(),d=cur.draw;
+ var sig=cur.key+"|"+d.options.join(",")+"|"+(d.picked||"");
+ if(row.dataset.sig!==sig){
+  row.dataset.sig=sig;
+  row.innerHTML=d.options.map(function(id){var r=RELIC_POOL[id];
+   return '<button type="button" class="cbtn" aria-pressed="'
+    +(d.picked===id)+'" onclick="chooseRelic(\''+id+'\')"'
+    +(d.picked===id?' style="outline:3px solid #e9b949;outline-offset:-3px"':"")
+    +">"+r.icon+" "+r.name+(d.picked===id?" ✓":"")
+    +"<br><small>"+r.desc+"</small></button>";}).join("");}
+ var rs=document.querySelector("#prepPanel .prepsect summary");
+ var rn=$("relicNote");
+ if(d.picked&&RELIC_POOL[d.picked]){
+  if(rs)rs.textContent="🌟 戰前祝福：已選"+RELIC_POOL[d.picked].name;
+  if(rn)rn.textContent="已選："+RELIC_POOL[d.picked].icon+" "
+   +RELIC_POOL[d.picked].name+"（"+RELIC_POOL[d.picked].desc+"），下一場生效";
+ }else{
+  if(rs)rs.textContent="🌟 戰前祝福（三選一・只限下一場）";
+  if(rn)rn.textContent="";
+  if(cur.isNew){var bd=document.querySelector("#prepPanel .prepsect");
+   if(bd)bd.open=true;}}}
+function blessingPicked(){return !!ensureBlessingDraw().draw.picked;}
 function chooseRelic(kind){
- battleRelic=kind;sfx("stamp");
- var names={atk:"⚔ 力量祝福（全隊攻擊 +8%）",hp:"❤ 生命祝福（全隊生命 +10%）",def:"🛡 守護祝福（全隊防禦 +4）"};
- var el=$("relicNote");if(el)el.textContent="已選："+names[kind]+"，下一場生效";
- var rs=document.querySelector("#prepPanel .prepsect summary");if(rs)rs.textContent="🌟 戰前祝福：已選"+names[kind].split("（")[0].replace(/^\S+\s/,"");
- var bd=document.querySelector("#prepPanel .prepsect");if(bd)bd.open=false; /* v206 選後收合 */
- toast("🌟 "+names[kind]);
-}
+ var d=ensureBlessingDraw().draw;
+ if(!RELIC_POOL[kind]||d.options.indexOf(kind)<0)return;
+ d.picked=kind;battleRelic=kind;
+ try{saveProgress();}catch(e){}
+ sfx("stamp");renderBlessing();
+ var bd=document.querySelector("#prepPanel .prepsect");if(bd)bd.open=false;
+ toast("🌟 "+RELIC_POOL[kind].icon+" "+RELIC_POOL[kind].name
+  +"（"+RELIC_POOL[kind].desc+"）");}
 function chooseLevelBuff(kind){
  if(!lastRewards||!lastRewards.levelUps||(lastRewards.buffIdx||0)>=lastRewards.levelUps.length)return;
  var hid=lastRewards.levelUps[lastRewards.buffIdx||0].heroId;
@@ -12171,7 +12245,11 @@ $("speedBtn").addEventListener("click",function(){
  speedMul=speedMul===1?2:1;progress.speedMul=speedMul;saveProgress();this.textContent="速度 "+speedMul+"×";sfx("click");});
 $("restartBtn").addEventListener("click",function(){
  if(examMode){examResume=false;progress.examSession=null;saveProgress();}
- $("qModal").classList.remove("open");$("endModal").classList.remove("open");closeCutin();closeLinkCutin();startBattle();});
+ $("qModal").classList.remove("open");$("endModal").classList.remove("open");closeCutin();closeLinkCutin();
+ /* v207 結算後重開：祝福已重抽，先回佈陣選好再開戰，不默默無祝福 */
+ if(phase==="end"&&!blessingPicked()){resetToPrep();
+  toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
+ startBattle();});
 $("backPrepBtn").addEventListener("click",function(){
  if(examMode&&examRun&&!examRun.finished){examSaveSession();
   toast("💤 衝刺進度已保存（已答 "+examRun.answers.length+" / "+examRun.count
@@ -12180,13 +12258,19 @@ $("backPrepBtn").addEventListener("click",function(){
 $("againBtn").addEventListener("click",function(){
  $("endModal").classList.remove("open");
  if(revengeMode&&(progress.wrongBook||[]).length===0)revengeMode=false;
+ if(!blessingPicked()){resetToPrep();
+  toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
  startBattle();});
 $("nextBtn").addEventListener("click",function(){
  if(eventMode){if(eventStage>=2)return;eventStage++;
-  $("endModal").classList.remove("open");resetToPrep();startBattle();return;}
+  $("endModal").classList.remove("open");resetToPrep();
+  if(!blessingPicked()){toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
+  startBattle();return;}
  var L=curLevel();if(!L||L.idx+1>=25)return;
  $("endModal").classList.remove("open");
- selectLevel(L.idx+1);startBattle();});
+ selectLevel(L.idx+1);
+ if(!blessingPicked()){toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
+ startBattle();});
 $("endPrepBtn").addEventListener("click",function(){
  $("endModal").classList.remove("open");resetToPrep();});
 $("endGearBtn").addEventListener("click",function(){
