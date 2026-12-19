@@ -5729,6 +5729,15 @@ function loadProgress(){
     if(typeof pp.skill==="number")prep[h.id].skill=Math.max(0,Math.min(h.skills.length-1,pp.skill|0));
    }
   });
+  (function(){ /* v219 回補歷史少領的升級三選一（佈陣領獎時期未入列者） */
+   ensurePending();
+   HEROES.forEach(function(h){
+    var claimed=0,hb=progress.heroBuffs[h.id]||{};
+    ["atk","hp","energy"].forEach(function(k){claimed+=(hb[k]|0);});
+    var pending=progress.pendingBuffs.filter(function(id){return id===h.id;}).length;
+    var missing=(progress.heroes[h.id].lv-1)-claimed-pending;
+    for(var i=0;i<missing;i++)progress.pendingBuffs.push(h.id);
+   });})();
   saveProgress();
  }catch(e){initProgress();}
 }
@@ -5777,7 +5786,7 @@ function gainExp(heroId,amount){
   var up={heroId:heroId,lv:rec.lv,
    hp:after.hp-before.hp,atk:after.atk-before.atk,def:after.def-before.def};
   ups.push(up);battleLevelUps.push(up);pendingLevelFx.push(up);
-  if(phase!=="prep"){ensurePending();progress.pendingBuffs.push(heroId);} /* v210 戰鬥中升級當下入列，中途離開/重整也不消失；佈陣領獎升級維持原規則不入列 */
+  ensurePending();progress.pendingBuffs.push(heroId); /* v219 所有升級一律入列：戰鬥中離開不消失，佈陣領獎（任務/護照/知識卡/季節）也不再永久少領三選一 */
   var u=units.filter(function(x){return x.side==="hero"&&x.hero&&x.hero.id===heroId;})[0];
   if(u&&u.hp>0){
    u.maxHp+=up.hp;u.hp=Math.min(u.maxHp,u.hp+up.hp);
@@ -6247,9 +6256,10 @@ function claimCardReward(key){
  if(!info.complete){toast("還沒集滿，先答對題目收集知識卡吧！");return;}
  c.claimed[info.claimKey]=true;
  var amt=info.amt;
- teamHeroes().forEach(function(h){gainExp(h.id,amt);});
- saveProgress();sfx("levelup");checkAchievements();
- toast("🃏 集滿獎勵領取成功！上場全隊各 +"+amt+" 經驗！");
+ var upsN=0;teamHeroes().forEach(function(h){upsN+=gainExp(h.id,amt).length;}); /* v219 */
+ saveProgress();sfx("levelup");checkAchievements();refreshPendingUI();
+ toast("🃏 集滿獎勵領取成功！上場全隊各 +"+amt+" 經驗！"
+  +(upsN?" 🎉 升級三選一已放進待領獎勵！":""));
  renderDex();renderRoster();
 }
 function renderDexCards(){
@@ -6493,8 +6503,9 @@ function claimDaily(id){
  pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
  pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
  saveProgress();sfx("claim");
+ refreshPendingUI(); /* v219 */
  toast("🎯「"+m.name+"」完成！上場全隊各 +20 經驗！"
-  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"！":"")
+  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":"")
   +(unlockNames.length?" 🔓 解鎖："+unlockNames.join("、")+"！":""));
  checkAchievements();
  resetToPrep(); /* 刷新佈陣數值與任務面板 */
@@ -6769,8 +6780,9 @@ function claimPassportStamp(id){
  saveProgress();ensureAudio();sfx("stamp");
  var stampedN=PASS_GOALS.filter(function(x){
   return pp.current.stamped[x.id];}).length;
+ refreshPendingUI(); /* v219 */
  toast("🛂 蓋章完成「"+m.icon+m.name+"」！上場全隊各 +10 經驗！"
-  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"！":"")
+  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":"")
   +(stampedN>=PASS_GOALS.length?" 🌙 本週護照集滿了，休息一下吧！":""));
  checkAchievements();
  resetToPrep();
@@ -10568,6 +10580,7 @@ function startBattleInner(){
  sfx("full");
 }
 function applyDamage(src,dst,raw,isSkill){
+ if(phase!=="battle"&&phase!=="casting")return; /* v219 結算/波間選獎後延遲命中不再打人，星星存活判定與場上一致；連攜斬已先切 casting、其餘呼叫點皆 battle */
  if(dst.hp<=0)return;
  if(dst.side==="hero"&&dst.invulnT>0){
   addFloater(dst.gx,dst.gy,"✨ 無敵！","#e9b949",24);
@@ -15641,8 +15654,9 @@ function claimSeasonTask(id){
  pendingLevelFx.length=fxLen;battleLevelUps.length=upLen;
  pendingUnlockFx.length=unLen;battleUnlocks.length=buLen;
  saveProgress();sfx("claim");
+ refreshPendingUI(); /* v219 */
  toast(ev.icon+" 活動任務「"+m.name+"」完成！上場全隊各 +"+m.exp+" 經驗！"
-  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"！":"")
+  +(upsAll.length?" 🎉 升級："+upsAll.join("、")+"（三選一在待領獎勵）！":"")
   +(unlockNames.length?" 🔓 解鎖："+unlockNames.join("、")+"！":""));
  checkAchievements();
  resetToPrep();
