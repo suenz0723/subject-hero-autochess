@@ -10810,7 +10810,7 @@ function startBattleInner(){
   examRun.answers.forEach(function(a){
    if(stats[a.subj]){stats[a.subj].asked++;
     if(a.result==="first")stats[a.subj].firstRight++;}});}
- if(challengeMode){var dc0=ensureDailyChallenge();dc0.attempts=(dc0.attempts|0)+1;}
+ if(challengeMode){var dc0=ensureDailyChallenge();dc0.attempts=(dc0.attempts|0)+1;battleChallengeDate=dc0.date;battleChallengeName=CHALLENGE_RULES[dc0.rule].name;battleChallengeIcon=CHALLENGE_RULES[dc0.rule].icon;} /* v233 本場挑戰固定 */
  saveProgress();
  phase="battle";paused=false;speedMul=progress.speedMul===2?2:1;skillGate=0;closeCutin();$("speedBtn").textContent="速度 "+speedMul+"×";
  $("pauseBtn").textContent="⏸ 暫停";endTimer=-1;endResult=null;
@@ -10858,7 +10858,13 @@ function startBattleInner(){
  checkAchievements();
  sfx("full");
 }
-function applyDamage(src,dst,raw,isSkill,noCrit){ /* v229 noCrit:擴散/連擊衍生傷害不再重複暴擊 */
+var applyDamageDepth=0;
+function applyDamage(src,dst,raw,isSkill,noCrit){ /* v233 衍生傷害遞迴完成後才結算,主目標精英/寶箱/分裂登記不被提前結算吃掉 */
+ applyDamageDepth++;
+ try{applyDamageInner(src,dst,raw,isSkill,noCrit);}finally{applyDamageDepth--;}
+ if(applyDamageDepth===0)checkEnd();
+}
+function applyDamageInner(src,dst,raw,isSkill,noCrit){ /* v229 noCrit:擴散/連擊衍生傷害不再重複暴擊 */
  if(phase!=="battle"&&phase!=="casting")return; /* v219 結算/波間選獎後延遲命中不再打人，星星存活判定與場上一致；連攜斬已先切 casting、其餘呼叫點皆 battle */
  if(dst.hp<=0)return;
  if(dst.side==="hero"&&dst.invulnT>0){
@@ -10980,7 +10986,8 @@ function applyDamage(src,dst,raw,isSkill,noCrit){ /* v229 noCrit:擴散/連擊�
   updateAliveLabel();
   return;
  }
- if(dst.hp<=0){
+ if(dst.hp<=0&&!dst.deathCounted){ /* v233 死亡只登記一次 */
+  dst.deathCounted=true;
   dst.hp=0;dst.deadT=0;dst.moving=false;
   if(src&&src.side==="hero"&&src.hero&&dst.side==="enemy")
    heroBattleStat(src.hero.id).kills++;
@@ -11008,7 +11015,7 @@ function applyDamage(src,dst,raw,isSkill,noCrit){ /* v229 noCrit:擴散/連擊�
   burstParticles(dst.gx,dst.gy,SUBJ[dst.subj].color,26,true);
   sfx("die");
   addFloater(dst.gx,dst.gy-0.4,dst.name+" 倒下了！",dst.side==="hero"?"#f2a48f":"#d9efc8",24);
-  updateAliveLabel();checkEnd();
+  updateAliveLabel(); /* v233 結算由 applyDamage 最外層統一呼叫 */
  }
 }
 function summonMinion(boss,kind,subj,label,hpFactor){
@@ -13784,19 +13791,21 @@ function renderChallenge(){
   window.scrollTo({top:0,behavior:"smooth"});
  });
 }
+var battleChallengeDate=null,battleChallengeName=null,battleChallengeIcon=null; /* v233 */
 function challengeReward(win){
  var dc=ensureDailyChallenge(),r=CHALLENGE_RULES[dc.rule];
+ var sameDay=!battleChallengeDate||battleChallengeDate===dc.date; /* v233 跨午夜完成舊挑戰:不消耗新一天首勝 */
  var firstWin=false,expAmt=effectiveExp(60);
  if(win){
-  dc.wins=(dc.wins|0)+1;dc.done=true;
+  if(sameDay){dc.wins=(dc.wins|0)+1;dc.done=true;}
   progress.statsTotal.challengeWins=(progress.statsTotal.challengeWins||0)+1;
-  if(!dc.claimed){
+  if(sameDay&&!dc.claimed){
    dc.claimed=true;firstWin=true;
    teamHeroes().forEach(function(h){expAmt=gainExp(h.id,60).expAmt||expAmt;});
   }
  }
  saveProgress();
- return{name:r.name,win:win,firstWin:firstWin,expAmt:expAmt};
+ return{name:battleChallengeName||r.name,win:win,firstWin:firstWin,expAmt:expAmt}; /* v233 */
 }
 
 /* ============ 新手教學（高亮導覽，可略過、可重看） ============ */
@@ -14146,7 +14155,7 @@ function aliveHeroUnits(){
 }
 function healTowerTeam(frac,revive){
  aliveHeroUnits().forEach(function(u){
-  if(u.hp<=0){if(revive)u.hp=Math.round(u.maxHp*0.25);}
+  if(u.hp<=0){if(revive){u.hp=Math.round(u.maxHp*0.25);u.deathCounted=false;}} /* v233 */
   else u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*frac));
   if(u.hp>0){addFloater(u.gx,u.gy,"💚 回復","#7fb069",22);
    burstParticles(u.gx,u.gy,"#a8d88a",14,true);}
@@ -15423,7 +15432,8 @@ function battleModeLabel(win,levelResult){
  if(bossRushMode)return "👑 魔王連戰・連續擊敗 "+bossRushCleared+" / 6 位魔王";
  if(mirrorMode)return "🪞 鏡像競技場・對戰自己的編隊";
  if(towerMode)return "🏯 無盡試煉塔・通過 "+towerCleared+" 波（打到第 "+towerWave+" 波）";
- if(challengeMode){var dc=ensureDailyChallenge();
+ if(challengeMode){if(battleChallengeName)return "📅 每日挑戰・"+(battleChallengeIcon||"")+" "+battleChallengeName; /* v233 戰報顯示本場挑戰 */
+  var dc=ensureDailyChallenge();
   return "📅 每日挑戰・"+CHALLENGE_RULES[dc.rule].icon+" "+CHALLENGE_RULES[dc.rule].name;}
  if(revengeMode)return "📒 復仇挑戰・錯題復仇怪";
  if(levelResult)return (levelResult.chapter===2?"🌌 第二章":"📖 第一章")+"・第 "+(levelResult.idx+1)
