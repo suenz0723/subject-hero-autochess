@@ -6954,8 +6954,15 @@ var MAP_IMG={world:"assets/map-world-v179-20261218-jro4.webp",
  math:"assets/map-region-math-v179-20261218-jro4.webp",
  eng:"assets/map-region-eng-v179-20261218-jro4.webp",
  nat:"assets/map-region-nat-v179-20261218-jro4.webp",
- soc:"assets/map-region-soc-v179-20261218-jro4.webp"};
+ soc:"assets/map-region-soc-v179-20261218-jro4.webp",
+ world2:"assets/map-world2-v193-20261219-g78s.webp",
+ cn2:"assets/map-region2-cn-v193-20261219-g78s.webp",
+ math2:"assets/map-region2-math-v193-20261219-g78s.webp",
+ eng2:"assets/map-region2-eng-v193-20261219-g78s.webp",
+ nat2:"assets/map-region2-nat-v193-20261219-g78s.webp",
+ soc2:"assets/map-region2-soc-v193-20261219-g78s.webp"};
 var MAP_POS=[[22,32],[58,16],[82,40],[24,78],[72,74]];
+var MAP_POS2=[[20,30],[50,14],[78,40],[18,74],[78,78]];
 var NODE_POS={
  cn:[[14,72],[32,42],[52,64],[70,36],[87,56]],
  math:[[14,72],[32,42],[52,64],[70,36],[87,56]],
@@ -6978,12 +6985,12 @@ function renderMap(){
  });
  var frontier=progress.levels.unlocked-1;
  if(mapRegion===null){
-  $("mapBody").innerHTML='<div class="worldmap" style="background-image:url('+MAP_IMG.world+')">'
+  $("mapBody").innerHTML='<div class="worldmap" style="background-image:url('+(chap===2?MAP_IMG.world2:MAP_IMG.world)+')">'
    +regions.map(function(r,ri){
     var rStars=0;
     for(var si=0;si<5;si++)rStars+=progress.levels.stars[base+ri*5+si]||0;
     return '<button class="regionbtn" data-region="'+ri+'" style="left:'
-     +MAP_POS[ri][0]+'%;top:'+MAP_POS[ri][1]+'%">'
+     +(chap===2?MAP_POS2:MAP_POS)[ri][0]+'%;top:'+(chap===2?MAP_POS2:MAP_POS)[ri][1]+'%">'
      +'<b>'+r.icon+" "+r.name+'</b><span>⭐ '+rStars+' / 15</span></button>';
    }).join("")+"</div>";
   Array.prototype.forEach.call($("mapBody").querySelectorAll("[data-region]"),function(el){
@@ -6994,7 +7001,7 @@ function renderMap(){
  }
  var r=regions[mapRegion],ri=mapRegion;
  var pos=NODE_POS[r.subj]||NODE_POS.cn;
- $("mapBody").innerHTML='<div class="worldmap" style="background-image:url('+MAP_IMG[r.subj]+')">'
+ $("mapBody").innerHTML='<div class="worldmap" style="background-image:url('+MAP_IMG[chap===2?r.subj+"2":r.subj]+')">'
   +'<button class="cbtn mapback" data-mapback="1">← 回大地圖</button>'
   +'<div class="mapregiontitle">'+r.icon+" "+r.name+"</div>"
   +r.stages.map(function(nm,si){
