@@ -953,7 +953,9 @@ button.stamp.ready:active{transform:rotate(-9deg) translateY(2px);box-shadow:0 1
 .endleft .geardrop .gic{font-size:20px}
 @media(max-width:900px){.endcols{grid-template-columns:1fr}.endbox{overflow-y:auto}}
 #endConfetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
-#endConfetti span{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;opacity:0}
+#endConfetti span{position:absolute;top:-48px;width:34px;height:34px;opacity:0;background-size:contain;background-repeat:no-repeat;background-position:center;pointer-events:none}
+#endConfetti span.cp{background-image:url(assets/fx-petal-v180-20261218-1020-6b07.webp)}
+#endConfetti span.cs{background-image:url(assets/fx-star-v180-20261218-1020-6b07.webp)}
 #endModal.celebrate #endConfetti span{animation:confettiFall var(--d) var(--delay) ease-in forwards}
 @keyframes confettiFall{0%{transform:translate(0,-24px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(var(--drift),105vh) rotate(720deg);opacity:.15}}
 #endHeroes{display:none;justify-content:center;gap:9px;margin:2px 0 4px;position:relative;z-index:2}
@@ -10805,11 +10807,12 @@ function showEndInner(){
   $("endHeroes").innerHTML=teamHeroes().map(function(h,i){
    return '<span class="eface" style="--delay:'+(i*0.11).toFixed(2)+'s">'
     +portraitHTML(h)+'</span>';}).join("");
-  var cols=["#c65b4e","#5b84b8","#9a7bb8","#7fa36b","#b07d4f","#e9b949"],ch="";
-  for(var i=0;i<64;i++)ch+='<span style="left:'+(Math.random()*100).toFixed(1)
-   +'%;background:'+cols[i%6]+';--d:'+(2.2+Math.random()*1.5).toFixed(2)
-   +'s;--delay:'+(Math.random()*0.9).toFixed(2)+'s;--drift:'
-   +((Math.random()-0.5)*130).toFixed(0)+'px"></span>';
+  var ch="";
+  if(!reduceMotionOn())for(var i=0;i<36;i++){var sz=24+Math.round(Math.random()*20);
+   ch+='<span class="'+(i%2?"cs":"cp")+'" style="left:'+(Math.random()*100).toFixed(1)
+   +'%;width:'+sz+'px;height:'+sz+'px;--d:'+(1.4+Math.random()*0.6).toFixed(2)
+   +'s;--delay:'+(Math.random()*0.5).toFixed(2)+'s;--drift:'
+   +((Math.random()-0.5)*160).toFixed(0)+'px"></span>';}
   $("endConfetti").innerHTML=ch;
   if(lastRewards&&lastRewards.level)
    for(var si=0;si<lastRewards.level.stars;si++)
