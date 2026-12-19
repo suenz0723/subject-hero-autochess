@@ -2185,7 +2185,20 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
 #dexBody>div[style*="13.5px"]{display:none}
 #dexBody .dailyrow.kprog{grid-template-columns:34px minmax(0,1fr) auto}
 #dexBody .dailyrow.kprog>.claimbtn,#dexBody .dailyrow.kprog>.wearbtn{grid-column:auto}
-#dexBody .filterrow{margin:6px 0}
+#dexBody .filterrow{margin:6px 0!important}
+/* v244 知識卡 pager 抬離底部 toast 覆蓋區（toast bottom:18px 高~44，pager 原 bottom:18px 被整條蓋住）
+   + 固定列全面壓縮，1920x959 高度預算：表頭~36+頁籤44+總收集~56+篩選44+pager48+toast留白58=~286，
+   卡格 flex 剩 ~630 兩列綽綽有餘 */
+#dexModal .maphead{margin-bottom:2px}
+#dexModal #dexTabs{margin:6px 0}
+#dexBody:has(>.kgrid){padding-bottom:58px}
+#dexBody .kprog{padding:6px 11px;margin-top:6px!important;margin-bottom:0}
+#dexBody .kprog small{display:none}
+#dexBody .filterrow .fbtn{min-height:32px;padding:4px 12px}
+#dexBody .kgrid{margin-top:6px;gap:9px;overflow:hidden}
+#dexBody .kfam button{min-height:32px}
+#dexBody>.dexpager{margin:8px 0 0}
+#dexBody>.dexpager button{min-height:38px;padding:5px 16px}
 @media(max-width:640px){
  #dexTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
  #dexModal .fbtn{padding:4px 2px;font-size:12px}
