@@ -2192,6 +2192,37 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
  #endModal.examend[data-etab="reward"] .endleft{display:flex}
  #endModal.examend #endReportCard{display:none}
 }
+/* v221 手機答題彈窗答後收合：立繪/非正解選項讓位給解說，一屏不捲動。
+   配對題不藏格（答對無 right/wrong 標記，藏格會破壞對照），只縮格；
+   排序題保留 .ordseq（玩家排的順序），只藏卡片池。 */
+@media(max-width:900px){
+ #qModal.answered .qbox{padding:12px 14px;overflow:hidden}
+ #qModal.answered .qgrid{gap:4px;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+ #qModal.answered .chant .portrait{display:none}
+ #qModal.answered .chant .who{margin-top:0;font-size:14px}
+ #qModal.answered .opts:not(.order):not(.match) .opt:not(.right):not(.wrong){display:none}
+ #qModal.answered .opts.tf .opt{grid-column:1/-1}
+ #qModal.answered .qhow,#qModal.answered .opts.order .chips,
+ #qModal.answered .opts.order .qclear{display:none}
+ #qModal.answered .matchgrid{gap:6px 14px}
+ #qModal.answered .matchgrid .opt{padding:7px 8px}
+ body:not(.a11y-font1):not(.a11y-font2) #qModal.answered .matchgrid .opt{font-size:15px}
+ body:not(.a11y-font1):not(.a11y-font2) #qModal.answered .qtag{font-size:11.5px;padding:2px 9px}
+ #qModal.answered .qscene{font-size:28px;padding:5px 6px;margin:4px 0 0}
+ #qModal.answered .qtext{margin:6px 0 8px}
+ #qModal.answered .opts{gap:7px}
+ #qModal.answered .opt{padding:9px 11px}
+ #qModal.answered .qfeed{margin-top:8px}
+ #qModal.answered .qbtns{margin-top:8px;padding:6px 0 2px}
+}
+/* v221 矮手機答題前立繪縮小，選項先完整可見 */
+@media(max-width:900px) and (max-height:700px){
+ #qModal .chant .portrait{width:104px;height:102px}
+ #qModal .chant .who{margin-top:8px}
+}
+/* v221 大字模式解說框跟著放大（原固定 14.5px） */
+body.a11y-font1 #qModal .qfeed .explain{font-size:16.5px}
+body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
 </style>
 </head>
 <body>
@@ -5243,6 +5274,13 @@ var MAX_LV=20;
 var MASTERY_TITLES=[[0,"新手"],[5,"入門者"],[12,"熟練者"],[25,"達人"],[45,"大師"],[75,"宗師"],[120,"傳說學者"]];
 var SAVE_KEY="subjectHeroSaveV1";
 var SAVE_BACKUP_KEY=SAVE_KEY+"Backup";
+var SAVE_CORRUPT_KEY=SAVE_KEY+"Corrupt"; /* v221 損壞存檔隔離槽（首次 loadProgress 前定義） */
+var loadProgressOk=false; /* v221 備份回復是否真的成功 */
+function quarantineSave(mainRaw,bakRaw,err){ /* v221 隔離保存損壞原文，失敗不冒泡 */
+ try{localStorage.setItem(SAVE_CORRUPT_KEY,JSON.stringify({at:Date.now(),
+  main:typeof mainRaw==="string"?mainRaw.slice(0,900000):null,
+  bak:typeof bakRaw==="string"?bakRaw.slice(0,900000):null,
+  err:err?String(err&&err.message||err).slice(0,200):null}));}catch(e){}}
 var lastGoodSaveRaw=null,saveNotice="",saveFailToasted=false;
 var progress=null;
 var battleExp={},battleLevelUps=[],battleMasteryUps=[],pendingLevelFx=[],levelFxTimer=0;
@@ -5326,14 +5364,15 @@ function cleanFlagMap(x,ok){var out={};
  if(x&&typeof x==="object")Object.keys(x).forEach(function(k){
   if(x[k]===true&&ok(k))out[k]=true;});
  return out;}
-function loadProgress(){
- initProgress();
+function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備份原文，防遞迴 */
+ initProgress();loadProgressOk=false;
  try{
-  var raw=localStorage.getItem(SAVE_KEY);
-  if(!raw)return;
+  var raw=recoveryRaw!==undefined?recoveryRaw:localStorage.getItem(SAVE_KEY);
+  if(!raw){loadProgressOk=true;return;}
   var d=null;
   try{d=JSON.parse(raw);}catch(e0){d=null;}
   if(!d||typeof d!=="object"||!d.heroes||typeof d.heroes!=="object"){
+   quarantineSave(raw,null,null); /* v221 */
    /* 主存檔損壞：改讀備份（上一份完好存檔）回復 */
    var bak=null;
    try{bak=JSON.parse(localStorage.getItem(SAVE_BACKUP_KEY)||"null");}
@@ -5342,6 +5381,7 @@ function loadProgress(){
     d=bak;lastGoodSaveRaw=JSON.stringify(bak);
     saveNotice="🛟 主存檔好像損壞了，已用備份回復你的進度，可以繼續玩！";
    }else{
+    lastGoodSaveRaw=null; /* v221 */
     saveNotice="🛟 舊存檔損壞無法讀取，已從頭開始（試玩版仍全開放）。";
     setTimeout(function(){if(saveNotice)toast(saveNotice);},1600);
     return;
@@ -5811,8 +5851,30 @@ function loadProgress(){
     var missing=(progress.heroes[h.id].lv-1)-claimed-pending;
     for(var i=0;i<missing;i++)progress.pendingBuffs.push(h.id);
    });})();
-  saveProgress();
- }catch(e){initProgress();}
+  saveProgress();loadProgressOk=true;
+ }catch(e){
+  /* v221 清洗途中任何未預期錯誤：先隔離原文，再嘗試備份回復一次，
+     不可靜默重置（舊版下次存檔還會把損壞原文寫進備份槽毀掉好備份） */
+  var mainRaw=null,bakRaw=null;
+  try{mainRaw=localStorage.getItem(SAVE_KEY);}catch(e2){}
+  try{bakRaw=localStorage.getItem(SAVE_BACKUP_KEY);}catch(e3){}
+  quarantineSave(mainRaw,bakRaw,e);
+  var bak=null;try{bak=JSON.parse(bakRaw||"null");}catch(e4){}
+  if(recoveryRaw===undefined&&bakRaw&&bakRaw!==mainRaw&&bak
+   &&typeof bak==="object"&&bak.heroes&&typeof bak.heroes==="object"){
+   HEROES.forEach(function(h){prep[h.id]={pos:h.start.slice(),skill:0};});
+   team=DEFAULT_TEAM.slice();currentLevel=0;
+   loadProgress(bakRaw);
+   if(loadProgressOk){
+    saveNotice="🛟 存檔讀取遇到問題，已用備份回復你的進度，可以繼續玩！";
+    setTimeout(function(){if(saveNotice)toast(saveNotice);},1600);
+   }
+   return;
+  }
+  initProgress();lastGoodSaveRaw=null;
+  saveNotice="🛟 舊存檔損壞無法讀取，已從頭開始（試玩版仍全開放）。";
+  setTimeout(function(){if(saveNotice)toast(saveNotice);},1600);
+ }
 }
 function heroLevel(id){return progress.heroes[id]?progress.heroes[id].lv:1;}
 function totalStars(){
@@ -7462,7 +7524,7 @@ function doResetProgress(){
  try{localStorage.setItem(SAVE_PREIMPORT_KEY,
   JSON.stringify({at:Date.now(),raw:lastGoodSaveRaw||JSON.stringify(progress),why:"reset"}));}catch(e){}
  var keepGrade=progress?progress.grade:3;
- try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY);lastGoodSaveRaw=null;}catch(e){}
+ try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY);localStorage.removeItem(SAVE_CORRUPT_KEY);lastGoodSaveRaw=null;}catch(e){} /* v221 */
  HEROES.forEach(function(h){prep[h.id]={pos:h.start.slice(),skill:0};});
  team=DEFAULT_TEAM.slice();swapArm=null;revengeMode=false;challengeMode=false;towerMode=false;towerWave=1;towerCleared=0;
  bossRushMode=false;bossRushIdx=0;bossRushCleared=0;mirrorMode=false;unitMode=false;eventMode=false;
@@ -10545,7 +10607,7 @@ function setPhaseUI(){
 }
 function resetToPrep(){
  phase="prep";paused=false;endTimer=-1;endResult=null;skillGate=0;closeCutin();closeLinkCutin();resetLink();
- qUnit=null;qData=null;var qm=$("qModal");if(qm)qm.classList.remove("open"); /* v217 回佈陣清答題狀態 */
+ qUnit=null;qData=null;var qm=$("qModal");if(qm)qm.classList.remove("open","answered"); /* v217 回佈陣清答題狀態 */
  var tm=$("towerModal");if(tm)tm.classList.remove("open");
  var bm=$("bossRushModal");if(bm)bm.classList.remove("open");
  pendingLevelFx=[];
@@ -11790,6 +11852,7 @@ function powerForType(type,attempts){
 var qUnit=null,qData=null,qAttempts=0,qPower=1,qAnswered=false,qJudging=false,qRevengeMul=1; /* v209 qJudging:排序/配對排滿判定中鎖定操作 */
 function startQuestion(u){
  phase="question";qUnit=u;qAttempts=0;qAnswered=false;qJudging=false;qRevengeMul=1;
+ $("qModal").classList.remove("answered"); /* v221 */
  u.chantT=99;u.moving=false;
  var foes=alive("enemy");
  if(foes.length){foes.sort(function(a,b){return dist(u,a)-dist(u,b);});
@@ -12120,7 +12183,7 @@ function judgeAnswer(isRight,el){
   $("castBtn").textContent="🔥 必殺技・"+skill.name+"！";
   $("castBtn").classList.remove("hidden");
   setTimeout(function(){var b=$("castBtn"),box=b?b.closest(".qbox"):null;
-   if(box)box.scrollTop=box.scrollHeight;},60);
+   if(box&&window.innerWidth>900)box.scrollTop=box.scrollHeight;},60); /* v221 手機不捲 */
  }else{
   qAnswered=true;qPower=0;qAttempts=1;combo=0;
   if(el)el.classList.add("wrong");
@@ -12162,8 +12225,12 @@ function judgeAnswer(isRight,el){
   $("castBtn").textContent="⚔ 回到戰場";
   $("castBtn").classList.remove("hidden");
   setTimeout(function(){var b=$("castBtn"),box=b?b.closest(".qbox"):null;
-   if(box)box.scrollTop=box.scrollHeight;},60);
+   if(box&&window.innerWidth>900)box.scrollTop=box.scrollHeight;},60); /* v221 手機不捲 */
  }
+ /* v221 答後收合（手機 CSS 生效）：解說一屏看完，焦點移到施放鈕 */
+ var qm2=$("qModal");qm2.classList.add("answered");
+ var qb=qm2.querySelector(".qbox");if(qb)qb.scrollTop=0;
+ var cb2=$("castBtn");if(cb2&&cb2.focus&&window.innerWidth<=900)try{cb2.focus({preventScroll:true});}catch(e){}
 }
 function failSkill(u){
  if(u){
@@ -12182,7 +12249,7 @@ $("hintBtn").addEventListener("click",function(){
 });
 $("castBtn").addEventListener("click",function(){
  if(phase!=="question"||!qUnit)return; /* v217 已回佈陣的舊施放鈕不可打預覽敵人 */
- $("qModal").classList.remove("open");
+ $("qModal").classList.remove("open","answered"); /* v221 */
  var u=qUnit;qUnit=null;
  if(qPower<=0)failSkill(u);
  else startCutin(u,qPower,qRevengeMul);
