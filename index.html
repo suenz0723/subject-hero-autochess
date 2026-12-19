@@ -6900,6 +6900,10 @@ function coopSettings(){
 }
 function coopOn(){return coopSettings().on;}
 function coopGrade(i){return coopSettings().grades[i];}
+/* v239 考試/單元模式全場固定模式年級出題,親子只輪流作答不輪替年級;
+   橫幅/toast/結算一律顯示實際出題年級,不再各說各話 */
+function coopQuestionGrade(i){
+ return examMode?examSel.grade:unitMode?unitSel.grade:coopGrade(i);}
 function freshCoopBattle(){
  return [{asked:0,firstRight:0,right:0,combo:0,maxCombo:0},
          {asked:0,firstRight:0,right:0,combo:0,maxCombo:0}];
@@ -6909,7 +6913,7 @@ function renderCoop(){
  var html='<div class="coopcard"><b>👥 親子共玩（同裝置雙人合作）'
   +(c.on?"・進行中":"")+'</b>'
   +'<small>'+(c.on
-    ?"兩個人輪流答題：英雄聚氣時畫面會標示輪到誰，題目依<b>作答者的年級</b>出（錯題也只出作答者年級的），各自計算答對數與連擊。兩人都第一次答對至少 1 題，結算有合作獎勵，每人經驗依上場人數平分（依難度倍率）。"
+    ?"兩個人輪流答題：英雄聚氣時畫面會標示輪到誰，題目依<b>作答者的年級</b>出（錯題也只出作答者年級的），各自計算答對數與連擊（考試衝刺/單元練習全場統一出所選年級題，兩人輪流作答）。兩人都第一次答對至少 1 題，結算有合作獎勵，每人經驗依上場人數平分（依難度倍率）。"
     :"開啟後，兩個人在同一台裝置輪流答題，可以設定不同年級（例如孩子三年級、家人六年級），題目依作答者的年級出。關閉時就是原本的單人模式，完全不受影響。")
   +'</small>'
   +(c.on?'<div class="playergrid">'+[0,1].map(function(i){
@@ -6963,7 +6967,7 @@ function renderCoopBanner(){
      +COOP_PLAYERS[1-i].icon+" "+COOP_PLAYERS[1-i].name+" 作答"
    :(typeof qAttempts!=="undefined"&&qAttempts===1)
    ?"💪 "+pl.icon+" "+pl.name+" 再想想看，還有一次機會！"
-   :"👥 輪到 "+pl.icon+" "+pl.name+" 作答！（"+GRADE_LABEL[coopGrade(i)]+"題目）";
+   :"👥 輪到 "+pl.icon+" "+pl.name+" 作答！（"+GRADE_LABEL[coopQuestionGrade(i)]+"題目）"; /* v239 */
  el.innerHTML='<span class="turn">'+head+'</span>'
   +'<span class="score">'+COOP_PLAYERS[0].icon+" 玩家 1：答對 "+coopBattle[0].firstRight
   +" 題・連擊 "+coopBattle[0].combo+"　｜　"+COOP_PLAYERS[1].icon+" 玩家 2：答對 "
@@ -7742,7 +7746,9 @@ function renderPrepPanel(){
     +'<div class="meta">不算關卡進度，敵人隨隊伍平均等級成長。想冒險就點首頁「🗺 關卡地圖」選關！</div>';
    $("startBtn").textContent="⚔ 開始練習戰";
   }
-  $("levelInfo").innerHTML+='<div class="meta">🎓 '+GRADE_LABEL[progress.grade]+'・難度 '+diffOf().icon+" "+diffOf().name+"</div>";
+  $("levelInfo").innerHTML+='<div class="meta">🎓 '
+   +GRADE_LABEL[examMode?examSel.grade:unitMode?unitSel.grade:progress.grade] /* v239 佈陣尾行顯示本場實際出題年級 */
+   +'・難度 '+diffOf().icon+" "+diffOf().name+"</div>";
   renderStarChip();renderWrongBadge();renderTitleChip();renderDaily();if(typeof appView!=="undefined"&&appView==="home"&&typeof renderHome==="function")renderHome();renderGradeLabel();renderBondPanel();renderPetPanel();renderWeatherHud();
   if(typeof renderPresets==="function")renderPresets();
   if(typeof renderReportHistory==="function")renderReportHistory();
@@ -8227,9 +8233,11 @@ function renderGradeModal(){
  Array.prototype.forEach.call($("gradeBtns").querySelectorAll("[data-grade]"),function(b){
   b.addEventListener("click",function(){
    progress.grade=+b.getAttribute("data-grade");
+   coopSettings().grades[0]=progress.grade; /* v239 玩家1與單人年級同步,親子開啟中改上方年級不可脫同步 */
    saveProgress();sfx("levelup");renderGradeLabel();renderGradeModal();
    if(phase==="prep")renderPrepPanel();
-   toast("🎓 題目年級改為"+GRADE_LABEL[progress.grade]+"！之後答題會出"+GRADE_LABEL[progress.grade]+"的題目。");
+   toast("🎓 題目年級改為"+GRADE_LABEL[progress.grade]+"！之後答題會出"+GRADE_LABEL[progress.grade]+"的題目。"
+    +(coopOn()?"（親子共玩玩家 1 同步，玩家 2 維持"+GRADE_LABEL[coopGrade(1)]+"）":""));
   });
  });
 }
@@ -11019,8 +11027,11 @@ function startBattleInner(){
       .map(function(u){return ELITE_AFFIXES[u.elite].icon
         +ELITE_AFFIXES[u.elite].name;}).join("、")
     +"），擊敗有額外經驗！":"")
-  +(coopActive?"｜👥 親子共玩：玩家 1（"+GRADE_LABEL[coopGrade(0)]+"）與玩家 2（"
-    +GRADE_LABEL[coopGrade(1)]+"）輪流答題，第一題由玩家 1 作答":"")
+  +(coopActive?((examMode||unitMode)
+     ?"｜👥 親子共玩：兩人輪流作答，本場統一出"+GRADE_LABEL[coopQuestionGrade(0)]
+      +"題目，第一題由玩家 1 作答" /* v239 */
+     :"｜👥 親子共玩：玩家 1（"+GRADE_LABEL[coopGrade(0)]+"）與玩家 2（"
+      +GRADE_LABEL[coopGrade(1)]+"）輪流答題，第一題由玩家 1 作答"):"")
   +(team.length===5?"！五位英雄各第一次答對 1 題集滿五星連攜！":"！"));
  checkAchievements();
  sfx("full");
@@ -11789,7 +11800,7 @@ function grantRewards(win){
    asked:battleUnit.asked,firstRight:battleUnit.firstRight,
    rate:battleUnit.asked?Math.round(battleUnit.firstRight/battleUnit.asked*100):null}:null,
   coop:coopActive?{players:JSON.parse(JSON.stringify(coopBattle||freshCoopBattle())),
-   grades:coopSettings().grades.slice(),bonus:coopBonus,
+   grades:[coopQuestionGrade(0),coopQuestionGrade(1)],bonus:coopBonus, /* v239 結算標實際作答年級 */
    bonusExp:coopBonusExp}:null,
   difficulty:diffKey(),affection:affWin,report:battleReport,gear:gearDrop,
   cards:battleCards.slice(),
