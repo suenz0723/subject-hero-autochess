@@ -1915,6 +1915,24 @@ body.in-battle .layout{display:grid}
 #seasonCard .seasonstage{font-size:16px}#seasonCard .seasontask{padding:6px 12px}}
 @media(max-width:640px){#seasonCard .sdecor{font-size:30px;letter-spacing:6px}
 #seasonCard .seasonstages{grid-template-rows:repeat(3,minmax(0,1fr))}}
+/* v227 季節三關卡內資訊均分填滿：敵群/經驗/掉寶/通關狀態真數字 */
+#seasonCard .seasonstage{display:flex;flex-direction:column;align-items:center;
+ justify-content:space-evenly;gap:4px;text-align:center}
+#seasonCard .seasonstage .stitle{font-size:21px;line-height:1.3}
+#seasonCard .seasonstage .srow{font-size:15.5px;font-weight:900;line-height:1.45}
+#seasonCard .seasonstage .srow small{display:inline;font-size:13.5px;margin:0}
+@media(max-height:820px){#seasonCard .seasonstage{gap:2px}
+#seasonCard .seasonstage .stitle{font-size:17px}
+#seasonCard .seasonstage .srow{font-size:13.5px;line-height:1.35}}
+@media(max-width:640px){#seasonCard .sdecor{display:none}
+#seasonCard .seasonstage{display:grid;grid-template-columns:1fr 1fr;
+ align-content:space-evenly;gap:2px 8px}
+#seasonCard .seasonstage .stitle{grid-column:1/-1;font-size:16px}
+#seasonCard .seasonstage .srow{font-size:12.5px;line-height:1.35}
+#seasonCard .seasonstage .srow small{font-size:11.5px}
+#seasonCard .seasontask{padding:4px 10px}
+#seasonCard .seasontask b{font-size:14px}
+#seasonCard .seasontask .dic{font-size:20px}}
 /* v179 大地圖+子地圖 */
 #mapBody{flex:1;min-height:0;display:block}
 .worldmap{position:relative;width:100%;height:100%;border-radius:18px;background-size:cover;background-position:center;overflow:hidden;border:3px solid var(--line)}
@@ -6742,7 +6760,7 @@ function renderCoop(){
  var html='<div class="coopcard"><b>👥 親子共玩（同裝置雙人合作）'
   +(c.on?"・進行中":"")+'</b>'
   +'<small>'+(c.on
-    ?"兩個人輪流答題：英雄聚氣時畫面會標示輪到誰，題目依<b>作答者的年級</b>出（錯題也只出作答者年級的），各自計算答對數與連擊。兩人都第一次答對至少 1 題，結算有合作獎勵全隊 +20 經驗（依難度倍率）。"
+    ?"兩個人輪流答題：英雄聚氣時畫面會標示輪到誰，題目依<b>作答者的年級</b>出（錯題也只出作答者年級的），各自計算答對數與連擊。兩人都第一次答對至少 1 題，結算有合作獎勵，每人經驗依上場人數平分（依難度倍率）。"
     :"開啟後，兩個人在同一台裝置輪流答題，可以設定不同年級（例如孩子三年級、家人六年級），題目依作答者的年級出。關閉時就是原本的單人模式，完全不受影響。")
   +'</small>'
   +(c.on?'<div class="playergrid">'+[0,1].map(function(i){
@@ -7432,7 +7450,7 @@ function renderPrepPanel(){
       +"屬性，護盾用剋制科目「"+SUBJ[counterOf(sev.subj)].name+"」破防！"
       :"敵人以"+SUBJ[sev.subj].name+"屬性為主，派剋制它的"+SUBJ[counterOf(sev.subj)].name+"英雄傷害 1.5 倍！")
     +"戰鬥中會出現"+sev.icon+"節日情境題，第一次答對累積活動任務。已通關 <b>"+sclr+" / 3 關</b>，"
-    +"打贏全隊經驗 +"+(30+eventStage*12)+"（依難度倍率），失敗不扣任何東西。</div>";
+    +"打贏每人經驗至少 +"+modeExpPreview(30+eventStage*12)+"，失敗不扣任何東西。</div>";
    $("startBtn").textContent=sev.icon+" 挑戰活動第 "+(eventStage+1)+" 關";
   }else if(unitMode){
    var us2=unitStatOf(unitSel.grade,unitSel.subj,unitSel.unit);
@@ -11440,15 +11458,27 @@ function grantRewards(win){
   :bossRushMode?(15+bossRushCleared*18)
   :mirrorMode?(win?45:15)
   :towerMode?Math.min(140,10+towerCleared*7):challengeMode?(win?30:10):revengeMode?(win?25:10):(win?20:8);
+ /* v227 加成顯示＝依序分配的實際入帳增量（平分＋倍率四捨五入後
+    與總額嚴格一致），1-4 人隊不再低報合作/精英/連勝 */
+ var expRunBase=teamExpBase;
+ var allocBonusExp=function(b){
+  if(!b)return 0;
+  var n=Math.max(1,team.length);
+  var v=effectiveExp(Math.round((expRunBase+b)*5/n))
+   -effectiveExp(Math.round(expRunBase*5/n));
+  expRunBase+=b;return v;};
  var coopBonus=(coopActive&&coopBattle
    &&coopBattle[0].firstRight>=1&&coopBattle[1].firstRight>=1)?20:0;
+ var coopBonusExp=allocBonusExp(coopBonus);
  teamExpBase+=coopBonus; /* 親子合作獎勵：兩人都第一次答對至少1題 */
  var eliteBonus=(battleElites.killed||0)*12;
+ var eliteBonusExp=allocBonusExp(eliteBonus);
  teamExpBase+=eliteBonus; /* 精英擊敗額外經驗（每隻 +12，含難度倍率） */
  /* 連勝獎勵（自走棋連勝收益）：連贏越多經驗加成越高，輸了只是重新累積 */
  progress.winStreak=win?(progress.winStreak|0)+1:0;
  progress.bestWinStreak=Math.max(progress.bestWinStreak|0,progress.winStreak);
  var streakBonus=win&&progress.winStreak>=2?Math.min(progress.winStreak,6)*4:0;
+ var streakBonusExp=allocBonusExp(streakBonus);
  teamExpBase+=streakBonus;
  /* 本場結算後換精英種子：下一場佈陣預告重新抽詞綴 */
  progress.eliteSeed=(Math.imul(eliteSeedBase(),1103515245)+12345)>>>0;
@@ -11528,12 +11558,12 @@ function grantRewards(win){
    rate:battleUnit.asked?Math.round(battleUnit.firstRight/battleUnit.asked*100):null}:null,
   coop:coopActive?{players:JSON.parse(JSON.stringify(coopBattle||freshCoopBattle())),
    grades:coopSettings().grades.slice(),bonus:coopBonus,
-   bonusExp:coopBonus?effectiveExp(coopBonus):0}:null,
+   bonusExp:coopBonusExp}:null,
   difficulty:diffKey(),affection:affWin,report:battleReport,gear:gearDrop,
   cards:battleCards.slice(),
-  winStreak:progress.winStreak,streakBonus:streakBonus,chest:chest,elite:{seen:battleElites.seen||0,killed:battleElites.killed||0,
+  winStreak:progress.winStreak,streakBonus:streakBonus,streakBonusExp:streakBonusExp,chest:chest,elite:{seen:battleElites.seen||0,killed:battleElites.killed||0,
    affixes:(battleElites.affixes||[]).slice(),
-   bonusExp:eliteBonus?effectiveExp(eliteBonus):0},
+   bonusExp:eliteBonusExp},
   level:levelResult};
 }
 function processLevelFx(rawDt){
@@ -11710,7 +11740,7 @@ function renderEndRewards(){
     +r.achievements.map(function(a){return a.icon+"「"+a.name+"」";}).join("、")
     +'</div>':"")
   +(r.chest?'<div class="rewardnote" style="margin-top:6px;background:#fdf6df;border:2px solid #b07d10">🎁 每日寶箱：強化石 +'+r.chest.stone+'、'+SUBJ[r.chest.ess].name+'精華 +'+r.chest.essN+'</div>':"")
-  +((r.elite&&r.elite.killed)?'<div class="rewardnote" style="margin-top:6px">⭐ 擊敗精英 '+r.elite.killed+' 隻</div>':"")
+  +((r.elite&&r.elite.killed)?'<div class="rewardnote" style="margin-top:6px">⭐ 擊敗精英 '+r.elite.killed+' 隻（每人經驗 +'+(r.elite.bonusExp||0)+'）</div>':"")
   +((r.cards&&r.cards.length)?'<div class="rewardnote" style="margin-top:6px">🃏 知識卡 +'+r.cards.length+' 張（總 '+cardOwnedCount()+' / 150）</div>':"")
   +(r.challenge?'<div class="rewardnote" style="margin-top:6px">📅 每日挑戰「'+r.challenge.name+'」'+(r.challenge.win?(r.challenge.firstWin?"勝利，全隊各 +"+(r.challenge.expAmt||60)+" 經驗":"勝利"):"未獲勝")+'</div>':"")
   +(r.tower?'<div class="rewardnote" style="margin-top:6px">🏯 試煉塔通過 '+r.tower.cleared+' 波（最佳 '+r.tower.best+' 波）</div>':"")
@@ -11731,10 +11761,10 @@ function renderEndRewards(){
          +" / "+pp2.asked+" 題</b>・答對共 "+pp2.right+" 題・最高個人連擊 "
          +pp2.maxCombo+"</div>";}).join("")+'</div>'
      +'<div class="rewardnote" style="margin-top:8px">'
-     +(r.coop.bonus?"🤝 合作獎勵：全隊 +"+r.coop.bonusExp+" 經驗":"")
+     +(r.coop.bonus?"🤝 合作獎勵：每人 +"+r.coop.bonusExp+" 經驗":"")
      +'</div></div>':"")
   +(function(){var parts=[];
-     if(r.winStreak>=2)parts.push("🔥 "+r.winStreak+" 連勝（經驗 +"+r.streakBonus+"）");
+     if(r.winStreak>=2)parts.push("🔥 "+r.winStreak+" 連勝（每人經驗 +"+(r.streakBonusExp!=null?r.streakBonusExp:r.streakBonus)+"）");
      if(r.linkCount)parts.push("🌈 五星連攜 "+r.linkCount+" 次");
      if(r.maxCombo>=2)parts.push("🔥 最高連擊 "+r.maxCombo);
      if(r.difficulty&&r.difficulty!=="normal")parts.push("難度 "+DIFFS[r.difficulty].icon+DIFFS[r.difficulty].name+"（經驗 ×"+DIFFS[r.difficulty].exp+"）");
@@ -15861,11 +15891,26 @@ function renderSeasonCard(){
   +"敵人以"+SUBJ[ev.subj].name+"屬性為主，用"+SUBJ[counterOf(ev.subj)].name+"相剋）</div>"
   +'<div class="seasonstages">'+ev.stages.map(function(nm,i){
     var on=eventMode&&eventId===ev.id&&eventStage===i;
+    var comp=seasonStageComp(ev,i),subjCount={},roles=[];
+    comp.forEach(function(e2){subjCount[e2.subj]=(subjCount[e2.subj]||0)+1;
+     roles.push(!e2.kind?"普通小怪":e2.kind==="boss"?"魔王"
+      :KIND_TEMPLATES[e2.kind].role);});
+    var subjTxt=Object.keys(subjCount).map(function(k){
+     return SUBJ[k].name+"×"+subjCount[k];}).join("・");
     return '<button class="seasonstage'+(on?" on":"")+(clr[i]?" done":"")
-     +'" data-seasonstage="'+i+'">'+(i===2?ev.bossIcon+" ":"")+ev.icon
-     +" 第 "+(i+1)+" 關"+(clr[i]?" ✅":"")+"<small>"+nm
-     +(i===2?"・活動魔王 "+ev.bossName:"")
-     +(on?"・已選好，點選去佈陣開戰":"・點選進入佈陣")+"</small></button>";
+     +'" data-seasonstage="'+i+'">'
+     +'<span class="stitle">'+(i===2?ev.bossIcon+" ":"")+ev.icon
+     +" 第 "+(i+1)+" 關"+(clr[i]?" ✅":"")+"</span>"
+     +'<span class="srow">'+nm+(i===2?"・魔王 "+ev.bossName:"")+"</span>"
+     +'<span class="srow">👾 敵 '+comp.length+" 隻・"+subjTxt+"</span>"
+     +(roles.length?'<span class="srow">⚔ '+roles.join("・")+"</span>":"")
+     +'<span class="srow">⭐ 勝 每人至少 +'+modeExpPreview(30+i*12)
+     +" 經驗・敗至少 +"+modeExpPreview(10)+"</span>"
+     +'<span class="srow">🎁 勝：'+(i===2?"必掉裝備＋星輝碎片"
+       :"裝備 35% 起・素材必得")+"</span>"
+     +'<span class="srow"><small>'+(clr[i]?"✅ 已通關":"尚未通關")
+     +(on?"・已選好，去佈陣開戰":"・點選進入佈陣")+"</small></span>"
+     +"</button>";
    }).join("")+"</div>"
   +'<div class="smeta">🎯 活動任務（完成領全隊經驗・每個活動各一份）</div>'
   +SEASON_TASKS.map(function(m){
@@ -15955,24 +16000,22 @@ function claimSeasonTask(id){
  checkAchievements();
  resetToPrep();
 }
-function seasonEnemySpecs(){
- var ev=seasonEvent(),order=Object.keys(SUBJ);
+function seasonStageComp(ev,stage){ /* v227 卡面預覽與實際敵群同一份組成 */
+ var order=Object.keys(SUBJ);
  var others=order.filter(function(k){return k!==ev.subj;});
  var o=function(j){return others[j%others.length];};
  var E=function(subj,kind){return{subj:subj,kind:kind||null};};
+ if(stage===0)return[E(ev.subj),E(o(0),"brute"),E(ev.subj,"ranged"),E(o(1),"sniper")];
+ if(stage===1)return[E(ev.subj,"guardian"),E(o(0),"assassin"),E(ev.subj,"healer"),
+  E(o(1),"stalker"),E(o(2),"summoner")];
+ return[E(ev.subj,"boss"),E(o(0),"medic"),E(o(1),"stalker")];}
+function seasonEnemySpecs(){
+ var ev=seasonEvent();
  var spots=[[14,8],[13,6],[15,7],[13,4],[15,2],[12,8]];
- var comp,mulHp,mulAtk;
- if(eventStage===0){
-  comp=[E(ev.subj),E(o(0),"brute"),E(ev.subj,"ranged"),E(o(1),"sniper")];
-  mulHp=0.95;mulAtk=0.95;
- }else if(eventStage===1){
-  comp=[E(ev.subj,"guardian"),E(o(0),"assassin"),E(ev.subj,"healer"),
-   E(o(1),"stalker"),E(o(2),"summoner")];
-  mulHp=1.08;mulAtk=1.05;
- }else{
-  comp=[E(ev.subj,"boss"),E(o(0),"medic"),E(o(1),"stalker")];
-  mulHp=1.0;mulAtk=1.05;
- }
+ var comp=seasonStageComp(ev,eventStage),mulHp,mulAtk;
+ if(eventStage===0){mulHp=0.95;mulAtk=0.95;}
+ else if(eventStage===1){mulHp=1.08;mulAtk=1.05;}
+ else{mulHp=1.0;mulAtk=1.05;}
  var specs=comp.map(function(e,i){
   var spot=spots[i%spots.length];
   if(e.kind==="assassin"||e.kind==="stalker")spot=[12,8];
