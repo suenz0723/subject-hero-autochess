@@ -2089,6 +2089,29 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
  #dexModal .bookbox{padding:12px 14px}
  #dexModal .fbtn{padding:4px 9px;min-height:32px;font-size:12.5px}
 }
+/* v213 圖鑑四頁一屏：ach/story/theater/cards 原為 block，內容溢出時分頁器被 overflow 裁掉無法翻頁。
+   dexBody 全頁籤 flex column、分頁器釘底、知識卡格線可收縮；手機頁籤 4x2、隱藏說明段（鐵律）、壓表頭 */
+#dexBody{display:flex;flex-direction:column}
+#dexBody>.dexpager{flex:none;margin-top:auto}
+#dexBody .kgrid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+#dexBody .kcard{min-height:0}
+#dexBody .kflip{flex:1;min-height:0;height:auto}
+@media(max-width:640px){
+ #dexTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
+ #dexModal .fbtn{padding:4px 2px;font-size:12px}
+ #dexBody>div[style*="13.5px"]{display:none}
+ #dexBody .filterrow{gap:5px;margin:6px 0}
+ #dexBody .achsum{padding:8px 10px}
+ #dexBody .achsum>div{font-size:12px!important;line-height:1.45!important}
+ #dexBody .kprog small{display:none}
+ #dexBody .dailyrow.kprog{grid-template-columns:34px minmax(0,1fr) auto}
+ #dexBody .dailyrow.kprog>.claimbtn,#dexBody .dailyrow.kprog>.wearbtn{grid-column:auto}
+ #dexBody .dexcard .ddesc{font-size:12px;line-height:1.45}
+ #dexBody .dexcard .dlist{font-size:12px;line-height:1.5}
+ #dexBody .dexcard .chip{font-size:11.5px;padding:2px 7px}
+ .dexpager{margin:6px 0 0}
+ .dexpager button{min-height:38px;padding:5px 14px}
+}
 </style>
 </head>
 <body>
@@ -15946,10 +15969,10 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  function dexPageSize(body){
   var w=window.innerWidth,h=window.innerHeight;
   if(body.querySelector(".kgrid"))return w<=900?2:(h<820?3:6);
-  if(body.querySelector(".dexgrid"))return w<=900?4:(w<=1000?6:(body.querySelector('.bondrow')?10:15));
-  if(body.querySelector(".theaterrow"))return w<=900?2:((w<1200||h<820)?4:5); /* v206 */
+  if(body.querySelector(".dexgrid"))return w<=900?((h<720&&body.querySelector(".bosssprite,.petcard"))?2:4):(w<=1000?6:(body.querySelector('.bondrow')?10:15)); /* v213 矮手機魔王/小怪/夥伴一列，立繪與文字不裁 */
+  if(body.querySelector(".theaterrow"))return w<=900?(h<660?1:2):((w<1200||h<820)?4:5); /* v206/v213 */
   if(body.querySelector(".storyrow"))return w<=900?4:(h<820?6:8);
-  return (h<820||w<=900)?6:8;
+  return w<=900?(h<720?3:4):(h<820?6:7); /* v213 成就：表頭堆疊高，手機/桌面各減一列保分頁器 */
  }
  function dexPaginate(){
   var body=document.getElementById("dexBody");if(!body)return;
