@@ -2093,6 +2093,13 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
    dexBody 全頁籤 flex column、分頁器釘底、知識卡格線可收縮；手機頁籤 4x2、隱藏說明段（鐵律）、壓表頭 */
 #dexBody{display:flex;flex-direction:column}
 #dexBody>.dexpager{flex:none;margin-top:auto}
+/* v214 成就列不被 flex 壓縮裁切 */
+#dexBody>.achrow,#dexBody>.achcat,#dexBody>.achsum{flex:none}
+#dexBody>.achcat{margin:10px 0 6px}
+/* v214 成就頁緊湊列高：佩戴稱號最壞狀態也留餘裕給分頁器 */
+#dexBody>.achrow{padding:7px 12px;margin-bottom:6px}
+#dexBody>.achsum{padding:8px 12px}
+#dexBody .achsum .wearbtn{min-height:0;padding:2px 12px}
 #dexBody .kgrid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
 #dexBody .kcard{min-height:0}
 #dexBody .kflip{flex:1;min-height:0;height:auto}
@@ -7709,7 +7716,6 @@ function renderDexAch(){
  var html='<div class="achsum"><b style="font-size:16px">🏆 成就 '+doneN+" / "+total
   +"（"+pct+"%）</b>"
   +'<div style="font-weight:700;font-size:13px;line-height:1.65;margin-top:2px">'
-  +"達成成就會獲得稱號，點「佩戴」就會顯示在主畫面上方與每場戰報卡上！"
   +(worn?"目前佩戴：🏆 <b>"+esc(worn)+'</b> <button class="wearbtn" data-unwear="1" style="margin-left:4px">卸下稱號</button>'
         :"目前還沒佩戴稱號，達成任一成就就能佩戴。")
   +'</div><span class="achbar"><i style="width:'+pct+'%"></i></span></div>';
@@ -15972,7 +15978,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   if(body.querySelector(".dexgrid"))return w<=900?((h<720&&body.querySelector(".bosssprite,.petcard"))?2:4):(w<=1000?6:(body.querySelector('.bondrow')?10:15)); /* v213 矮手機魔王/小怪/夥伴一列，立繪與文字不裁 */
   if(body.querySelector(".theaterrow"))return w<=900?(h<660?1:2):((w<1200||h<820)?4:5); /* v206/v213 */
   if(body.querySelector(".storyrow"))return w<=900?4:(h<820?6:8);
-  return w<=900?(h<720?3:4):(h<820?6:7); /* v213 成就：表頭堆疊高，手機/桌面各減一列保分頁器 */
+  return w<=900?(h>=900?4:(h>=720?3:2)):(h>=930?7:(h>=850?6:(h>=770?5:4))); /* v214 成就列不壓縮，依高度給列數保表頭+分頁器一屏 */
  }
  function dexPaginate(){
   var body=document.getElementById("dexBody");if(!body)return;
@@ -15983,10 +15989,19 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
    +(body.children.length-(body.querySelector(".dexpager")?1:0)); /* v206 pager 不計入，翻頁不重置；篩選變更回第一頁 */
   if(key!==dexKey){dexKey=key;dexPage=0;}
   var items=dexItems(body),per=dexPageSize(body);
-  var pages=Math.max(1,Math.ceil(items.length/per));
+  /* v214 成就分類標題不孤兒：標題若落在頁尾就整段移到下一頁與成就同頁
+     （舊版第1頁=最近達成5項+答題學習標題，標題下整片空白像空白頁） */
+  var bounds=[0],start=0;
+  while(start<items.length){
+   var end=Math.min(items.length,start+per);
+   if(end<items.length&&items[end-1].classList.contains("achcat"))end--;
+   if(end<=start)end=start+1;
+   bounds.push(end);start=end;}
+  var pages=Math.max(1,bounds.length-1);
   if(dexPage>=pages)dexPage=pages-1;if(dexPage<0)dexPage=0;
+  body.scrollTop=0;if(body.parentNode)body.parentNode.scrollTop=0; /* 一屏不捲動：清舊頁籤殘留捲動位移，避免表頭被裁 */
   items.forEach(function(c,i){
-   c.style.display=(i>=dexPage*per&&i<(dexPage+1)*per)?"":"none";});
+   c.style.display=(i>=bounds[dexPage]&&i<bounds[dexPage+1])?"":"none";});
   Array.prototype.forEach.call(body.querySelectorAll(".dexgrid"),function(g){
    var any=false;
    Array.prototype.forEach.call(g.children,function(c){
