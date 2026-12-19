@@ -1898,6 +1898,23 @@ body.in-battle .layout{display:grid}
 #seasonCard .seasonbtns{flex-wrap:wrap}}
 @media(max-height:880px){.basepreview{height:64px}}
 #modesBody .seasoncard{padding:8px 10px}
+/* v226 季節活動頁均分：內容拉滿整屏高度，不留上下大片空白 */
+#seasonCard{display:flex}
+#seasonCard .seasoncard{flex:1;align-items:stretch;min-height:0}
+#seasonCard .seasoncard>div{display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;min-height:0}
+#seasonCard .shead{font-size:24px;text-align:center}
+#seasonCard .sdecor{display:block;text-align:center;font-size:40px;letter-spacing:14px;line-height:1.2}
+#seasonCard .seasonbtns{justify-content:center;margin:0}
+#seasonCard .seasonstages{flex:1;min-height:0;margin:0}
+#seasonCard .seasonstage{font-size:18px;min-height:0;height:100%}
+#seasonCard .seasonstage small{display:block;font-size:14px;margin-top:4px}
+#seasonCard .seasontask{padding:10px 14px;margin:0}
+#seasonCard .seasontask b{font-size:17px}
+#seasonCard .seasontask .dic{font-size:28px}
+@media(max-height:760px){#seasonCard .shead{font-size:20px}#seasonCard .sdecor{font-size:28px}
+#seasonCard .seasonstage{font-size:16px}#seasonCard .seasontask{padding:6px 12px}}
+@media(max-width:640px){#seasonCard .sdecor{font-size:30px;letter-spacing:6px}
+#seasonCard .seasonstages{grid-template-rows:repeat(3,minmax(0,1fr))}}
 /* v179 大地圖+子地圖 */
 #mapBody{flex:1;min-height:0;display:block}
 .worldmap{position:relative;width:100%;height:100%;border-radius:18px;background-size:cover;background-position:center;overflow:hidden;border:3px solid var(--line)}
@@ -5173,13 +5190,13 @@ function cleanCommonGear(){
 }
 function fuseGear(){
  var g=ensureGear();
- var pool=g.bag.filter(function(it){return !gearWornBy(it.uid)&&it.rarity<3&&!it.plus;})
+ var pool=g.bag.filter(function(it){return !gearWornBy(it.uid)&&it.rarity<3&&!it.plus&&!it.affinity&&!it.isNew;}) /* v226 比照分解保護專屬戒指與 NEW */
   .sort(function(a,b){return a.rarity-b.rarity||a.plus-b.plus;});
  var groups={};
  pool.forEach(function(it){(groups[it.rarity]=groups[it.rarity]||[]).push(it);});
  var rar=null;
  [0,1,2].forEach(function(r){if(rar===null&&groups[r]&&groups[r].length>=3)rar=r;});
- if(rar===null){toast("背包裡還沒有 3 件同稀有度（未裝備）的裝備可以合成。");return;}
+ if(rar===null){toast("背包裡還沒有 3 件同稀有度可合成的裝備（已裝備、已強化、NEW 與專屬戒指都會保留）。");return;}
  var mats=groups[rar].slice(0,3);
  askConfirm("把 3 件"+GEAR_RARITY[rar].name+"裝備合成 1 件"+GEAR_RARITY[rar+1].name+"的"+SUBJ[mats[0].subj].name+GEAR_SLOTS[mats[0].slot].name+"嗎？<br><small>"
   +mats.map(function(it){return esc(it.name)+"（"+SUBJ[it.subj].name+GEAR_SLOTS[it.slot].name+"）";}).join("、")+" 將消失。</small>","合成",function(){
@@ -7343,7 +7360,8 @@ function renderPrepPanel(){
    return a+Math.round((t.hp*(1+0.03*(hb.hp|0))+t.atk*8*(1+0.03*(hb.atk|0))+t.def*20));},0);
   var L=LEVELS[currentLevel];
   var special=towerMode||examMode||bossRushMode||challengeMode||eventMode;
-  var drop=special?"🎁 勝利掉素材與裝備"
+  var drop=(eventMode&&eventStage===2)?"🎁 活動魔王關：勝利必掉裝備"
+   :special?"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）"
    :L&&L.boss?"🎁 魔王關：勝利必掉裝備＋星輝碎片"
    :L&&!(progress.levels&&progress.levels.stars&&progress.levels.stars[currentLevel])?"🎁 首次通關必掉裝備！"
    :"🎁 勝利掉素材，裝備約 35%（打倒精英怪機率更高，連續 5 場沒掉必掉）";
@@ -10678,7 +10696,7 @@ function startBattleInner(){
  battleUnlocks=[];pendingUnlockFx=[];
  battleRevengeWins=0;battleCleared=0;battleAchievements=[];battleEventAsked=0;seasonLastResult=null;
  battleCards=[];
- battleElites={seen:0,killed:0,affixes:[]};
+ battleElites={seen:0,killed:0,affixes:[]};battleChestKilled=false; /* v226 開戰重置，防必掉殘留 */
  combo=0;maxCombo=0;lastRewards=null;rewardsGranted=false;battleQuit=false;resetLink();closeLinkCutin();
  coopActive=coopOn();coopTurn=0;coopCurrent=null;coopBattle=freshCoopBattle();battleUnit={asked:0,firstRight:0};
  progress.battles++;battleStartedAt=Date.now();battlePlaySec=0;
