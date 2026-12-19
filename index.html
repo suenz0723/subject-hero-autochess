@@ -2180,6 +2180,12 @@ body.a11y-touch #wrongBody .wrow{min-height:56px}
 #dexBody .kgrid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
 #dexBody .kcard{min-height:0}
 #dexBody .kflip{flex:1;min-height:0;height:auto}
+/* v243 知識卡一屏：固定列超預算裁掉 pager。說明段全寬隱藏（鐵律：解說只放說明頁）、
+   總收集列改三欄按鈕回右側同列（原掉第二列白多 ~45px）、篩選列收緊 */
+#dexBody>div[style*="13.5px"]{display:none}
+#dexBody .dailyrow.kprog{grid-template-columns:34px minmax(0,1fr) auto}
+#dexBody .dailyrow.kprog>.claimbtn,#dexBody .dailyrow.kprog>.wearbtn{grid-column:auto}
+#dexBody .filterrow{margin:6px 0}
 @media(max-width:640px){
  #dexTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
  #dexModal .fbtn{padding:4px 2px;font-size:12px}
@@ -6526,7 +6532,7 @@ function cardOwnedCount(subj){
 function cardFamCount(level){
  var c=cardsState(),n=0;
  KNOWLEDGE_CARDS.forEach(function(card){
-  if(c.fam[card.id]===level)n++;});
+  if(c.owned[card.id]>0&&c.fam[card.id]===level)n++; /* v243 只計已收集 */});
  return n;
 }
 /* 答對隨機掉卡：第一次答對 50%、第二次 30%，優先給該科未收集的卡；
@@ -6626,8 +6632,7 @@ function renderDexCards(){
      return[k,CARD_TYPE[k]];})).map(function(f){
      return '<button class="fbtn'+(cardFilter===f[0]?" on":"")
       +'" data-cardfilter="'+f[0]+'">'+f[1]+"</button>";}).join("")
-  +"</div>"
-  +'<div class="filterrow">'
+  +'<span style="font-weight:900;opacity:.45;align-self:center">｜</span>'
   +[["all","全部狀態"],["unowned","未收集"],["0","😅 還不熟"],
     ["1","🙂 有點熟"],["2","😎 背起來了"]].map(function(f){
      return '<button class="fbtn'+(cardFamFilter===f[0]?" on":"")
@@ -6669,7 +6674,7 @@ function renderDexCards(){
     +"</div></div>"
     +'<div class="kfam">'+["還不熟","有點熟","背起來了"].map(function(lb,lv){
        return '<button data-kfam="'+card.id+":"+lv+'" aria-label="標記熟悉度 '+CARD_FAM_LABEL[lv]+'"'
-        +(fam===lv?' class="on"':"")+(canFlip?"":" disabled")+">"+lb+"</button>";
+        +(fam===lv?' class="on"':"")+(owned>0?"":" disabled") /* v243 未收集卡不可標熟悉度 */+">"+lb+"</button>";
       }).join("")+"</div>"
     +"</div>";}).join("")+"</div>";
  $("dexBody").innerHTML=html;
@@ -16926,7 +16931,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   if(body.querySelector(".dexgrid"))return w<=900?((h<720&&body.querySelector(".bosssprite,.petcard"))?2:4):(w<=1000?6:(body.querySelector('.bondrow')?10:15)); /* v213 矮手機魔王/小怪/夥伴一列，立繪與文字不裁 */
   if(body.querySelector(".theaterrow"))return w<=900?(h<660?1:2):((w<1200||h<820)?4:5); /* v206/v213 */
   if(body.querySelector(".storyrow"))return w<=900?4:(h<820?6:8);
-  return w<=900?(h>=900?4:(h>=720?3:2)):(h>=930?7:(h>=850?6:(h>=770?5:4))); /* v214 成就列不壓縮，依高度給列數保表頭+分頁器一屏 */
+  return w<=900?(h>=900?4:(h>=720?3:2)):(h>=1000?7:(h>=850?6:(h>=770?5:4))) /* v243 成就列不可收縮，矮屏少一列保 pager */; /* v214 成就列不壓縮，依高度給列數保表頭+分頁器一屏 */
  }
  function dexPaginate(){
   var body=document.getElementById("dexBody");if(!body)return;
