@@ -3402,6 +3402,114 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  #toast{max-width:78vw;font-size:12.5px;line-height:1.35;padding:6px 13px;
   border-width:2px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* v254 手機直立修正（393x793）：答題彈窗64dvh/結算兩頁籤/佈陣名牌與祝福填滿，桌機不動 */
+@media(max-width:640px){
+ /* ---- 1 答題彈窗：64dvh 固定、內容緊湊填滿、半透明透出戰鬥 ---- */
+ #qModal.open{padding:0;background:rgba(58,40,28,.32);place-items:center}
+ #qModal .qbox,#qModal.answered .qbox{width:94vw;height:64dvh;max-height:64dvh;
+  padding:9px 12px;border-radius:20px;overflow:hidden;box-sizing:border-box}
+ #qModal .qgrid{display:flex;flex-direction:column;height:100%;gap:3px;align-content:stretch}
+ #qModal .qgrid>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column}
+ #qModal .chant{flex:none;display:flex;align-items:center;justify-content:center;gap:10px}
+ #qModal .chant .portrait{width:54px;height:52px;margin:0;border-radius:14px}
+ #qModal .chant .who{margin:0;font-size:14px}
+ #qModal .coopbanner{font-size:12.5px;padding:3px 8px;margin-bottom:3px}
+ #qModal .qtag{font-size:11.5px;padding:1px 10px;align-self:flex-start}
+ #qModal .qscene{font-size:23px;padding:3px 6px;margin:3px 0 0}
+ #qModal .qtext{font-size:16.5px;line-height:1.4;margin:4px 0 6px}
+ #qModal .qhow{font-size:12.5px;margin:0 0 5px}
+ #qModal .opts{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ #qModal .opts.order,#qModal .opts.match{grid-template-columns:minmax(0,1fr)}
+ #qModal .opt{font-size:14.5px;padding:7px 8px;line-height:1.35;min-height:44px}
+ #qModal .opt .k{width:22px;height:22px;font-size:12px;margin-right:5px}
+ #qModal .opts.tf .opt{font-size:18px;padding:10px 6px}
+ #qModal .matchgrid{gap:5px 8px}
+ #qModal .matchgrid .opt{font-size:13px;padding:6px 4px;min-height:38px}
+ #qModal .ordseq{min-height:34px;padding:5px 7px;margin-bottom:5px;font-size:13.5px}
+ #qModal .chips{gap:6px}
+ #qModal .chipbtn{font-size:14.5px;padding:7px 11px;min-height:40px}
+ #qModal .qclear{margin-top:5px}
+ #qModal .qfeed{flex:1;min-height:0;overflow:hidden;font-size:13.5px;
+  line-height:1.45;margin-top:6px}
+ #qModal .qfeed .explain{font-size:12.5px;padding:5px 8px;margin-top:4px}
+ #qModal .qbtns{flex:none;display:flex;gap:7px;margin-top:auto;padding:6px 0 0;
+  position:static;background:transparent;flex-wrap:nowrap}
+ #qModal .qbtns button{flex:1 1 0;min-width:0;min-height:46px;font-size:15.5px;
+  padding:7px 2px;white-space:nowrap;line-height:1.25}
+ /* 答後：立繪列收起、解說填滿剩餘高度，彈窗大小不變 */
+ #qModal.answered .chant .portrait{display:none}
+ #qModal.answered .opts{gap:6px}
+ #qModal.answered .opt{padding:7px 9px}
+
+ /* ---- 2 結算兩頁籤：🎁掉寶 / ⭐經驗獎勵，各自一屏、底部鈕不遮 ---- */
+ #endModal:not(.examend) .mobiletabs{display:grid!important;flex:none;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:5px 0 0}
+ #endModal:not(.examend) .mobiletabs button{min-height:42px;font-size:15.5px;
+  padding:7px 4px;white-space:nowrap}
+ #endModal:not(.examend)[data-etab="report"] .endright{display:none!important}
+ #endModal:not(.examend)[data-etab="reward"] .endleft{display:none!important}
+ #endModal:not(.examend) .endcols{flex:1;min-height:0;display:flex;
+  flex-direction:column;margin-top:6px;overflow:hidden}
+ #endModal:not(.examend) .endleft,#endModal:not(.examend) .endright{
+  flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ /* 掉寶頁：戰報固定、星星固定、掉寶區填滿剩餘高度 */
+ #endModal #endReportCard{flex:none}
+ #endModal #endLeftRewards{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+ #endModal #endLeftRewards>.rewardsect{margin:0}
+ #endModal #endLeftRewards>.rewardsect.gearsect{flex:1;min-height:0;
+  display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+ #endModal #endLeftRewards .geardrop{flex:none}
+ #endModal #endLeftRewards .cbtn{min-height:42px}
+ /* 經驗頁：升級三選一在頂部、經驗區填滿、五科統計釘底 */
+ #endModal #endRewards{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+ #endModal #endRewards>.rewardsect{margin:0}
+ #endModal #endRewards>.rewardsect:first-child{flex:none}
+ #endModal #endRewards>.rewardsect:last-child{flex:1;min-height:0;overflow:hidden}
+ #endModal #endRewards .cbtn{min-height:48px;font-size:15px;padding:8px 10px}
+ #endModal .expchips{gap:6px}
+ #endModal .expchip{font-size:13px;padding:3px 10px 3px 3px}
+ #endModal .expchip .cface{width:26px;height:26px}
+ #endModal .endstats{flex:none;margin-top:6px}
+ /* 底部鈕列固定在框底（flex:none、非 sticky 覆蓋），內容區自動縮讓 */
+ #endModal .endbox .qbtns{flex:none;position:static;margin-top:7px;padding:0;
+  background:transparent}
+ #endModal .endbox .qbtns button{min-height:44px}
+
+ /* ---- 3 佈陣：英雄名牌完整不截斷 ---- */
+ body[data-view="prep"] .roster{gap:4px}
+ body[data-view="prep"] .rcard{padding:6px 1px 7px;overflow:visible}
+ body[data-view="prep"] .rcard .nm{font-size:11px;letter-spacing:-.4px;
+  white-space:nowrap;overflow:visible;text-overflow:clip;text-align:center}
+ body[data-view="prep"] .rcard .sub{font-size:9.5px;letter-spacing:-.3px;
+  white-space:nowrap;overflow:visible;text-overflow:clip;text-align:center}
+ body[data-view="prep"] .rcard .face{width:42px;height:42px}
+ /* 祝福分頁填滿：側欄整高、祝福/提示/相剋三區均分剩餘高度 */
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) aside.panel{
+  height:100%;min-height:0;overflow:hidden}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel{
+  height:100%;min-height:0;gap:7px}
+ #prepPanel .prepquick{flex:none}
+ #prepPanel .prepquick button{min-height:50px;font-size:15px}
+ #prepPanel .lvinfo{flex:none;padding:10px 12px}
+ #prepPanel .lvinfo b{font-size:18px}
+ #prepPanel .lvinfo .meta,#prepPanel .lvinfo .bossnote{font-size:13.5px;line-height:1.55}
+ #prepPanel #bondHint,#prepPanel #teamPower{flex:none;font-size:13.5px!important;line-height:1.5}
+ #prepPanel>button.cbtn{flex:none;min-height:50px;font-size:15px}
+ #prepPanel>.sect{flex:1;min-height:0;display:flex;flex-direction:column;
+  overflow:hidden;padding:8px 11px}
+ #prepPanel>.sect>.prepsect{flex:1;min-height:0;display:flex;flex-direction:column}
+ #prepPanel .prepsect summary{flex:none;font-size:16px;padding:4px 0}
+ #prepPanel #relicRow{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);gap:7px!important}
+ #prepPanel #relicRow .cbtn{min-height:0;height:100%;font-size:16px;line-height:1.45;padding:8px 4px}
+ #prepPanel #relicRow .cbtn small{font-size:13px}
+ #prepPanel #relicNote{flex:none;font-size:13.5px!important;padding-top:5px}
+ #prepPanel #tipList{flex:1;min-height:0;display:flex;flex-direction:column;
+  justify-content:space-evenly;font-size:14px;line-height:1.6;padding:8px 11px}
+ #prepPanel .counter{flex:1;min-height:0;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:center;align-content:center;gap:6px;
+  font-size:14.5px;line-height:1.9;padding:8px}
+}
 </style>
 </head>
 <body>
@@ -13828,7 +13936,7 @@ function showEndInner(){
  var em=$("endModal");em.classList.toggle("examend",!!examMode); /* v220 */
  em.dataset.etab="report";
  var etbs=em.querySelectorAll(".mobiletabs button");
- if(etbs.length){etbs[0].textContent=examMode?"📝 成績單":"📋 戰報";
+ if(etbs.length){etbs[0].textContent=examMode?"📝 成績單":"🎁 掉寶";if(etbs[1])etbs[1].textContent=examMode?"🎁 獎勵與統計":"⭐ 經驗獎勵";
   etbs[0].classList.add("on");if(etbs[1])etbs[1].classList.remove("on");}
  examRepTab="units";examUnitPage=0;examWrongPage=0;
  $("examReport").innerHTML=examMode?examReportHTML():"";
