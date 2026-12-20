@@ -2646,6 +2646,263 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  .storytext{font-size:16px;line-height:1.65}
  #toast{max-width:94vw;white-space:normal;text-align:center;line-height:1.4}
 }
+
+/* v248 手機直立第二輪（393x793）：報告/練習/季節/主選單/編隊/裝備/任務/圖鑑/考試範圍/頂欄 */
+@media(max-width:640px){
+ /* ---- 8 共通：頂欄聲音鈕不貼邊、標題首字不被圖示遮 ---- */
+ .wrap{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+ .topbar{gap:3px;padding:0 2px;margin-bottom:4px}
+ .topbar .phase{font-size:11.5px;padding:4px 7px;letter-spacing:0}
+ #starChip{display:none}
+ .topbar .tbtn{flex:1 1 0;min-width:0;min-height:38px;padding:5px 1px;font-size:14px}
+ #gradeLabel{font-size:11px}
+ .topbar .wrongbadge{min-width:18px;height:18px;font-size:11px;margin-left:2px;padding:0 3px}
+ .pagehead{gap:7px;margin-bottom:5px;padding-right:2px}
+ .pagehead h2,.maphead h2{font-size:19px;line-height:1.35;padding-left:3px;
+  overflow:visible;text-overflow:clip;white-space:nowrap}
+ .maphead{gap:7px;padding-right:2px}
+ .pagecol .sect{padding:7px 8px}
+ .pagecol .sect>h3,.sect>h3{font-size:14.5px;margin-bottom:4px;line-height:1.3}
+ .teamtabs button,.mobiletabs button{min-height:40px}
+
+ /* ---- 4 主選單：玩家列改整列靠右，遊客/回封面全可見 ---- */
+ .home-hero{flex-wrap:wrap;padding:7px 9px;gap:3px 8px;margin-bottom:7px}
+ .home-teamwrap{flex:1 1 100%;min-width:0}
+ .home-teamlabel{font-size:12.5px;margin-bottom:2px}
+ .home-team{gap:5px;justify-content:space-between}
+ .homeface{flex:1 1 0;width:auto}
+ .homeface .hface{width:38px;height:38px}
+ .homeface small{font-size:10.5px;line-height:1.25;margin-top:2px}
+ #playerBar{flex:1 1 100%;min-width:0;justify-content:flex-end;gap:7px;font-size:13px}
+ #playerBar button{padding:5px 13px;min-height:36px;font-size:13px}
+ .home-menu{gap:7px}
+ .menubtn{padding:7px 9px;gap:7px;border-radius:16px}
+ .menubtn .mic{width:38px;height:38px;font-size:20px}
+ .menubtn b{font-size:16px}
+ .menubtn.primary b{font-size:22px}
+
+ /* ---- 1 家長報告：匯出等寬 grid 不溢出、統計緊湊一屏 ---- */
+ #reportModal .qbox{padding:9px}
+ #reportModal .maphead{margin-bottom:4px}
+ #reportModal .filterrow{gap:5px;margin:4px 0}
+ #reportModal .filterrow .fbtn{font-size:12px;padding:4px 2px;min-height:36px;
+  white-space:normal;line-height:1.25}
+ #reportModal .repexport{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:5px 8px;padding:7px 9px;margin:5px 0}
+ #reportModal .repexport b{font-size:14.5px}
+ #reportModal .repexport small{margin:0;font-size:11.5px;line-height:1.35;text-align:right}
+ #reportModal .repexportbtns{grid-column:1/-1;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #reportModal .repexportbtns .claimbtn{min-width:0;font-size:12.5px;padding:5px 2px;
+  min-height:40px;white-space:normal;line-height:1.3}
+ #reportModal .teamtabs{margin:5px 0!important}
+ #reportBody{display:block;columns:1;overflow:hidden}
+ #reportBody .repgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 6px}
+ #reportBody .repgrid div{padding:4px 2px;border-radius:11px}
+ #reportBody .repgrid div b{font-size:15px;line-height:1.25}
+ #reportBody .repgrid div span{font-size:10.5px;line-height:1.3;display:block}
+ #reportBody .rewardsect{display:block;padding:6px 8px;margin:0 0 6px}
+ #reportBody .rewardsect h3{font-size:14.5px;margin:0 0 4px}
+ #reportBody .reprow{grid-template-columns:52px minmax(0,1fr) 46px;gap:6px;
+  padding:3px 7px;margin-bottom:4px;border-radius:11px}
+ #reportBody .reprow b{font-size:13px;line-height:1.3}
+ #reportBody .reprow small{font-size:11px;line-height:1.3}
+ #reportBody .reprow .rbar{height:8px}
+ #reportBody .rewardnote{font-size:11.5px;line-height:1.4;padding:5px 8px}
+ #reportBody .claimbtn{min-height:36px;font-size:12.5px;padding:4px 9px}
+ #reportBody .emptybox{padding:8px;font-size:14px;margin-bottom:6px}
+
+ /* ---- 2 練習頁籤：卡片高度自適應不重疊、標題不被遮 ---- */
+ #pageModes .teamtabs{margin-bottom:6px!important}
+ #modesBody{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;
+  height:auto;padding:0 1px 4px;overflow:hidden}
+ #modesBody>*{height:auto;max-height:none;min-height:0;overflow:visible;flex:none;margin:0}
+ #modesBody .modeentry{height:auto;max-height:none;padding:9px 12px}
+ #modesBody .modeentry b{font-size:19px;line-height:1.35}
+ #modesBody .unitcard,#modesBody .examcard,#modesBody .chalcard,#modesBody .towercard,
+ #modesBody .rushcard,#modesBody .mirrorcard{height:auto;max-height:none;overflow:visible;
+  display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 11px}
+ #modesBody[data-tab="0"] .unitcard,#modesBody[data-tab="0"] .examcard{flex:1;min-height:0}
+ #modesBody[data-tab="1"]>*{flex:1;min-height:0}
+ #modesBody .unitcard b,#modesBody .examcard b,#modesBody .chalcard b,
+ #modesBody .towercard b,#modesBody .rushcard b,#modesBody .mirrorcard b{
+  font-size:17.5px;line-height:1.35;text-align:center}
+ #modesBody .keyline{font-size:14px;line-height:1.45;text-align:center}
+ #modesBody .unitchips,#modesBody .examchips{gap:5px}
+ #modesBody .unitchip,#modesBody .examchip{flex:1 1 29%;min-width:0;min-height:38px;
+  font-size:13.5px;padding:5px 3px;white-space:normal;line-height:1.3}
+ #modesBody .unitrow{margin:0;gap:6px}
+ #modesBody select{min-height:38px;font-size:14px;padding:4px 7px}
+ #modesBody .claimbtn{min-height:44px!important;font-size:15px!important;
+  margin-top:2px;width:100%;white-space:normal;line-height:1.3}
+ #modesBody[data-tab="1"] .claimbtn{min-height:42px!important;font-size:15px!important}
+
+ /* ---- 3 季節活動：取消 space-evenly 擠壓，行高/高度自適應 ---- */
+ #modesBody[data-tab="2"]>*{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+ #seasonCard{flex:1;min-height:0}
+ #seasonCard .seasoncard{display:block;height:100%;overflow:hidden;padding:6px}
+ #seasonCard .seasoncard>div{display:block;height:100%;overflow:hidden;
+  padding:7px 9px!important}
+ #seasonCard .shead{font-size:17px;line-height:1.35}
+ #seasonCard .smeta{font-size:12px;line-height:1.45}
+ #seasonCard .sdecor{display:none}
+ #seasonCard .seasonbtns{display:flex;gap:6px;margin:5px 0}
+ #seasonCard .seasonbtn,#seasonCard select{flex:1;min-width:0;min-height:38px;
+  font-size:13px;padding:5px 4px}
+ #seasonCard .seasonstages{display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:none;gap:5px;margin:5px 0}
+ #seasonCard .seasonstage{height:auto;min-height:0;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center;
+  gap:1px 8px;padding:5px 8px;text-align:left}
+ #seasonCard .seasonstage .stitle{grid-column:1/-1;font-size:15px;line-height:1.3}
+ #seasonCard .seasonstage .srow{font-size:12px;line-height:1.35}
+ #seasonCard .seasonstage .srow small{font-size:11px}
+ #seasonCard .seasontask{display:flex;align-items:center;gap:7px;padding:4px 8px;margin:4px 0}
+ #seasonCard .seasontask .dic{font-size:19px;flex:none}
+ #seasonCard .seasontask b{font-size:13.5px;line-height:1.3}
+ #seasonCard .seasontask small{font-size:11.5px;line-height:1.35}
+ #seasonCard .seasontask .claimbtn{flex:none;width:auto;min-height:36px!important;
+  font-size:12.5px!important;padding:4px 9px;margin-top:0}
+ #seasonCard .seasonnote{font-size:11.5px;line-height:1.4;margin-top:4px}
+
+ /* ---- 5a 編隊：英雄 5 欄縮卡、技能/被動 3 欄、整頁緊湊一屏 ---- */
+ #pageTeam .teamgrid{display:flex;flex-direction:column;gap:6px;flex:1;
+  min-height:0;overflow:hidden}
+ #teamColMain{flex:none;gap:5px;padding:0 1px;overflow:hidden}
+ #teamColSide{flex:1;min-height:0;gap:5px;padding:0 1px;overflow:hidden}
+ #teamColMain .herohead{gap:9px;padding:6px 9px}
+ #teamColMain .portrait{width:54px;height:54px}
+ #teamColMain .herohead .nm{font-size:19px;line-height:1.3}
+ #teamColMain .expwrap,#teamColMain .statgrid,#teamColMain .masteryline{
+  padding:5px 9px;margin:0}
+ #teamColMain .statgrid{gap:5px}
+ #teamColMain .statgrid div{padding:2px}
+ #teamColMain .statgrid b{font-size:15px;line-height:1.25}
+ #teamColMain .statgrid span{font-size:10px}
+ #teamColMain .masteryline{font-size:12px;line-height:1.4}
+ #teamColMain .skillbtn{padding:5px 6px;margin:0}
+ #teamColMain .skillbtn b{font-size:13.5px;line-height:1.3}
+ #teamColMain .skillbtn small{font-size:11px;line-height:1.3}
+ #skillList{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #passiveList{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #teamList{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .herorow{padding:4px 2px;gap:1px;min-width:0}
+ .herorow .face{width:32px;height:32px}
+ .herorow .hn{font-size:12px;line-height:1.2;white-space:normal;overflow:visible}
+ .herorow .hn small{font-size:10.5px}
+ .herorow .act{width:100%;min-height:30px;font-size:11.5px;padding:2px 3px;
+  white-space:normal;line-height:1.2}
+ #teamColSide .teamtabs button{min-height:38px;font-size:13.5px;padding:5px 3px}
+ .bondrow{padding:4px 7px;margin-bottom:4px;gap:7px}
+ .bondrow .bic{width:26px;height:26px;font-size:16px}
+ .bondrow b{font-size:13px;line-height:1.3}
+ .petgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .petbtn{padding:4px 2px;font-size:12px}
+ .petbtn img{width:32px;height:32px}
+ .petbtn small{font-size:10.5px}
+ #petNote{font-size:12px;line-height:1.45;padding:5px 8px;margin-top:5px}
+ #presetCard{grid-template-columns:minmax(0,1fr);gap:5px}
+ .presetrow{padding:6px}
+ .presetface .pface{width:30px;height:30px}
+ .presetbtns .claimbtn{min-height:36px;font-size:13px}
+
+ /* ---- 5b 裝備庫：素材一列緊湊、槽位 2 欄縮高 ---- */
+ #pageGear .pagebody{display:flex;flex-direction:column;gap:6px;flex:1;
+  min-height:0;overflow:hidden}
+ #pageGear .pagebody>.sect:nth-child(1){display:flex;align-items:center;
+  flex-wrap:nowrap;gap:6px;padding:5px 8px}
+ #pageGear .pagebody>.sect:nth-child(1) h3{flex:none;font-size:12.5px;margin:0}
+ #pageGear .matchips{display:flex;flex-wrap:wrap;gap:4px}
+ #pageGear .matchip{font-size:11px;padding:2px 6px}
+ .geartabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .geartabs button{min-height:40px;font-size:15px;padding:6px 4px}
+ #pageGear .gearsect-hero,#pageGear .gearsect-bag{flex:1;min-height:0;
+  overflow:hidden;padding:7px 8px;gap:6px}
+ #pageGear .gearheroes{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0}
+ #pageGear .gearhero{min-width:0;padding:4px 1px;font-size:12.5px;line-height:1.25;
+  white-space:normal;overflow:visible}
+ #pageGear .gearhero small{font-size:10px}
+ .gearherostats{font-size:12.5px;line-height:1.45}
+ #gearBestBtn{min-height:40px;font-size:14.5px}
+ #pageGear .gearslots{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:hidden}
+ .gearslot{height:auto;min-height:0;padding:5px 6px}
+ .gearslot:last-child{grid-column:1/-1;min-height:0}
+ .gearslot h4{font-size:12.5px;margin:0 0 3px;line-height:1.3}
+ .gearempty{padding:8px;font-size:12.5px}
+ #pageGear .gearcard{padding:5px 7px}
+ .gearcard .ghead{font-size:14px;line-height:1.3;gap:6px}
+ .gearcard .gstats{font-size:12px;line-height:1.4}
+ .gearcard .gmeta{font-size:11.5px;line-height:1.35}
+ .gearcard .gbtns{gap:5px}
+ .gearcard .gbtns button{min-height:34px;font-size:12.5px;padding:4px 7px}
+ .gearfilterrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .gearfilter{min-width:0;min-height:38px;font-size:12.5px;padding:5px 2px;
+  white-space:normal;line-height:1.3}
+ #pageGear .geargrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  flex:1;min-height:0;overflow:hidden;align-content:start}
+ .gearpager{gap:7px}
+ .gearpager button{min-height:38px;padding:5px 13px}
+ #gearFuseBtn,#gearCleanBtn{min-height:40px;font-size:13.5px;padding:6px 8px}
+
+ /* ---- 5c 任務與收集：任務/護照/基地緊湊一屏 ---- */
+ #pageCollect .collectgrid{display:flex;flex-direction:column;flex:1;
+  min-height:0;overflow:hidden}
+ #collectColMain,#collectColSide{gap:6px;padding:0 1px;overflow:hidden;min-height:0}
+ #collectColMain .sect{display:block}
+ .dailyrow{grid-template-columns:30px minmax(0,1fr) auto;gap:7px;
+  padding:5px 7px;margin-bottom:5px}
+ .dailyrow .dic{width:28px;height:28px;font-size:17px}
+ .dailyrow b{font-size:13.5px;line-height:1.3}
+ .dailyrow small{font-size:11px;line-height:1.35}
+ .dailyrow .dbar{height:7px;margin-top:3px}
+ .dailyrow .claimbtn{min-height:38px;font-size:12.5px;padding:5px 9px}
+ #dailyNote{font-size:12px;line-height:1.45}
+ .passportcard{padding:7px 9px;gap:5px;margin-top:0}
+ .passportcard>b{font-size:14px;line-height:1.35}
+ .passportcard small{font-size:11px;line-height:1.4;margin:0}
+ .passrow{padding:5px 7px;gap:7px;margin-bottom:5px}
+ .passrow b{font-size:13px;line-height:1.3}
+ .passrow small{font-size:11px;line-height:1.35}
+ .passbar{height:7px}
+ .stamp{width:52px;height:52px;font-size:11.5px;padding:4px;line-height:1.3}
+ .basepreview{height:72px;min-height:0;margin:5px 0}
+ .basethemes,.basedecors{gap:5px}
+ .themebtn,.decorbtn{min-width:0;font-size:12.5px;padding:6px 4px;
+  white-space:normal;line-height:1.3}
+ .decorbtn small{font-size:10.5px;line-height:1.35}
+ #reportHistory .reportrow{padding:5px 7px;margin-bottom:5px;gap:7px}
+ #reportHistory .rmain{font-size:12.5px;line-height:1.4;min-width:0}
+ #reportHistory .claimbtn{min-height:36px;font-size:12.5px;padding:4px 9px}
+ .resetbtn{font-size:12.5px;line-height:1.45;padding:7px 9px;min-height:40px}
+
+ /* ---- 6 圖鑑：英雄名字完整顯示不刪節 ---- */
+ .dexgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #dexBody .dexcard{padding:6px 4px;min-width:0}
+ #dexBody .dexcard .dname{font-size:12.5px;line-height:1.3;margin-top:4px;
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+ .dexcard .dname{white-space:normal;overflow:visible;text-overflow:clip}
+ #dexBody .dexcard .chip{font-size:11px;padding:1px 6px;white-space:normal;line-height:1.35}
+ #dexBody .dexcard .ddesc{font-size:11.5px;line-height:1.4}
+
+ /* ---- 7 設定頁籤字完整＋考試範圍標題列重排 ---- */
+ #gradeModal .mobiletabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-auto-flow:row;gap:6px}
+ #gradeModal .mobiletabs button{font-size:13.5px;min-height:40px;padding:6px 3px;
+  white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+ .examrangecard{padding:8px 8px 6px}
+ .erhead{flex-wrap:wrap;gap:5px 7px;margin-bottom:6px}
+ .erhead>b{font-size:16.5px;white-space:nowrap;line-height:1.35;padding-left:2px}
+ .ertotal{font-size:12.5px;padding:4px 9px;margin-left:auto}
+ .ertoggle{flex:1 1 100%;margin-left:0;min-height:40px;font-size:14.5px;padding:6px 10px}
+ .erglobal{gap:6px;margin-bottom:6px}
+ .erfield{font-size:12.5px;gap:2px}
+ .erfield select,.errow select{font-size:14.5px;min-height:38px;padding:3px 5px}
+ .errows{gap:5px}
+ .errow{gap:4px 6px}
+ .erinclude{font-size:14.5px;min-height:38px;padding:3px 6px}
+ .erstatus{font-size:13px;min-height:36px;margin-top:6px;gap:6px}
+ .erstatus .claimbtn{min-height:38px;padding:5px 12px}
+}
 </style>
 </head>
 <body>
