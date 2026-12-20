@@ -2357,6 +2357,47 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  #confirmModal .qbox,#storyModal .qbox,#towerModal .qbox,
  #bossRushModal .qbox,#gearEnhModal .qbox{padding:16px 14px}
  #storyModal .storytext{font-size:17.5px;min-height:76px}}
+
+/* v245 考試範圍：設定四頁籤桌機/窄版共用，一屏不捲動 */
+#gradeModal .mobiletabs{display:flex;grid-column:1/-1;gap:8px;margin:0}
+#gradeModal .mobiletabs button{flex:1;font-weight:900;font-size:16px;padding:9px 4px;border:2.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink);min-height:46px;white-space:nowrap}
+#gradeModal .mobiletabs button.on{background:var(--gold)}
+#gradeModal .qbox[data-gtab="0"] [data-ggroup="1"],#gradeModal .qbox[data-gtab="0"] [data-ggroup="2"],#gradeModal .qbox[data-gtab="0"] [data-ggroup="3"],
+#gradeModal .qbox[data-gtab="1"] [data-ggroup="0"],#gradeModal .qbox[data-gtab="1"] [data-ggroup="2"],#gradeModal .qbox[data-gtab="1"] [data-ggroup="3"],
+#gradeModal .qbox[data-gtab="2"] [data-ggroup="0"],#gradeModal .qbox[data-gtab="2"] [data-ggroup="1"],#gradeModal .qbox[data-gtab="2"] [data-ggroup="3"],
+#gradeModal .qbox[data-gtab="3"] [data-ggroup="0"],#gradeModal .qbox[data-gtab="3"] [data-ggroup="1"],#gradeModal .qbox[data-gtab="3"] [data-ggroup="2"]{display:none}
+#gradeModal #examRangeCard,#gradeModal #saveCard{grid-column:1/-1}
+.examrangecard{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 5px 0 rgba(74,52,40,.35)}
+.erhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.erhead>b{font-size:21px}
+.ertotal{font-weight:900;background:#fff3d6;border:2px solid var(--line);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.ertoggle{margin-left:auto;font:inherit;font-weight:900;font-size:17px;min-height:48px;padding:8px 20px;border:2.5px solid var(--line);border-radius:999px;background:#eee;cursor:pointer;color:var(--ink);white-space:nowrap}
+.ertoggle.on{background:var(--gold)}
+.erglobal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.erfield{display:flex;flex-direction:column;gap:4px;font-weight:900;font-size:15px}
+.erfield select,.errow select{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:6px 8px;border:2.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%;min-width:0}
+.errows{display:flex;flex-direction:column;gap:8px}
+.errow{display:grid;grid-template-columns:150px 128px minmax(0,1fr) minmax(0,1fr) 128px;gap:8px;align-items:center}
+.errow.off{opacity:.48}
+.erinclude{font:inherit;font-weight:900;font-size:17px;min-height:52px;padding:5px 8px;border:2.5px solid var(--line);border-radius:14px;background:#eee;cursor:pointer;color:var(--ink);line-height:1.25}
+.erinclude small{display:block;font-size:12.5px;font-weight:800}
+.erinclude.on{background:#dff0d2}
+.ercount{font-weight:900;text-align:center;white-space:nowrap}
+.erstatus{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:900;font-size:16px;min-height:44px}
+.erstatus .claimbtn{min-height:44px;padding:6px 16px}
+@media(max-width:900px){
+ #gradeModal .mobiletabs button{font-size:13.5px;padding:7px 2px;min-height:44px}
+ .examrangecard{padding:10px}
+ .erhead{gap:6px;margin-bottom:8px}.erhead>b{font-size:18px}
+ .ertotal{font-size:13.5px;padding:5px 9px}.ertoggle{font-size:15px;padding:7px 12px;min-height:44px}
+ .erglobal{gap:7px;margin-bottom:8px}.erfield{font-size:13.5px}
+ .erfield select,.errow select{font-size:14px;min-height:46px;padding:5px 4px}
+ .errows{gap:7px}
+ .errow{grid-template-columns:82px 70px minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .erinclude{font-size:15px;min-height:50px;padding:4px 3px}.erinclude small{font-size:11.5px}
+ .ercount{display:none}
+ .erstatus{font-size:14px;margin-top:8px;min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -2437,7 +2478,7 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
     <span class="mic">❓</span><span class="mtx"><b>說明</b></span></button>
    <button type="button" class="menubtn" data-nav="grade" style="--mc:#f3ead2">
     <span class="mic">🎓</span><span class="mtx"><b>設定</b>
-    <small id="homeGradeSub">年級・難度・音樂・無障礙・存檔</small></span></button>
+    <small id="homeGradeSub">年級・考試範圍・難度・音樂・存檔</small></span></button>
   </nav>
  </div>
  <section id="pageTeam" class="appview" aria-label="英雄編隊">
@@ -2718,6 +2759,7 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
   <div class="gradebtns" id="gradeBtns"></div>
   <div class="diffbar" id="diffBarGrade" style="margin:4px 0 12px"></div>
   <div id="coopCardGrade"></div>
+  <div id="examRangeCard"></div>
   <div id="soundCard"></div>
   <div id="a11yCard"></div>
   <div class="savecard" id="saveCard">
@@ -3071,6 +3113,404 @@ Object.keys(CARD_DATA).forEach(function(subj){
 
 var TRIAL_OPEN=true;
 var GRADE_LABEL={3:"三年級",4:"四年級",5:"五年級",6:"六年級"};
+/* QB115_START v245：115學年度教材題庫＋本次考試範圍混合題池 */
+var QB115_BASE="data/qb115-v1/";
+var QB115_SUBJECTS=["cn","math","eng","nat","soc"];
+var QB115_PUBLISHERS={"康軒":"kang","翰林":"han","南一":"nan"};
+var qb115Cache={},qb115Decks={},qb115LastToastAt=0;
+function qb115Int(v,fallback,min,max){
+ var n=(typeof v==="number"&&isFinite(v))?Math.floor(v):fallback;
+ return Math.max(min,Math.min(max,n));}
+function defaultExamRange(grade){
+ var g=[3,4,5,6].indexOf(grade)>=0?grade:3;
+ return{enabled:false,grade:g,semester:1,subjects:{
+  cn:{included:true,publisher:"康軒",fromSeq:1,toSeq:7},
+  math:{included:true,publisher:"康軒",fromSeq:1,toSeq:12},
+  eng:{included:true,publisher:"康軒",fromSeq:1,toSeq:3},
+  nat:{included:true,publisher:"康軒",fromSeq:1,toSeq:6},
+  soc:{included:true,publisher:"康軒",fromSeq:1,toSeq:6}}};}
+function cleanExamRange(x,fallbackGrade){
+ var out=defaultExamRange(fallbackGrade);
+ if(!x||typeof x!=="object")return out;
+ var src=(x.subjects&&typeof x.subjects==="object")?x.subjects:{};
+ var firstGrade=null,firstSemester=null;
+ QB115_SUBJECTS.forEach(function(subj){
+  var c=src[subj];
+  if(c&&typeof c==="object"){
+   if(firstGrade===null&&[3,4,5,6].indexOf(c.grade)>=0)firstGrade=c.grade;
+   if(firstSemester===null&&(c.semester===1||c.semester===2))firstSemester=c.semester;}});
+ out.enabled=x.enabled===true;
+ out.grade=[3,4,5,6].indexOf(x.grade)>=0?x.grade:(firstGrade||out.grade);
+ out.semester=(x.semester===1||x.semester===2)?x.semester:(firstSemester||1);
+ QB115_SUBJECTS.forEach(function(subj){
+  var c=(src[subj]&&typeof src[subj]==="object")?src[subj]:{};
+  var pub=QB115_PUBLISHERS[c.publisher]?c.publisher:"康軒";
+  if(subj==="eng"&&pub==="南一")pub="康軒"; /* 南一無國小英語審定本 */
+  var from=qb115Int(c.fromSeq,out.subjects[subj].fromSeq,1,60);
+  var to=qb115Int(c.toSeq,out.subjects[subj].toSeq,1,60);
+  if(from>to){var t=from;from=to;to=t;}
+  out.subjects[subj]={included:c.included!==false,publisher:pub,fromSeq:from,toSeq:to};});
+ if(!QB115_SUBJECTS.some(function(k){return out.subjects[k].included;}))
+  out.subjects.cn.included=true;
+ return out;}
+function examRangeSettings(){
+ if(!progress)return defaultExamRange(3);
+ progress.examRange=cleanExamRange(progress.examRange,progress.grade);
+ return progress.examRange;}
+function examRangeEnabled(){
+ return !!(progress&&progress.examRange&&progress.examRange.enabled===true);}
+function examRangeConfig(subj){return examRangeSettings().subjects[subj];}
+function examRangeIncludedSubjects(){
+ var er=examRangeSettings();
+ return QB115_SUBJECTS.filter(function(k){return er.subjects[k].included;});}
+function qb115File(subj){
+ var er=examRangeSettings(),c=er.subjects[subj];
+ return QB115_PUBLISHERS[c.publisher]+"-"+subj+"-"+er.grade+"-"+er.semester+".json";}
+function qb115Hash(text){
+ var h=0x811c9dc5;
+ for(var i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+ return ("0000000"+h.toString(16)).slice(-8);}
+function examRangeSignature(){
+ if(!examRangeEnabled())return "off";
+ var er=examRangeSettings();
+ return "qb115-"+qb115Hash(JSON.stringify(er));}
+function qb115GradeSemesterLabel(){
+ var er=examRangeSettings();
+ return ["","一","二","三","四","五","六"][er.grade]+"年級"+(er.semester===1?"上學期":"下學期");}
+function qb115ShortGradeSemester(){
+ var er=examRangeSettings();
+ return ["","一","二","三","四","五","六"][er.grade]+(er.semester===1?"上":"下");}
+function qb115RangeLabel(subj,lesson){
+ var c=examRangeConfig(subj);
+ return c.publisher+"・"+qb115ShortGradeSemester()+"・"+lesson;}
+function qb115ValidateQuestions(data){
+ if(!Array.isArray(data)||!data.length)throw new Error("empty volume");
+ data.forEach(function(q){
+  if(!q||typeof q.q!=="string"||!Array.isArray(q.o)||q.o.length!==4
+   ||typeof q.a!=="number"||q.a<0||q.a>3||typeof q.seq!=="number"
+   ||typeof q.lesson!=="string"||typeof q.title!=="string"||typeof q.id!=="string")
+   throw new Error("bad question shape");});
+ return data;}
+function qb115Lessons(questions){
+ var bySeq={};
+ questions.forEach(function(q){
+  if(!bySeq[q.seq])bySeq[q.seq]={seq:q.seq,lesson:q.lesson,title:q.title,count:0};
+  bySeq[q.seq].count++;});
+ return Object.keys(bySeq).map(function(k){return bySeq[k];})
+  .sort(function(a,b){return a.seq-b.seq;});}
+function qb115LoadSubject(subj){
+ var file=qb115File(subj),hit=qb115Cache[file];
+ if(hit&&hit.state==="ready")return Promise.resolve(hit);
+ if(hit&&hit.state==="loading"&&hit.promise)return hit.promise;
+ var rec={file:file,state:"loading",questions:null,lessons:null,error:null,promise:null};
+ qb115Cache[file]=rec;
+ rec.promise=fetch(QB115_BASE+file).then(function(res){
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  return res.json();}).then(function(data){
+  rec.questions=qb115ValidateQuestions(data);
+  rec.lessons=qb115Lessons(rec.questions);
+  rec.state="ready";rec.error=null;rec.promise=null;
+  return rec;}).catch(function(err){
+  rec.state="error";rec.error=err;rec.promise=null;
+  throw err;});
+ return rec.promise;}
+function qb115Preload(subjects){
+ return Promise.all((subjects||examRangeIncludedSubjects()).map(qb115LoadSubject));}
+function qb115SubjectState(subj){
+ var rec=qb115Cache[qb115File(subj)];
+ return rec?rec.state:"idle";}
+function qb115Ready(subjects){
+ return (subjects||examRangeIncludedSubjects()).every(function(k){
+  return qb115SubjectState(k)==="ready";});}
+function qb115PoolForSubject(subj){
+ var rec=qb115Cache[qb115File(subj)];
+ if(!rec||rec.state!=="ready")return null;
+ var er=examRangeSettings(),c=er.subjects[subj];
+ return rec.questions.filter(function(q){
+  return q.seq>=c.fromSeq&&q.seq<=c.toSeq;}).map(function(q){
+  return{q:q.q,o:q.o.slice(),a:q.a,h:q.h,e:q.e,t:"choice",
+   items:null,pairs:null,scene:"",grade:er.grade,
+   u:(q.lesson+"・"+q.title).slice(0,40),d:q.d||2,
+   subj:subj,publisher:c.publisher,semester:er.semester,seq:q.seq,
+   lesson:q.lesson,title:q.title,qid:q.id,
+   qb:{publisher:c.publisher,semester:er.semester,seq:q.seq,
+    lesson:q.lesson,title:q.title,qid:q.id},
+   rangeLabel:qb115RangeLabel(subj,q.lesson)};});}
+function qb115SubjectCounts(subj){
+ var c=examRangeConfig(subj),pool=qb115PoolForSubject(subj);
+ var lessons=Math.max(0,c.toSeq-c.fromSeq+1);
+ return{lessons:lessons,questions:pool?pool.length:lessons*2,exact:!!pool};}
+function qb115MixedCounts(){
+ var lessons=0,questions=0,exact=true;
+ examRangeIncludedSubjects().forEach(function(k){
+  var n=qb115SubjectCounts(k);lessons+=n.lessons;questions+=n.questions;
+  if(!n.exact)exact=false;});
+ return{lessons:lessons,questions:questions,exact:exact};}
+function qb115Shuffle(arr){
+ var a=arr.slice();
+ for(var i=a.length-1;i>0;i--){
+  var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}
+ return a;}
+function qb115DeckKey(allowed){
+ return examRangeSignature()+"|"+allowed.slice().sort().join(",");}
+function qb115BuildDeck(allowed,lastId){
+ var pools={},total=0;
+ allowed.forEach(function(subj){
+  var pool=qb115PoolForSubject(subj);
+  if(!pool||!pool.length)throw new Error("range pool empty: "+subj);
+  pools[subj]=pool;total+=pool.length;});
+ var seenKey="qb115|"+qb115Hash(qb115DeckKey(allowed));
+ if(!progress.qSeen)progress.qSeen={};
+ if(!Array.isArray(progress.qSeen[seenKey]))progress.qSeen[seenKey]=[];
+ var seen=progress.qSeen[seenKey];
+ var allIds=[];
+ allowed.forEach(function(k){pools[k].forEach(function(q){allIds.push(q.qid);});});
+ if(allIds.every(function(id){return seen.indexOf(id)>=0;})){
+  progress.qSeen[seenKey]=[];seen=progress.qSeen[seenKey];}
+ var queues={},remaining={},chosen={};
+ allowed.forEach(function(subj){
+  var unseen=pools[subj].filter(function(q){return seen.indexOf(q.qid)<0;});
+  var old=pools[subj].filter(function(q){return seen.indexOf(q.qid)>=0;});
+  queues[subj]=qb115Shuffle(unseen).concat(qb115Shuffle(old));
+  remaining[subj]=queues[subj].length;chosen[subj]=0;});
+ var deck=[],lastSubj=null;
+ while(deck.length<total){
+  var candidates=allowed.filter(function(k){return remaining[k]>0;});
+  if(deck.length<allowed.length){
+   var fresh=candidates.filter(function(k){return chosen[k]===0;});
+   if(fresh.length)candidates=fresh;}
+  var noRepeat=candidates.filter(function(k){return k!==lastSubj;});
+  if(noRepeat.length){
+   var lastRemain=lastSubj?remaining[lastSubj]:0;
+   var otherRemain=noRepeat.reduce(function(n,k){return n+remaining[k];},0);
+   if(lastRemain<=otherRemain+1)candidates=noRepeat;}
+  var pos=deck.length,best=null,bestScore=-Infinity;
+  candidates.forEach(function(k){
+   var score=(pos+1)*(pools[k].length/total)-chosen[k]+Math.random()*0.08;
+   if(score>bestScore){bestScore=score;best=k;}});
+  var q=queues[best].shift();
+  remaining[best]--;chosen[best]++;deck.push(q);lastSubj=best;}
+ if(lastId&&deck.length>1&&deck[0].qid===lastId){
+  for(var i=1;i<deck.length;i++){
+   if(deck[i].qid!==lastId){var t=deck[0];deck[0]=deck[i];deck[i]=t;break;}}}
+ return{queue:deck,lastId:lastId||null,seenKey:seenKey};}
+function pickExamRangeQuestion(allowed){
+ if(!examRangeEnabled())return null;
+ allowed=(allowed||examRangeIncludedSubjects()).filter(function(k){
+  return examRangeConfig(k).included;});
+ if(!allowed.length||!qb115Ready(allowed))return null;
+ var key=qb115DeckKey(allowed),deck=qb115Decks[key];
+ if(!deck||!deck.queue.length){
+  deck=qb115BuildDeck(allowed,deck?deck.lastId:null);
+  qb115Decks[key]=deck;}
+ var examDone={};
+ if(typeof examMode!=="undefined"&&examMode&&typeof examRun!=="undefined"
+  &&examRun&&Array.isArray(examRun.answers))
+  examRun.answers.forEach(function(a){examDone[a.q]=true;});
+ function usable(q,strict){
+  if(!strict)return q.qid!==deck.lastId||deck.queue.length===1;
+  if(usedQ&&usedQ[q.subj]&&usedQ[q.subj].indexOf(q.q)>=0)return false;
+  if(askedWrongIds&&askedWrongIds[q.subj+"|"+q.q])return false;
+  if(examDone[q.q])return false;
+  return true;}
+ var idx=-1;
+ for(var i=0;i<deck.queue.length;i++)if(usable(deck.queue[i],true)){idx=i;break;}
+ if(idx<0&&Object.keys(examDone).length){
+  /* 衝刺接續時舊 deck 可能全是已答題：重洗並優先避開已答題 */
+  var fresh=qb115BuildDeck(allowed,deck.lastId);
+  fresh.queue=fresh.queue.filter(function(q){return !examDone[q.q];});
+  if(fresh.queue.length){deck=fresh;qb115Decks[key]=deck;idx=0;}}
+ if(idx<0){
+  for(var j=0;j<deck.queue.length;j++)if(usable(deck.queue[j],false)){idx=j;break;}}
+ if(idx<0)idx=0;
+ var raw=deck.queue.splice(idx,1)[0];
+ deck.lastId=raw.qid;
+ if(!progress.qSeen)progress.qSeen={};
+ if(!Array.isArray(progress.qSeen[deck.seenKey]))progress.qSeen[deck.seenKey]=[];
+ if(progress.qSeen[deck.seenKey].indexOf(raw.qid)<0)
+  progress.qSeen[deck.seenKey].push(raw.qid);
+ if(usedQ&&usedQ[raw.subj])usedQ[raw.subj].push(raw.q);
+ saveProgress();
+ return raw;}
+function wrongInExamRange(w){
+ if(!examRangeEnabled())return true;
+ if(!w||!w.qb||!SUBJ[w.subj])return false;
+ var er=examRangeSettings(),c=er.subjects[w.subj];
+ return !!(c&&c.included&&w.qb.publisher===c.publisher
+  &&w.grade===er.grade&&w.qb.semester===er.semester
+  &&w.qb.seq>=c.fromSeq&&w.qb.seq<=c.toSeq);}
+function examRangeAllowedForBattle(){
+ if(typeof unitMode!=="undefined"&&unitMode)
+  return examRangeConfig(unitSel.subj).included?[unitSel.subj]:[];
+ if(typeof examMode!=="undefined"&&examMode&&typeof examSel!=="undefined"){
+  if(examSel.subj==="all")return examRangeIncludedSubjects();
+  return examRangeConfig(examSel.subj).included?[examSel.subj]:[];}
+ return examRangeIncludedSubjects();}
+function qb115Toast(msg){
+ var now=Date.now();
+ if(now-qb115LastToastAt<3500)return;
+ qb115LastToastAt=now;
+ if(typeof toast==="function")toast(msg);}
+function ensureExamRangeReady(subjects){
+ if(!examRangeEnabled())return true;
+ subjects=subjects||examRangeAllowedForBattle();
+ if(!subjects.length){
+  qb115Toast("📚 這一科未加入本次考試範圍，請先到設定勾選加入，或改選已加入科目。");
+  return false;}
+ if(qb115Ready(subjects))return true;
+ var failed=subjects.some(function(k){return qb115SubjectState(k)==="error";});
+ qb115Toast(failed
+  ?"📚 考試範圍題庫載入失敗，請檢查網路後再按一次重試（不會改出範圍外題目）。"
+  :"📚 考試範圍題庫載入中，請稍候再按一次開始。");
+ qb115Preload(subjects).then(function(){
+  if(typeof renderExamRangeCard==="function")renderExamRangeCard();
+ }).catch(function(){
+  if(typeof renderExamRangeCard==="function")renderExamRangeCard();
+  qb115Toast("📚 考試範圍題庫載入失敗，請檢查網路後重試（不會改出範圍外題目）。");});
+ return false;}
+function qb115AfterProgressLoad(){
+ if(!examRangeEnabled())return;
+ qb115Preload(examRangeIncludedSubjects()).catch(function(){});}
+function qb115InvalidateExamSession(){
+ var ses=progress&&progress.examSession;
+ if(!ses)return;
+ if(ses.rangeSig===undefined){
+  if(examRangeEnabled())progress.examSession=null;
+  return;}
+ if(ses.rangeSig!==examRangeSignature())progress.examSession=null;}
+function qb115SettingsChanged(){
+ qb115InvalidateExamSession();
+ saveProgress();
+ if(typeof renderHome==="function")renderHome();
+ if(typeof renderUnitCard==="function")renderUnitCard();
+ if(typeof renderExamCard==="function")renderExamCard();
+ renderExamRangeCard();}
+function renderExamRangeCard(){
+ var el=(typeof $==="function")?$("examRangeCard"):null;
+ if(!el||!progress)return;
+ var er=examRangeSettings();
+ /* 已載入冊別時把起訖夾回實際課別範圍 */
+ var clamped=false;
+ QB115_SUBJECTS.forEach(function(subj){
+  var rec=qb115Cache[qb115File(subj)],c=er.subjects[subj];
+  if(rec&&rec.state==="ready"&&rec.lessons.length){
+   var max=rec.lessons[rec.lessons.length-1].seq;
+   if(c.fromSeq>max){c.fromSeq=max;clamped=true;}
+   if(c.toSeq>max){c.toSeq=max;clamped=true;}
+   if(c.fromSeq>c.toSeq){var t=c.fromSeq;c.fromSeq=c.toSeq;c.toSeq=t;clamped=true;}}});
+ if(clamped)saveProgress();
+ var tabs=document.querySelectorAll("#gradeModal .mobiletabs button");
+ if(tabs.length>1)tabs[1].textContent="📚 考試範圍・"+(er.enabled?"開":"關");
+ var total=qb115MixedCounts();
+ var included=examRangeIncludedSubjects();
+ var anyLoading=QB115_SUBJECTS.some(function(k){
+  var st=qb115SubjectState(k);return st==="loading"||st==="idle";});
+ var includedError=included.some(function(k){return qb115SubjectState(k)==="error";});
+ var status=includedError
+  ?"⚠️ 題庫載入失敗"
+  :(er.enabled?(qb115Ready(included)?"✅ 混合題池已就緒":"⏳ 混合題池載入中")
+   :"考試範圍未啟用");
+ var rows=QB115_SUBJECTS.map(function(subj){
+  var c=er.subjects[subj],rec=qb115Cache[qb115File(subj)];
+  var counts=qb115SubjectCounts(subj);
+  var pubs=subj==="eng"?["康軒","翰林"]:["康軒","翰林","南一"];
+  function lessonOptions(selected){
+   if(!rec||rec.state!=="ready")
+    return '<option value="'+selected+'" selected>'
+     +(rec&&rec.state==="error"?"載入失敗":"載入中…")+"</option>";
+   return rec.lessons.map(function(l){
+    return '<option value="'+l.seq+'"'+(l.seq===selected?" selected":"")+">"
+     +esc(l.lesson+"・"+l.title)+"</option>";}).join("");}
+  return '<div class="errow'+(c.included?"":" off")+'">'
+   +'<button type="button" class="erinclude'+(c.included?" on":"")
+   +'" data-er-include="'+subj+'" aria-pressed="'+c.included+'">'
+   +(c.included?"☑ ":"☐ ")+SUBJ[subj].name
+   +"<small>"+counts.lessons+" 課・"+counts.questions+" 題</small></button>"
+   +'<select data-er-publisher="'+subj+'" aria-label="'+SUBJ[subj].name+'出版社">'
+   +pubs.map(function(pub){
+     return '<option value="'+pub+'"'+(pub===c.publisher?" selected":"")+">"+pub+"</option>";}).join("")
+   +"</select>"
+   +'<select data-er-from="'+subj+'" aria-label="'+SUBJ[subj].name+'起始課">'
+   +lessonOptions(c.fromSeq)+"</select>"
+   +'<select data-er-to="'+subj+'" aria-label="'+SUBJ[subj].name+'結束課">'
+   +lessonOptions(c.toSeq)+"</select>"
+   +'<div class="ercount">'+counts.lessons+" 課・"+counts.questions+" 題</div></div>";}).join("");
+ el.innerHTML='<div class="examrangecard">'
+  +'<div class="erhead"><b>📚 本次考試範圍</b>'
+  +'<span class="ertotal">本次混合共 '+total.questions+" 題</span>"
+  +'<button type="button" class="ertoggle'+(er.enabled?" on":"")
+  +'" id="erEnabledBtn" aria-pressed="'+er.enabled+'">'
+  +(er.enabled?"✅ 已啟用":"▶ 啟用考試範圍")+"</button></div>"
+  +'<div class="erglobal">'
+  +'<label class="erfield">年級<select id="erGradeSel" aria-label="考試範圍年級">'
+  +[3,4,5,6].map(function(g){
+    return '<option value="'+g+'"'+(g===er.grade?" selected":"")+">"+GRADE_LABEL[g]+"</option>";}).join("")
+  +'</select></label><label class="erfield">學期<select id="erSemesterSel" aria-label="考試範圍學期">'
+  +'<option value="1"'+(er.semester===1?" selected":"")+'>上學期</option>'
+  +'<option value="2"'+(er.semester===2?" selected":"")+'>下學期</option>'
+  +"</select></label></div>"
+  +'<div class="errows">'+rows+"</div>"
+  +'<div class="erstatus"><span>'+status+"</span>"
+  +(includedError?'<button type="button" class="claimbtn" id="erRetryBtn">重新載入</button>':"")
+  +"</div></div>";
+ $("erEnabledBtn").addEventListener("click",function(){
+  er.enabled=!er.enabled;sfx("click");
+  if(er.enabled){
+   qb115Preload(included).then(function(){renderExamRangeCard();})
+    .catch(function(){renderExamRangeCard();});
+   toast("📚 考試範圍已啟用："+qb115GradeSemesterLabel()+"，本次混合共 "
+    +qb115MixedCounts().questions+" 題。");
+  }else toast("📚 考試範圍已停用，回到原本題庫。");
+  qb115SettingsChanged();});
+ $("erGradeSel").addEventListener("change",function(){
+  er.grade=+this.value;sfx("click");
+  QB115_SUBJECTS.forEach(function(k){qb115LoadSubject(k).catch(function(){});});
+  qb115SettingsChanged();});
+ $("erSemesterSel").addEventListener("change",function(){
+  er.semester=+this.value;sfx("click");
+  QB115_SUBJECTS.forEach(function(k){qb115LoadSubject(k).catch(function(){});});
+  qb115SettingsChanged();});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-er-include]"),function(b){
+  b.addEventListener("click",function(){
+   var subj=b.getAttribute("data-er-include"),c=er.subjects[subj];
+   if(c.included&&included.length<=1){
+    toast("📚 本次考試範圍至少要加入一科。");return;}
+   c.included=!c.included;sfx("click");
+   if(c.included)qb115LoadSubject(subj).catch(function(){});
+   qb115SettingsChanged();});});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-er-publisher]"),function(sel){
+  sel.addEventListener("change",function(){
+   var subj=sel.getAttribute("data-er-publisher");
+   er.subjects[subj].publisher=sel.value;sfx("click");
+   qb115LoadSubject(subj).catch(function(){});
+   qb115SettingsChanged();});});
+ ["from","to"].forEach(function(kind){
+  Array.prototype.forEach.call(el.querySelectorAll("[data-er-"+kind+"]"),function(sel){
+   sel.addEventListener("change",function(){
+    var subj=sel.getAttribute("data-er-"+kind),c=er.subjects[subj];
+    if(kind==="from")c.fromSeq=+sel.value;else c.toSeq=+sel.value;
+    if(c.fromSeq>c.toSeq){var t=c.fromSeq;c.fromSeq=c.toSeq;c.toSeq=t;}
+    sfx("click");qb115SettingsChanged();});});});
+ var retry=$("erRetryBtn");
+ if(retry)retry.addEventListener("click",function(){
+  sfx("click");
+  included.forEach(function(k){
+   if(qb115SubjectState(k)==="error")delete qb115Cache[qb115File(k)];});
+  qb115Preload(included).then(function(){renderExamRangeCard();})
+   .catch(function(){renderExamRangeCard();});
+  renderExamRangeCard();});
+ if(anyLoading){
+  QB115_SUBJECTS.forEach(function(k){
+   if(qb115SubjectState(k)==="idle"||qb115SubjectState(k)==="loading")
+    qb115LoadSubject(k).then(function(){
+     var modal=$("gradeModal");
+     if(modal&&modal.classList.contains("open"))renderExamRangeCard();
+    }).catch(function(){
+     var modal=$("gradeModal");
+     if(modal&&modal.classList.contains("open"))renderExamRangeCard();});});}
+}
+/* QB115_END */
+
 /* ============ 難度選擇（階段9第5輪）：簡單/普通/挑戰，關卡與所有模式通用、設定保存 ============ */
 var DIFFS={
  easy:{icon:"🌱",name:"簡單",hp:0.72,atk:0.70,def:-2,exp:0.85,
@@ -3614,8 +4054,9 @@ function freeEnemySpecs(){
 /* 錯題復仇怪：錯題化身，造型依科目輪換職業小怪，帶科目徽章與錯題標示 */
 var REVENGE_KIND={cn:"brute",math:"sniper",eng:"stalker",nat:"medic",soc:"guardian"};
 function revengeEntries(){
- /* 優先待複習（到期）與答錯次數多的錯題，最多 5 隻上場 */
- return (progress.wrongBook||[]).slice().sort(function(a,b){
+ /* 優先待複習（到期）與答錯次數多的錯題，最多 5 隻上場；v245 範圍啟用只生成混合池內錯題 */
+ return (progress.wrongBook||[]).filter(function(w){
+  return typeof wrongInExamRange!=="function"||wrongInExamRange(w);}).slice().sort(function(a,b){
   var da=(typeof wrongDue==="function"&&wrongDue(a))?0:1;
   var db=(typeof wrongDue==="function"&&wrongDue(b))?0:1;
   return (da-db)||(b.wrongCount-a.wrongCount)||(a.lastWrongAt-b.lastWrongAt);
@@ -5317,6 +5758,14 @@ function dismantleGear(uid){
 }
 /* ---- 答題強化 ---- */
 function pickEnhanceQuestion(subj){
+ if(examRangeEnabled()){
+  var rangeRaw=pickExamRangeQuestion(examRangeIncludedSubjects());
+  if(!rangeRaw)return null;
+  var rangeOpts=rangeRaw.o.map(function(t,i){return{text:t,right:i===rangeRaw.a};});
+  for(var ri=rangeOpts.length-1;ri>0;ri--){
+   var rj=Math.floor(Math.random()*(ri+1)),rt=rangeOpts[ri];
+   rangeOpts[ri]=rangeOpts[rj];rangeOpts[rj]=rt;}
+  return{raw:rangeRaw,opts:rangeOpts,subj:rangeRaw.subj,grade:rangeRaw.grade};}
  var grade=[3,4,5,6].indexOf(progress.grade)>=0?progress.grade:3;
  var pool=((QUESTIONS[grade]&&QUESTIONS[grade][subj])||QUESTIONS[3][subj])
   .filter(function(q){return Array.isArray(q.o)&&q.o.length>=2
@@ -5330,6 +5779,7 @@ function pickEnhanceQuestion(subj){
 function startEnhance(uid){
  var it=gearByUid(uid);
  if(!it||it.plus>=GEAR_PLUS_MAX)return;
+ if(!ensureExamRangeReady(examRangeIncludedSubjects()))return;
  gearEnhUid=uid;
  renderEnhanceQuestion();
  $("gearEnhModal").classList.add("open");
@@ -5339,6 +5789,17 @@ function renderEnhanceQuestion(){
  if(!it){$("gearEnhModal").classList.remove("open");return;}
  var cost=enhanceCost(it),afford=canAfford(cost);
  gearEnhQ=pickEnhanceQuestion(it.subj);
+ if(!gearEnhQ){
+  $("gearEnhBody").innerHTML='<div class="big">📚 考試範圍題庫載入中</div>'
+   +'<div class="qbtns"><button type="button" class="castbtn" id="gearEnhRetryLoad">重新載入</button>'
+   +'<button type="button" class="cbtn" id="gearEnhClose">先不強化</button></div>';
+  $("gearEnhRetryLoad").addEventListener("click",function(){
+   sfx("click");qb115Preload(examRangeIncludedSubjects())
+    .then(function(){renderEnhanceQuestion();})
+    .catch(function(){renderEnhanceQuestion();});});
+  $("gearEnhClose").addEventListener("click",function(){
+   $("gearEnhModal").classList.remove("open");sfx("click");});
+  return;}
  var rar=GEAR_RARITY[it.rarity];
  $("gearEnhBody").innerHTML=
   '<div class="big">🔨 強化「'+esc(it.name)+"」 +"+it.plus+" → +"+(it.plus+1)+"</div>"
@@ -5350,7 +5811,9 @@ function renderEnhanceQuestion(){
   +(afford
    ?'<p style="font-weight:900;text-align:center">答對一題'+SUBJ[it.subj].name
      +"題，就能完成強化！答錯不扣素材，可以看解說換一題再試。</p>"
-     +'<div class="gearq">'+esc(gearEnhQ.raw.q)+"</div>"
+     +'<div class="gearq">'
+     +(gearEnhQ.raw.rangeLabel?'<small>'+esc(SUBJ[gearEnhQ.subj].name+"・"+gearEnhQ.raw.rangeLabel)+"</small><br>":"")
+     +esc(gearEnhQ.raw.q)+"</div>"
      +'<div class="gearopts">'+gearEnhQ.opts.map(function(o,i){
         return '<button type="button" data-enh-opt="'+i+'">'
          +esc(o.text)+"</button>";}).join("")+"</div>"
@@ -5371,9 +5834,9 @@ function answerEnhance(idx){
  if(!it||!q)return;
  var feed=$("gearEnhFeed");
  if(!q.opts[idx].right){
-  recordWrong(it.subj,{q:q.raw.q,o:q.raw.o,a:q.raw.a,h:q.raw.h,e:q.raw.e,
-   t:q.raw.t||"choice",grade:q.grade,u:q.raw.u,d:q.raw.d});
-  reportAnswer(it.subj,"fail",q.raw.t||"choice");
+  recordWrong(q.subj,{q:q.raw.q,o:q.raw.o,a:q.raw.a,h:q.raw.h,e:q.raw.e,
+   t:q.raw.t||"choice",grade:q.grade,u:q.raw.u,d:q.raw.d,qb:q.raw.qb||null});
+  reportAnswer(q.subj,"fail",q.raw.t||"choice");
   sfx("wrong");
   feed.innerHTML='<div class="gearfeed wrong">💦 答錯了，素材沒有被扣掉，別擔心！'
    +"<br>正確答案：<b>"+esc(q.raw.o[q.raw.a])+"</b>"
@@ -5393,8 +5856,8 @@ function answerEnhance(idx){
  var g=ensureGear();
  Object.keys(cost).forEach(function(k){g.mats[k]-=cost[k];});
  it.plus++;g.enhances=(g.enhances|0)+1;
- gainMastery(it.subj);
- reportAnswer(it.subj,"first",q.raw.t||"choice");
+ gainMastery(q.subj);
+ reportAnswer(q.subj,"first",q.raw.t||"choice");
  saveProgress();sfx("levelup");
  $("gearEnhBody").innerHTML='<div class="big">🎉 強化成功！</div><div class="gearfeed right">「'+esc(it.name)
   +"」強化成功，現在是 <b>+"+it.plus+"</b>！"
@@ -5460,6 +5923,7 @@ function initProgress(){
   storySeen:[],towerBest:0,bossRushBest:0,bossRushWins:0,mirrorWins:0,
   coop:null,passport:null,unitStats:{},unitBattles:0,unitDone:{},unitSel:null,
   examSel:null,examSession:null,examHistory:[],examStats:{done:0,best:0},
+  examRange:defaultExamRange(3),
    audio:{muted:false,music:true,sfx:true,vol:0.75,musicVol:0.6,sfxVol:0.9},
   a11y:{font:0,reduceMotion:false,colorblind:false,bigTouch:false},
   petId:"cn",petBattles:0,petUsed:[],weatherSeen:[],typeRight:{},
@@ -5495,6 +5959,10 @@ function syncFromExternalTab(){ /* v235 同步別的分頁的最新進度並重�
    if(typeof applyA11y==="function")applyA11y();
    if(typeof applyAudioSettings==="function")applyAudioSettings();
    renderWrongBadge();renderTitleChip();renderStarChip();
+   if(typeof qb115AfterProgressLoad==="function")qb115AfterProgressLoad();
+   if(typeof renderGradeModal==="function")renderGradeModal();
+   if(typeof renderUnitCard==="function")renderUnitCard();
+   if(typeof renderExamCard==="function")renderExamCard();
    if(typeof renderGradeLabel==="function")renderGradeLabel();
    if(typeof refreshPendingUI==="function")refreshPendingUI();
    if(typeof checkAchievements==="function")checkAchievements(false);
@@ -5617,6 +6085,15 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
        diff:Math.max(1,cleanCount(w.diff,3)),
        t:t,items:items,pairs:pairs,
        scene:typeof w.scene==="string"?w.scene.slice(0,120):"",
+       qb:(function(x){return (x&&typeof x==="object"
+         &&QB115_PUBLISHERS[x.publisher]
+         &&(x.semester===1||x.semester===2)
+         &&typeof x.seq==="number"&&x.seq>=1&&x.seq<=60
+         &&typeof x.lesson==="string"&&typeof x.title==="string"
+         &&typeof x.qid==="string")
+        ?{publisher:x.publisher,semester:x.semester,seq:Math.floor(x.seq),
+          lesson:x.lesson.slice(0,40),title:x.title.slice(0,60),
+          qid:x.qid.slice(0,80)}:null;})(w.qb),
        streak:cleanCount(w.streak,1), /* 正常只會 0/1，2 已移出錯題本 */
        lastWrongAt:cleanCount(w.lastWrongAt,4102444800000),
        dueBattle:Math.min(cleanCount(w.dueBattle,999999),
@@ -5677,6 +6154,7 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
     if(ans.length>=x.count)return null;
     return{grade:x.grade,subj:x.subj,count:x.count,
      wave:Math.max(1,cleanCount(x.wave,99)),answers:ans,
+     rangeSig:typeof x.rangeSig==="string"?x.rangeSig.slice(0,40):undefined,
      at:cleanCount(x.at,4102444800000)};})(d.examSession),
    examHistory:Array.isArray(d.examHistory)?d.examHistory.filter(function(h){
      return h&&typeof h==="object"&&[3,4,5,6].indexOf(h.grade)>=0
@@ -5690,6 +6168,7 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
    examStats:(d.examStats&&typeof d.examStats==="object")
     ?{done:Math.max(0,d.examStats.done|0),best:Math.max(0,Math.min(100,d.examStats.best|0))}
     :{done:0,best:0},
+   examRange:cleanExamRange(d.examRange,[3,4,5,6].indexOf(d.grade)>=0?d.grade:3),
    audio:(function(a){a=(a&&typeof a==="object")?a:{};
     function v(x,def){return (typeof x==="number"&&isFinite(x))?Math.max(0,Math.min(1,x)):def;}
     return{muted:a.muted===true,music:a.music!==false,sfx:a.sfx!==false,
@@ -5727,7 +6206,7 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
      return{current:cur,history:hist,lifetime:life};})(d.passport),
    qSeen:(function(x){var out={};
      if(x&&typeof x==="object")Object.keys(x).slice(0,100).forEach(function(k){
-      if(/^[3-6]\|(cn|math|eng|nat|soc)(\|.{1,40})?$/.test(k)
+      if(/^([3-6]\|(cn|math|eng|nat|soc)(\|.{1,40})?|qb115\|[a-f0-9]{8})$/.test(k)
        &&Array.isArray(x[k]))
        out[k]=cleanSeenList(x[k],function(v){return v.length<=200;},200);});
      return out;})(d.qSeen),
@@ -6204,6 +6683,7 @@ function recordWrong(subj,raw){
    scene:raw.scene||"",
    explain:raw.e||raw.explain||"",answer:raw.o[raw.a],
    grade:raw.grade||progress.grade||3,unit:raw.u||raw.unit||"",diff:raw.d||raw.diff||2,
+   qb:raw.qb||null,
    wrongCount:0,streak:0,lastWrongAt:now,dueBattle:0,dueAt:0,lastRightBattle:-1};
   progress.wrongBook.push(w);
  }
@@ -6213,6 +6693,7 @@ function recordWrong(subj,raw){
  if(raw.grade)w.grade=raw.grade;
  if(raw.u||raw.unit)w.unit=raw.u||raw.unit;
  if(raw.d||raw.diff)w.diff=raw.d||raw.diff;
+ w.qb=raw.qb||null; /* v245 無教材 metadata 的舊錯題不可假設在範圍內 */
  w.wrongCount++;w.streak=0;w.lastWrongAt=now;w.lastRightBattle=-1;
  askedWrongIds[id]=true; /* 本場剛答錯的題，本場不再重出 */
  w.dueBattle=(progress.doneBattles|0)+1;w.dueAt=now+20*3600*1000;
@@ -6936,7 +7417,8 @@ function coopGrade(i){return coopSettings().grades[i];}
 /* v239 考試/單元模式全場固定模式年級出題,親子只輪流作答不輪替年級;
    橫幅/toast/結算一律顯示實際出題年級,不再各說各話 */
 function coopQuestionGrade(i){
- return examMode?examSel.grade:unitMode?unitSel.grade:coopGrade(i);}
+ return examRangeEnabled()?examRangeSettings().grade
+  :examMode?examSel.grade:unitMode?unitSel.grade:coopGrade(i);}
 function freshCoopBattle(){
  return [{asked:0,firstRight:0,right:0,combo:0,maxCombo:0},
          {asked:0,firstRight:0,right:0,combo:0,maxCombo:0}];
@@ -7698,26 +8180,38 @@ function renderPrepPanel(){
    $("startBtn").textContent=sev.icon+" 挑戰活動第 "+(eventStage+1)+" 關";
   }else if(unitMode){
    var us2=unitStatOf(unitSel.grade,unitSel.subj,unitSel.unit);
-   $("levelInfo").innerHTML="<b>🎯 單元練習・"+GRADE_LABEL[unitSel.grade]
-    +SUBJ[unitSel.subj].name+"「"+esc(unitSel.unit)+"」</b>"
-    +'<div class="meta">這一場只出「'+esc(unitSel.unit)+'」單元的題目（共 '
-    +unitQuestionCount(unitSel.grade,unitSel.subj,unitSel.unit)+' 題，六種題型混合），'
-    +"敵人全部是"+SUBJ[unitSel.subj].name+"屬性，派剋制它的"
-    +SUBJ[counterOf(unitSel.subj)].name+"英雄傷害 1.5 倍！"
-    +(us2.asked?"你這個單元累積第一次答對 "+us2.firstRight+" / "+us2.asked+" 題（"
-      +Math.round(us2.firstRight/us2.asked*100)+"%）。":"這個單元還沒練習過，來挑戰看看吧！")
-    +"結算會顯示單元答對率與建議，答錯一樣收進錯題本、不扣任何東西。</div>";
+   if(examRangeEnabled()){
+    var erc=examRangeConfig(unitSel.subj),ern=qb115SubjectCounts(unitSel.subj);
+    $("levelInfo").innerHTML="<b>🎯 單元練習・"+qb115GradeSemesterLabel()+"・"
+     +SUBJ[unitSel.subj].name+"考試範圍</b>"
+     +'<div class="meta">'+erc.publisher+"・共 "+ern.lessons+" 課・"+ern.questions
+     +" 題；敵人全部是"+SUBJ[unitSel.subj].name+"屬性，派剋制它的"
+     +SUBJ[counterOf(unitSel.subj)].name+"英雄傷害 1.5 倍！</div>";
+   }else{
+    $("levelInfo").innerHTML="<b>🎯 單元練習・"+GRADE_LABEL[unitSel.grade]
+     +SUBJ[unitSel.subj].name+"「"+esc(unitSel.unit)+"」</b>"
+     +'<div class="meta">這一場只出「'+esc(unitSel.unit)+'」單元的題目（共 '
+     +unitQuestionCount(unitSel.grade,unitSel.subj,unitSel.unit)+' 題，六種題型混合），'
+     +"敵人全部是"+SUBJ[unitSel.subj].name+"屬性，派剋制它的"
+     +SUBJ[counterOf(unitSel.subj)].name+"英雄傷害 1.5 倍！"
+     +(us2.asked?"你這個單元累積第一次答對 "+us2.firstRight+" / "+us2.asked+" 題（"
+       +Math.round(us2.firstRight/us2.asked*100)+"%）。":"這個單元還沒練習過，來挑戰看看吧！")
+     +"結算會顯示單元答對率與建議，答錯一樣收進錯題本、不扣任何東西。</div>";}
    $("startBtn").textContent="🎯 開始單元練習";
   }else if(examMode){
    ensureExamSel();
    var ses1=progress.examSession;
-   $("levelInfo").innerHTML="<b>📝 考試衝刺・"+GRADE_LABEL[examSel.grade]
+   $("levelInfo").innerHTML="<b>📝 考試衝刺・"
+    +(examRangeEnabled()?qb115GradeSemesterLabel()+"・考試範圍":GRADE_LABEL[examSel.grade])
     +examSubjName(examSel.subj)+"・"+examSel.count+" 題</b>"
     +'<div class="meta">連續答 '+examSel.count+' 題的模擬考戰鬥：英雄聚氣加速，'
     +"答對施放必殺技，敵人一波接一波（波間全隊回復）。"
-    +(examSel.subj==="all"?"全科依序輪國語→數學→英語→自然→社會，"
-      +(examSel.count===10?"每科 2 題。":"每科 4 題。")
-      :"這一場只出"+SUBJ[examSel.subj].name+"題。")
+    +(examRangeEnabled()
+      ?(examSel.subj==="all"?"只從本次加入科目的混合題池出題，均衡洗牌。"
+        :"只出"+SUBJ[examSel.subj].name+"已加入的考試範圍。")
+      :(examSel.subj==="all"?"全科依序輪國語→數學→英語→自然→社會，"
+        +(examSel.count===10?"每科 2 題。":"每科 4 題。")
+        :"這一場只出"+SUBJ[examSel.subj].name+"題。"))
     +"完全不倒數、答錯不懲罰（直接收進錯題本複習，不倒扣分數）；"
     +"打到一半按「💤 中途休息」保存進度，下次繼續。"
     +"結算成績單有分數、各單元答對率、錯題一鍵復仇／單元練習與上次比較。"
@@ -7755,7 +8249,7 @@ function renderPrepPanel(){
     +"沒打贏也沒關係，明天換新的挑戰，不會扣任何東西。</div>";
    $("startBtn").textContent="⚔ 開始每日挑戰";
   }else if(revengeMode){
-   var wn=(progress.wrongBook||[]).length;
+   var wn=(progress.wrongBook||[]).filter(wrongInExamRange).length;
    $("levelInfo").innerHTML="<b>📒 復仇挑戰</b>"
     +'<div class="meta">錯題本待複習 '+wn+' 題，錯題化身復仇怪上場！只有到期的錯題會出題'
     +"（未到期的要隔幾場或隔天，本場不會重出），答對必殺技對復仇怪雙倍傷害、經驗雙倍，"
@@ -7780,7 +8274,8 @@ function renderPrepPanel(){
    $("startBtn").textContent="⚔ 開始練習戰";
   }
   $("levelInfo").innerHTML+='<div class="meta">🎓 '
-   +GRADE_LABEL[examMode?examSel.grade:unitMode?unitSel.grade:progress.grade] /* v239 佈陣尾行顯示本場實際出題年級 */
+   +(examRangeEnabled()?qb115GradeSemesterLabel()+"・考試範圍混合共 "+qb115MixedCounts().questions+" 題"
+    :GRADE_LABEL[examMode?examSel.grade:unitMode?unitSel.grade:progress.grade])
    +'・難度 '+diffOf().icon+" "+diffOf().name+"</div>";
   renderStarChip();renderWrongBadge();renderTitleChip();renderDaily();if(typeof appView!=="undefined"&&appView==="home"&&typeof renderHome==="function")renderHome();renderGradeLabel();renderBondPanel();renderPetPanel();renderWeatherHud();
   if(typeof renderPresets==="function")renderPresets();
@@ -7833,7 +8328,7 @@ function startResetConfirm(){
  ensureAudio();
  if(phase!=="prep"){toast("戰鬥中先專心打完這一場，回佈陣再重置進度！");return;}
  var s=saveSummaryOf(progress);
- askConfirm("確定要重置全部進度嗎？<br><small style='font-size:14px;opacity:.8'>等級、編隊、夥伴選擇、熟練度、關卡星星、錯題本、圖鑑（含小怪與精英紀錄）、成就、今日任務、學習護照、英雄好感度、學院基地裝飾、編隊預設組、歷史戰報、季節活動與知識卡收集紀錄都會回到一開始（年級、難度、親子共玩、音樂音量與無障礙設定會保留，試玩版仍全開放）。<br>💡 建議先到「年級設定」匯出存檔碼備份；重置時系統也會自動備份一份目前存檔，後悔了可以還原。</small>",
+ askConfirm("確定要重置全部進度嗎？<br><small style='font-size:14px;opacity:.8'>等級、編隊、夥伴選擇、熟練度、關卡星星、錯題本、圖鑑（含小怪與精英紀錄）、成就、今日任務、學習護照、英雄好感度、學院基地裝飾、編隊預設組、歷史戰報、季節活動與知識卡收集紀錄都會回到一開始（年級、考試範圍、難度、親子共玩、音樂音量與無障礙設定會保留，試玩版仍全開放）。<br>💡 建議先到「年級設定」匯出存檔碼備份；重置時系統也會自動備份一份目前存檔，後悔了可以還原。</small>",
   "我知道，繼續",function(){
    askConfirm("最後確認：真的要重置嗎？<br><small style='font-size:14px;opacity:.8'>目前進度："+saveSummaryText(s)+"。<br>重置後會自動備份這份存檔在「年級設定→存檔備份與還原」裡，可以還原回來（下次匯入或重置會覆蓋這份自動備份）。</small>",
     "確定重置",function(){doResetProgress();});
@@ -7865,9 +8360,12 @@ function doResetProgress(){
  var keepCoop=progress?progress.coop:null;
  var keepAudio=progress?progress.audio:null;
  var keepA11y=progress?progress.a11y:null;
+ var keepExamRange=progress?cleanExamRange(progress.examRange,keepGrade):null;
  initProgress();progress.grade=keepGrade;progress.difficulty=keepDiff;
  progress.coop=keepCoop;if(keepAudio)progress.audio=keepAudio;
+ if(keepExamRange)progress.examRange=keepExamRange;
  if(keepA11y)progress.a11y=keepA11y;applyA11y();ensurePassport();saveProgress();renderWrongBadge();renderTitleChip();
+ qb115AfterProgressLoad();renderGradeModal();renderUnitCard();renderExamCard();
  selectedId="cn";currentLevel=0;battleExp={};battleLevelUps=[];battleMasteryUps=[];
  pendingLevelFx=[];battleUnlocks=[];pendingUnlockFx=[];combo=0;maxCombo=0;lastRewards=null;
  resetStats();resetToPrep();renderSaveCard();
@@ -8070,12 +8568,13 @@ function applyImportedSave(data,okText){
  bossRushMode=false;mirrorMode=false;unitMode=false;eventMode=false;
  examMode=false;examRun=null;examResume=false;examSel={grade:3,subj:"all",count:10}; /* v215 匯入清考試狀態，設定由匯入存檔重新載入 */
  loadProgress();
+ qb115AfterProgressLoad();
  ensurePassport();applyA11y();applyAudioSettings();
  renderGradeLabel();renderWrongBadge();renderTitleChip();renderStarChip();
  selectedId=team[0]||"cn";
  battleExp={};battleLevelUps=[];battleMasteryUps=[];pendingLevelFx=[];
  battleUnlocks=[];pendingUnlockFx=[];combo=0;maxCombo=0;lastRewards=null;
- resetStats();resetToPrep();renderGradeModal();
+ resetStats();resetToPrep();renderGradeModal();renderUnitCard();renderExamCard();
  setSaveMsg(okText,true);
  toast("✅ 存檔還原完成，進度回來了！");
  sfx("levelup");checkAchievements();
@@ -8258,7 +8757,7 @@ function renderGradeLabel(){
  var el=$("gradeLabel");if(el)el.textContent=" "+GRADE_LABEL[progress.grade||3];
 }
 function renderGradeModal(){
- renderDifficulty();renderCoop();renderSoundCard();renderA11yCard();renderSaveCard();
+ renderDifficulty();renderCoop();renderExamRangeCard();renderSoundCard();renderA11yCard();renderSaveCard();
  $("gradeBtns").innerHTML=[3,4,5,6].map(function(g){
   return '<button class="gradebtn'+(progress.grade===g?" on":"")+'" data-grade="'+g+'">'
    +GRADE_LABEL[g]+'<small>每科 40 題・共 200 題・六種題型<br>第一次答對 +'+expForGrade(g,"first")+' 經驗</small></button>';
@@ -8266,6 +8765,7 @@ function renderGradeModal(){
  Array.prototype.forEach.call($("gradeBtns").querySelectorAll("[data-grade]"),function(b){
   b.addEventListener("click",function(){
    progress.grade=+b.getAttribute("data-grade");
+   if(!examRangeEnabled())examRangeSettings().grade=progress.grade;
    coopSettings().grades[0]=progress.grade; /* v239 玩家1與單人年級同步,親子開啟中改上方年級不可脫同步 */
    saveProgress();sfx("levelup");renderGradeLabel();renderGradeModal();
    if(phase==="prep")renderPrepPanel();
@@ -8360,15 +8860,18 @@ function renderWrongBook(){
    b.addEventListener("click",function(){
     wrongPage+=+b.getAttribute("data-wp");sfx("click");renderWrongBook();});});
  }
- var rb=$("revengeBtn"); /* v208 只算到期錯題：間隔中進去只會打一般題、無雙倍獎勵 */
- var dueN=book.filter(wrongDue).length;
- var waitN=book.length?Math.max(1,Math.min.apply(null,book.map(function(w){
+ var rb=$("revengeBtn"); /* v208 只算到期錯題；v245 範圍啟用只算混合池內錯題 */
+ var eligibleBook=book.filter(wrongInExamRange);
+ var dueN=eligibleBook.filter(wrongDue).length;
+ var waitN=eligibleBook.length?Math.max(1,Math.min.apply(null,eligibleBook.map(function(w){
   return Math.max(0,(w.dueBattle||0)-(progress.doneBattles|0));}))):0;
  rb.disabled=!dueN;
  rb.textContent=dueN
   ?"⚔ 復仇挑戰！（"+Math.min(5,dueN)+" 隻復仇怪）"
-  :(book.length?"⏳ 錯題間隔中・再打完 "+waitN+" 場或明天再來"
-   :"🎉 沒有錯題，不用復仇！");
+  :(examRangeEnabled()&&book.length&&!eligibleBook.length
+   ?"📚 本次考試範圍內沒有錯題"
+   :(eligibleBook.length?"⏳ 錯題間隔中・再打完 "+waitN+" 場或明天再來"
+    :"🎉 沒有錯題，不用復仇！"));
  rb.style.opacity=dueN?"":"0.55";
 }
 $("wrongBtn").addEventListener("click",function(){
@@ -8383,7 +8886,7 @@ window.addEventListener("resize",function(){
 $("wrongCloseBtn").addEventListener("click",function(){
  $("wrongModal").classList.remove("open");sfx("click");});
 $("revengeBtn").addEventListener("click",function(){
- if(!(progress.wrongBook||[]).length)return;
+ if(!(progress.wrongBook||[]).filter(wrongInExamRange).filter(wrongDue).length)return;
  $("wrongModal").classList.remove("open");
  $("endModal").classList.remove("open");
  revengeMode=true;challengeMode=false;towerMode=false;eventMode=false;bossRushMode=false;mirrorMode=false;unitMode=false;examMode=false;eventMode=false;sfx("click");
@@ -10981,6 +11484,7 @@ function registerSeenUnits(list){ /* v232 小怪/精英遇見登記:開戰與每
  if(saw){saveProgress();checkAchievements();}
 }
 function startBattleInner(){
+ if(!ensureExamRangeReady(examRangeAllowedForBattle()))return;
  var bb1=$("banner"),bo1=$("bossBanner");if(bb1)bb1.classList.remove("show");if(bo1)bo1.classList.remove("show"); /* v230 */
  qUnit=null;qData=null;var qm0=$("qModal");if(qm0)qm0.classList.remove("open"); /* v217 開戰清舊答題狀態 */
  ensureAudio();resetStats();
@@ -11035,10 +11539,10 @@ function startBattleInner(){
  if(sawBoss){saveProgress();checkAchievements();}
  var L=(revengeMode||challengeMode||towerMode||bossRushMode||mirrorMode||unitMode||examMode||eventMode)?null:curLevel();
  showBanner(eventMode?(seasonEvent().icon+" 季節活動・"+seasonEvent().name+"・第 "+(eventStage+1)+" 關「"+seasonEvent().stages[eventStage]+"」"+(eventStage===2?"・活動魔王 "+seasonEvent().bossIcon+seasonEvent().bossName+" 登場！":"！"))
-  :examMode?("📝 考試衝刺・"+GRADE_LABEL[examSel.grade]
+  :examMode?("📝 考試衝刺・"+(examRangeEnabled()?qb115GradeSemesterLabel()+"・考試範圍":GRADE_LABEL[examSel.grade])
    +examSubjName(examSel.subj)+"・"+examSel.count+" 題"
    +(examRun.answers.length?"・接續第 "+(examRun.answers.length+1)+" 題":"")+"！")
-  :unitMode?("🎯 單元練習・"+GRADE_LABEL[unitSel.grade]+SUBJ[unitSel.subj].name+"「"+unitSel.unit+"」！")
+  :unitMode?("🎯 單元練習・"+(examRangeEnabled()?qb115GradeSemesterLabel()+"・"+SUBJ[unitSel.subj].name+"考試範圍":GRADE_LABEL[unitSel.grade]+SUBJ[unitSel.subj].name+"「"+unitSel.unit+"」")+"！")
   :bossRushMode?"👑 魔王連戰・第 1 位 墨汁大王！"
   :mirrorMode?"🪞 鏡像競技場・打贏另一個自己！"
   :towerMode?"🏯 無盡試煉塔・第 1 波！":challengeMode?("📅 每日挑戰・"+CHALLENGE_RULES[ensureDailyChallenge().rule].name+"！")
@@ -11060,9 +11564,10 @@ function startBattleInner(){
       .map(function(u){return ELITE_AFFIXES[u.elite].icon
         +ELITE_AFFIXES[u.elite].name;}).join("、")
     +"），擊敗有額外經驗！":"")
-  +(coopActive?((examMode||unitMode)
-     ?"｜👥 親子共玩：兩人輪流作答，本場統一出"+GRADE_LABEL[coopQuestionGrade(0)]
-      +"題目，第一題由玩家 1 作答" /* v239 */
+  +(coopActive?((examMode||unitMode||examRangeEnabled())
+     ?"｜👥 親子共玩：兩人輪流作答，本場統一出"
+      +(examRangeEnabled()?qb115GradeSemesterLabel()+"考試範圍":GRADE_LABEL[coopQuestionGrade(0)])
+      +"題目，第一題由玩家 1 作答" /* v239/v245 */
      :"｜👥 親子共玩：玩家 1（"+GRADE_LABEL[coopGrade(0)]+"）與玩家 2（"
       +GRADE_LABEL[coopGrade(1)]+"）輪流答題，第一題由玩家 1 作答"):"")
   +(team.length===5?"！五位英雄各第一次答對 1 題集滿五星連攜！":"！"));
@@ -12175,6 +12680,8 @@ function recordAdapt(subj,right){
  saveProgress();
 }
 function pickQuestion(subj,gradeOverride,unitFilter){
+ if(examRangeEnabled())
+  return pickExamRangeQuestion(examRangeAllowedForBattle());
  var grade=[3,4,5,6].indexOf(gradeOverride)>=0?gradeOverride
   :([3,4,5,6].indexOf(progress.grade)>=0?progress.grade:3);
  var pool=(QUESTIONS[grade]&&QUESTIONS[grade][subj])||QUESTIONS[3][subj];
@@ -12242,7 +12749,8 @@ function startQuestion(u){
  if(foes.length){foes.sort(function(a,b){return dist(u,a)-dist(u,b);});
   var cd=screenDir(u,foes[0]);u.atkDirX=cd.x;u.atkDirY=cd.y;
   if(Math.abs(cd.rawX)>4)u.face=cd.rawX>0?1:-1;}
- var subj=examMode?examQuestionSubj():unitMode?unitSel.subj:u.subj; /* 考試衝刺依設定科目（全科輪五科）；單元練習只出所選科目單元題 */
+ var subj=examMode?examQuestionSubj():unitMode?unitSel.subj:u.subj; /* v245 範圍啟用後 subj 會改為混合池實際科目 */
+ var rangeOn=examRangeEnabled();
  /* 親子共玩：這一題輪到誰作答，題目就依誰的年級出；下一題換另一位 */
  coopCurrent=coopActive?coopTurn:null;
  if(coopActive){
@@ -12250,45 +12758,55 @@ function startQuestion(u){
   coopBattle[coopCurrent].asked++;
   coopTurn=1-coopTurn;
  }
- var answerGrade=examMode?examSel.grade:unitMode?unitSel.grade:(coopActive?coopGrade(coopCurrent):progress.grade);
+ var answerGrade=rangeOn?examRangeSettings().grade
+  :examMode?examSel.grade:unitMode?unitSel.grade:(coopActive?coopGrade(coopCurrent):progress.grade);
  /* 錯題優先，但嚴守間隔：只出「已到期」且「本場還沒出過」的錯題。
     復仇怪在場但題目未到期（或本場已出過）時，改出其他到期錯題或一般題，
     同一錯題絕不在同一場重出，連對第 2 次必須等間隔到期。
     錯題依原年級出題；一般題依玩家設定的年級與英雄科目出題。 */
  var wrongPick=null;
  var revEntries=(unitMode||examMode)?[]:alive("enemy").filter(function(e){
-   return e.revenge&&e.subj===subj&&e.wrongId;})
+   return e.revenge&&(rangeOn||e.subj===subj)&&e.wrongId;})
   .map(function(e){return wrongEntry(e.wrongId);})
   .filter(function(w){return w&&wrongDue(w)&&!askedWrongIds[w.id]
-   &&(!coopActive||(w.grade||3)===answerGrade);}); /* 共玩時錯題也依作答者年級 */
+   &&wrongInExamRange(w)
+   &&(rangeOn||!coopActive||(w.grade||3)===answerGrade);});
  if(revEntries.length)wrongPick=revEntries[0];
  if(!wrongPick){
   var due=(unitMode||examMode)?[]:(progress.wrongBook||[]).filter(function(w){
-   return w.subj===subj&&wrongDue(w)&&!askedWrongIds[w.id]
-    &&(!coopActive||(w.grade||3)===answerGrade);})
+   return (rangeOn||w.subj===subj)&&wrongDue(w)&&!askedWrongIds[w.id]
+    &&wrongInExamRange(w)
+    &&(rangeOn||!coopActive||(w.grade||3)===answerGrade);})
    .sort(function(a,b){return a.lastWrongAt-b.lastWrongAt;});
   if(due.length)wrongPick=due[0];
  }
  var revWaiting=!unitMode&&!examMode&&alive("enemy").some(function(e){
-  if(!(e.revenge&&e.subj===subj&&e.wrongId))return false;
+  if(!(e.revenge&&(rangeOn||e.subj===subj)&&e.wrongId))return false;
   var w=wrongEntry(e.wrongId);
-  return w&&(!wrongDue(w)||askedWrongIds[w.id]);});
+  return w&&wrongInExamRange(w)&&(!wrongDue(w)||askedWrongIds[w.id]);});
  var raw;
  if(wrongPick){
+  subj=wrongPick.subj;
   raw={q:wrongPick.q,o:wrongPick.o,a:wrongPick.a,
    h:wrongPick.hint,e:wrongPick.explain,t:wrongPick.t||"choice",
    items:wrongPick.items||null,pairs:wrongPick.pairs||null,
-   scene:wrongPick.scene||"",
+   scene:wrongPick.scene||"",subj:subj,qb:wrongPick.qb||null,
+   rangeLabel:wrongPick.qb?qb115RangeLabel(subj,wrongPick.qb.lesson):null,
    grade:wrongPick.grade||3,u:unitOf(wrongPick.unit)||"複習",d:wrongPick.diff||2};
   askedWrongIds[wrongPick.id]=true;
   usedQ[subj].push(wrongPick.q);
  }else{
   raw=null;
-  if(eventMode)raw=seasonPickQuestion(subj,answerGrade);
+  if(eventMode&&!rangeOn)raw=seasonPickQuestion(subj,answerGrade);
   if(!raw){
    raw=pickQuestion(subj,answerGrade,unitMode?unitSel.unit:null);
-   if(examMode&&examRun)raw=examPickFresh(raw,subj,answerGrade);
+   if(raw&&examMode&&examRun)raw=examPickFresh(raw,raw.subj||subj,answerGrade);
   }
+  if(!raw){
+   phase="battle";qUnit=null;qData=null;skillGate=2;
+   ensureExamRangeReady(examRangeAllowedForBattle());
+   setPhaseUI();return;}
+  if(raw.subj)subj=raw.subj;
  }
  var opts=raw.o.map(function(t,i){return{text:t,right:i===raw.a};});
  for(var i=opts.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
@@ -12299,7 +12817,7 @@ function startQuestion(u){
     ?"（想想「"+(raw.u||"")+"」的重點，慢慢來，你可以的！）":""),
   explain:raw.e,answer:raw.o[raw.a],subj:subj,raw:raw,
   grade:raw.grade||answerGrade,unit:raw.u||"",diff:raw.d||2,
-  player:coopCurrent,
+  player:coopCurrent,qb:raw.qb||null,rangeLabel:raw.rangeLabel||null,
   wrongId:wrongPick?wrongPick.id:null,eventQ:!!raw.eventQ};
  stats[subj].asked++;
  if(u.hero)heroBattleStat(u.hero.id).asked++;
@@ -12311,9 +12829,10 @@ function startQuestion(u){
    :examMode?("📝 考試衝刺 第 "+((examRun?examRun.answers.length:0)+1)
     +" / "+examSel.count+" 題・不倒數・")
    :unitMode?"🎯 單元練習・":qData.wrongId?"📒 錯題復仇題・":"🎓 ")
-  +GRADE_LABEL[qData.grade]+SUBJ[subj].name
+  +(qData.rangeLabel?SUBJ[subj].name+"・"+qData.rangeLabel
+    :GRADE_LABEL[qData.grade]+SUBJ[subj].name)
   +"・"+(QTYPE_LABEL[qData.type]||"選擇題")
-  +(qData.unit?"・"+qData.unit:"")
+  +(!qData.rangeLabel&&qData.unit?"・"+qData.unit:"")
   +"・難度 "+"★★★".slice(0,qData.diff)+"☆☆☆".slice(0,3-qData.diff)
   +(qData.wrongId?"・答對雙倍傷害＋雙倍經驗！"
     :"・答對施放必殺技「"+skill.name+"」")
@@ -13989,7 +14508,7 @@ function dailyChallengeSpecs(){
   [["medic",counterOf(s)],["stalker",s]].forEach(function(e,i){
    var sp=specFromEntry({subj:e[1],kind:e[0]},spots[i+1],false);
    sp.mulHp=1.15;sp.mulAtk=1.05;specs.push(sp);});
- }else if(dc.rule==="revenge"&&(progress.wrongBook||[]).length){
+ }else if(dc.rule==="revenge"&&(progress.wrongBook||[]).filter(wrongInExamRange).length){
   specs=revengeEnemySpecs();
   specs.forEach(function(sp){sp.mulHp=1.12;sp.mulAtk=1.05;});
  }else if(dc.rule==="single"||dc.rule==="revenge"){
@@ -14320,6 +14839,7 @@ function startBattle(){
   if(pt)Array.prototype.forEach.call(pt.children,function(x,i){
    x.classList.toggle("on",i===1);});
   toast("🌟 先選戰前祝福，再按開始戰鬥！");return;}
+ if(!ensureExamRangeReady(examRangeAllowedForBattle()))return;
  if(!towerMode&&!revengeMode&&!challengeMode&&!bossRushMode&&!mirrorMode&&!unitMode&&!examMode&&!eventMode){
   var L=curLevel(),sid=preStoryIdForLevel(L);
   if(sid&&!storySeen(sid)){showStory(sid,function(){startBattleInner();});return;}
@@ -14738,7 +15258,7 @@ function unitStatOf(grade,subj,unit){
 function recordUnitAnswer(result){
  if(!qData||!qData.unit)return;
  /* v242 季節活動/複習等非題庫單元不污染弱點統計 */
- if(!unitQuestionCount(qData.grade,qData.subj,qData.unit)){
+ if(!qData.qb&&!unitQuestionCount(qData.grade,qData.subj,qData.unit)){
   if(unitMode){battleUnit.asked++;if(result==="first")battleUnit.firstRight++;}
   return;}
  if(!progress.unitStats)progress.unitStats={};
@@ -14767,6 +15287,11 @@ function unitEnemySpecs(){
   "unit"+unitSel.grade+unitSel.subj+unitSel.unit,0.35,0.45);
 }
 function ensureUnitSel(){
+ if(examRangeEnabled()){
+  var savedSubj=(progress.unitSel&&SUBJ[progress.unitSel.subj])?progress.unitSel.subj:"cn";
+  unitSel={grade:examRangeSettings().grade,subj:savedSubj,unit:"考試範圍"};
+  progress.unitSel={grade:unitSel.grade,subj:unitSel.subj,unit:unitSel.unit};
+  return;}
  var saved=progress.unitSel;
  if(saved&&[3,4,5,6].indexOf(saved.grade)>=0&&SUBJ[saved.subj]
     &&typeof saved.unit==="string"&&saved.unit)
@@ -14780,6 +15305,11 @@ function ensureUnitSel(){
  progress.unitSel={grade:unitSel.grade,subj:unitSel.subj,unit:unitSel.unit};
 }
 function selectUnitPractice(grade,subj,unit,enter){
+ if(examRangeEnabled()){
+  grade=examRangeSettings().grade;unit="考試範圍";
+  if(enter&&!examRangeConfig(subj).included){
+   toast("📚 "+SUBJ[subj].name+"未加入本次考試範圍，請先到設定勾選加入。");
+   return;}}
  unitSel={grade:grade,subj:subj,unit:unit};
  progress.unitSel={grade:grade,subj:subj,unit:unit}; /* 先寫入存檔，避免 ensureUnitSel 用舊選擇蓋掉 */
  ensureUnitSel();saveProgress();
@@ -14787,8 +15317,11 @@ function selectUnitPractice(grade,subj,unit,enter){
   unitMode=true;revengeMode=false;challengeMode=false;towerMode=false;examMode=false;eventMode=false;
   bossRushMode=false;mirrorMode=false;sfx("click");
   resetToPrep();
-  toast("🎯 單元練習準備好了："+GRADE_LABEL[unitSel.grade]+SUBJ[unitSel.subj].name
-   +"「"+unitSel.unit+"」，佈陣後按「開始單元練習」！");
+  toast(examRangeEnabled()
+   ?"🎯 單元練習準備好了："+qb115GradeSemesterLabel()+"・"+SUBJ[unitSel.subj].name
+    +"考試範圍，佈陣後按「開始單元練習」！"
+   :"🎯 單元練習準備好了："+GRADE_LABEL[unitSel.grade]+SUBJ[unitSel.subj].name
+    +"「"+unitSel.unit+"」，佈陣後按「開始單元練習」！");
   window.scrollTo({top:0,behavior:"smooth"});
  }else if(unitMode){
   resetToPrep();
@@ -14799,6 +15332,33 @@ function selectUnitPractice(grade,subj,unit,enter){
 function renderUnitCard(){
  var el=$("unitCard");if(!el)return;
  ensureUnitSel();
+ if(examRangeEnabled()){
+  var er=examRangeSettings(),selCfg=er.subjects[unitSel.subj];
+  var selCounts=qb115SubjectCounts(unitSel.subj);
+  el.innerHTML='<div class="unitcard"><b>🎯 單元練習（考試範圍）</b>'
+   +'<div class="keyline">'+qb115GradeSemesterLabel()+"・本次混合共 "
+   +qb115MixedCounts().questions+" 題</div>"
+   +'<div class="unitchips" role="group" aria-label="選擇科目">'
+   +QB115_SUBJECTS.map(function(k){
+     var c=er.subjects[k];
+     return '<button class="unitchip'+(unitSel.subj===k?" on":"")
+      +'" data-range-unit-subj="'+k+'" aria-pressed="'+(unitSel.subj===k)+'">'
+      +SUBJ[k].name+(c.included?"":"・未加入")+"</button>";}).join("")
+   +"</div>"
+   +'<button class="claimbtn" id="unitBtn"'+(selCfg.included?"":" disabled")+">"
+   +(selCfg.included
+     ?"🎯 練習"+SUBJ[unitSel.subj].name+"考試範圍（"+selCounts.lessons+" 課・"+selCounts.questions+" 題）"
+     :"📚 "+SUBJ[unitSel.subj].name+"未加入本次考試範圍")
+   +"</button></div>";
+  Array.prototype.forEach.call(el.querySelectorAll("[data-range-unit-subj]"),function(b){
+   b.addEventListener("click",function(){
+    sfx("click");
+    selectUnitPractice(er.grade,b.getAttribute("data-range-unit-subj"),"考試範圍",false);});});
+  $("unitBtn").addEventListener("click",function(){
+   ensureAudio();
+   if(unitMode){window.scrollTo({top:0,behavior:"smooth"});return;}
+   selectUnitPractice(er.grade,unitSel.subj,"考試範圍",true);});
+  return;}
  var list=unitListOf(unitSel.grade,unitSel.subj);
  var totalUnits=0;
  [3,4,5,6].forEach(function(g){Object.keys(SUBJ).forEach(function(s2){
@@ -14864,6 +15424,7 @@ function ensureExamSel(){
     ||(examSel.count!==10&&examSel.count!==20)) /* v215 修運算子優先序恆真 */
   examSel={grade:([3,4,5,6].indexOf(progress.grade)>=0?progress.grade:3),
    subj:"all",count:10};
+ if(examRangeEnabled())examSel.grade=examRangeSettings().grade;
  progress.examSel={grade:examSel.grade,subj:examSel.subj,count:examSel.count};
 }
 function examSubjName(subj){return subj==="all"?"全科":SUBJ[subj].name;}
@@ -14899,11 +15460,12 @@ function examGradeLabel(score){
 function examSaveSession(){
  if(!examRun||examRun.finished)return;
  progress.examSession={grade:examRun.grade,subj:examRun.subj,
-  count:examRun.count,wave:examRun.wave,
+  count:examRun.count,wave:examRun.wave,rangeSig:examRangeSignature(),
   answers:examRun.answers,at:Date.now()};
  saveProgress();
 }
 function examPickFresh(raw,subj,grade){
+ if(examRangeEnabled())return raw; /* v245 混合 deck 已避開本場與接續已答題 */
  /* 接續中途保存的衝刺時，避開這場已經答過的題目（本場不重出） */
  if(!examRun||!examRun.answers.length)return raw;
  var done={};
@@ -15138,7 +15700,13 @@ window.addEventListener("resize",function(){ /* v220 開著成績單縮放/旋�
  var m=$("endModal");
  if(m&&m.classList.contains("open")&&m.classList.contains("examend"))renderExamPane();});
 function selectExam(enter,resume){
- ensureExamSel();saveProgress();
+ ensureExamSel();
+ if(enter&&examRangeEnabled()&&examSel.subj!=="all"
+  &&!examRangeConfig(examSel.subj).included){
+  toast("📚 "+SUBJ[examSel.subj].name+"未加入本次考試範圍，請先到設定勾選加入，或改選綜合。");
+  renderExamCard();return;}
+ if(resume)qb115InvalidateExamSession();
+ saveProgress();
  if(enter){
   examMode=true;unitMode=false;revengeMode=false;challengeMode=false;eventMode=false;
   towerMode=false;bossRushMode=false;mirrorMode=false;sfx("click");
@@ -15148,7 +15716,8 @@ function selectExam(enter,resume){
    ?"📝 繼續上次衝刺：已答 "+(progress.examSession
       ?progress.examSession.answers.length:0)+" / "+examSel.count
      +" 題，佈陣後按「繼續考試衝刺」！"
-   :"📝 考試衝刺準備好了："+GRADE_LABEL[examSel.grade]
+   :"📝 考試衝刺準備好了："
+     +(examRangeEnabled()?qb115GradeSemesterLabel()+"・考試範圍":GRADE_LABEL[examSel.grade])
      +examSubjName(examSel.subj)+"・"+examSel.count
      +" 題，不倒數、答錯不懲罰，佈陣後開始！");
   window.scrollTo({top:0,behavior:"smooth"});
@@ -15161,25 +15730,30 @@ function selectExam(enter,resume){
 function renderExamCard(){
  var el=$("examCard");if(!el)return;
  ensureExamSel();
+ qb115InvalidateExamSession();
  var ses=progress.examSession;
  var hist=progress.examHistory||[];
  var last=hist.length?hist[hist.length-1]:null;
+ var rangeOn=examRangeEnabled();
+ var singleBlocked=rangeOn&&examSel.subj!=="all"&&!examRangeConfig(examSel.subj).included;
  el.innerHTML='<div class="examcard"><b>📝 考試衝刺（模擬考戰鬥）</b>'
   +'<div class="keyline">已完成 '+((progress.examStats||{}).done|0)
   +' 次・最佳 '+((progress.examStats||{}).best|0)+' 分'
-  +(last?'・上次 '+GRADE_LABEL[last.grade]+examSubjName(last.subj)
-    +' '+last.count+' 題 '+last.score+' 分':'')+'</div>'
-  +'<div class="unitrow"><label for="examGradeSel">年級</label>'
-  +'<select class="unitsel" id="examGradeSel" aria-label="考試衝刺年級">'
-  +[3,4,5,6].map(function(g){
-    return '<option value="'+g+'"'+(examSel.grade===g?" selected":"")+">"
-     +GRADE_LABEL[g]+"</option>";}).join("")
-  +"</select></div>"
+  +(rangeOn?'・'+qb115GradeSemesterLabel()+'混合共 '+qb115MixedCounts().questions+' 題'
+    :(last?'・上次 '+GRADE_LABEL[last.grade]+examSubjName(last.subj)
+      +' '+last.count+' 題 '+last.score+' 分':''))+'</div>'
+  +(rangeOn?"":'<div class="unitrow"><label for="examGradeSel">年級</label>'
+   +'<select class="unitsel" id="examGradeSel" aria-label="考試衝刺年級">'
+   +[3,4,5,6].map(function(g){
+     return '<option value="'+g+'"'+(examSel.grade===g?" selected":"")+">"
+      +GRADE_LABEL[g]+"</option>";}).join("")
+   +"</select></div>")
   +'<div class="unitchips" role="group" aria-label="選擇科目">'
   +["all"].concat(EXAM_SUBJ_ORDER).map(function(k){
+    var blocked=rangeOn&&k!=="all"&&!examRangeConfig(k).included;
     return '<button class="unitchip'+(examSel.subj===k?" on":"")
      +'" data-examsubj="'+k+'" aria-pressed="'+(examSel.subj===k)+'">'
-     +examSubjName(k)+"</button>";}).join("")
+     +(k==="all"&&rangeOn?"綜合":examSubjName(k))+(blocked?"・未加入":"")+"</button>";}).join("")
   +'</div><div class="unitchips" role="group" aria-label="選擇題數">'
   +[10,20].map(function(n){
     return '<button class="unitchip'+(examSel.count===n?" on":"")
@@ -15192,13 +15766,16 @@ function renderExamCard(){
      +ses.answers.length+" / "+ses.count+" 題）</button>"
      +'<button class="claimbtn examghost" id="examDropBtn">放棄上次進度，重新開始</button>'
     :"")
-  +'<button class="claimbtn" id="examBtn">'
-  +(examMode?("📝 考試衝刺佈陣中・"+GRADE_LABEL[examSel.grade]
-     +examSubjName(examSel.subj)+"・"+examSel.count+" 題")
-    :("📝 開始"+GRADE_LABEL[examSel.grade]+examSubjName(examSel.subj)
-     +"衝刺・"+examSel.count+" 題"))
+  +'<button class="claimbtn" id="examBtn"'+(singleBlocked?" disabled":"")+">"
+  +(singleBlocked?"📚 "+SUBJ[examSel.subj].name+"未加入本次考試範圍"
+   :(examMode?("📝 考試衝刺佈陣中・"
+      +(rangeOn?qb115GradeSemesterLabel()+"・考試範圍":GRADE_LABEL[examSel.grade])
+      +(examSel.subj==="all"&&rangeOn?"綜合":examSubjName(examSel.subj))+"・"+examSel.count+" 題")
+     :("📝 開始"+(rangeOn?qb115GradeSemesterLabel()+"・考試範圍":GRADE_LABEL[examSel.grade])
+      +(examSel.subj==="all"&&rangeOn?"綜合":examSubjName(examSel.subj))
+      +"衝刺・"+examSel.count+" 題")))
   +"</button></div>";
- $("examGradeSel").addEventListener("change",function(){
+ if($("examGradeSel"))$("examGradeSel").addEventListener("change",function(){
   examSel.grade=+this.value;progress.examSel={grade:examSel.grade,subj:examSel.subj,count:examSel.count}; /* v215 先寫存檔，ensureExamSel 才不會把新設定還原 */
   sfx("click");selectExam(false,false);});
  Array.prototype.forEach.call(el.querySelectorAll("[data-examsubj]"),function(b){
@@ -16360,6 +16937,7 @@ function seasonEnemySpecs(){
   eventStage===0?0.45:0.50);
 }
 function seasonPickQuestion(subj,grade){
+ if(examRangeEnabled())return null; /* v245 季節情境題不可繞過混合題池 */
  var ev=seasonEvent();
  if(battleEventAsked>0&&Math.random()>=0.45)return null;
  var pool=ev.questions.filter(function(q){
@@ -16684,7 +17262,9 @@ function renderHome(){
  var hb2=$("homeWrongBadge");
  hb2.textContent=wn;hb2.className="wrongbadge"+(wn?"":" zero");
  $("homeGradeSub").textContent="目前"+GRADE_LABEL[progress.grade||3]
-  +"・難度、音樂、無障礙、存檔";
+  +"・考試範圍"+(examRangeEnabled()
+    ?"開（"+qb115GradeSemesterLabel()+"混合 "+qb115MixedCounts().questions+" 題）":"關")
+  +"・難度、存檔";
  renderStarChip();renderWrongBadge();
 }
 function showView(v){
@@ -16772,6 +17352,7 @@ function showView(v){
 
 /* 啟動 */
 applyAudioSettings(); /* 先反映已保存的靜音狀態（音樂等第一次點擊才開始） */
+qb115AfterProgressLoad(); /* v245 只預載已啟用範圍的加入科目冊別 */
 fitCanvas();
 resetToPrep();
 if(appView==="home")renderHome();
@@ -16822,7 +17403,7 @@ function backToCover(){
    <div><b>🎯 練習與挑戰</b><p>單元練習、考試衝刺、每日挑戰、試煉塔、魔王連戰、鏡像挑戰、季節活動，都在「練習與挑戰」。</p></div>
    <div><b>🎁 任務與收集</b><p>今日小任務、學習護照、學院基地、歷史戰報在「任務與收集」；英雄、知識卡、成就、小劇場在「圖鑑與成就」。基地裝飾會出現在戰場邊緣（戰鬥中自動隱藏）；英雄小劇場在圖鑑裡，答對該科題與上場勝利累積好感解鎖。</p></div>
    <div><b>👨‍👩‍👧 家長報告</b><p>看各科答對率、錯題單元與陪讀建議，可複製文字或下載圖片。</p></div>
-   <div><b>🎓 設定</b><p>年級決定題目難度，另有難度、親子共玩、音樂、無障礙與存檔備份。進度存在這台裝置。連續答對略升難度、連續答錯降難度並給更清楚提示。</p></div>
+   <div><b>🎓 設定</b><p>年級決定題目難度，另有考試範圍、難度、親子共玩、音樂、無障礙與存檔備份。考試範圍可選年級、學期，勾選加入的科目與各科出版社、起訖課；啟用後只從加入科目的混合題池出題，未加入科目完全不出。單科練習或單科考試衝刺若選到未加入科目會擋下。進度存在這台裝置。連續答對略升難度、連續答錯降難度並給更清楚提示。</p></div>
   </div>
  </div>
 </div>
@@ -17031,11 +17612,11 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  if(gradeBox){
   gradeBox.dataset.gtab="0";
   [["gradeBtns",0],["diffBarGrade",0],["coopCardGrade",0],
-   ["soundCard",1],["a11yCard",1],["saveCard",2]].forEach(function(pair){
+   ["examRangeCard",1],["soundCard",2],["a11yCard",2],["saveCard",3]].forEach(function(pair){
    var el=document.getElementById(pair[0]);
    if(el)el.dataset.ggroup=String(pair[1]);});
   var head=gradeBox.querySelector(".maphead");
-  gradeBox.insertBefore(tabs(["🎓 年級・難度","🔊 聲音・無障礙","💾 存檔"],function(i){
+  gradeBox.insertBefore(tabs(["🎓 年級・難度","📚 考試範圍・關","🔊 聲音・無障礙","💾 存檔"],function(i){
    gradeBox.dataset.gtab=String(i);}),head?head.nextSibling:gradeBox.firstChild);
  }
  var helpGrid=document.querySelector(".helpgrid");
