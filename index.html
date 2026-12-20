@@ -3113,11 +3113,17 @@ Object.keys(CARD_DATA).forEach(function(subj){
 
 var TRIAL_OPEN=true;
 var GRADE_LABEL={3:"三年級",4:"四年級",5:"五年級",6:"六年級"};
-/* QB115_START v245：115學年度教材題庫＋本次考試範圍混合題池 */
+/* QB115_START v246：115學年度教材題庫＋本次考試範圍混合題池 */
 var QB115_BASE="data/qb115-v1/";
 var QB115_SUBJECTS=["cn","math","eng","nat","soc"];
 var QB115_PUBLISHERS={"康軒":"kang","翰林":"han","南一":"nan"};
 var qb115Cache={},qb115Decks={},qb115LastToastAt=0;
+/* v246 考試範圍獨立儲存：舊版分頁回寫 SAVE_KEY（白名單洗掉 examRange）或
+   v235 外部進度同步，都不能把使用者剛設的範圍整包回滾。progress.examRange
+   只作鏡像（匯出存檔用），權威值在 EXAM_RANGE_KEY。 */
+var EXAM_RANGE_KEY="subjectHeroSaveV1ExamRangeV1";
+var examRangeState=null,examRangeStateRaw=null,examRangePersistedJson=null;
+var examRangeUpdatedAt=0,examRangeExternalPending=false;
 function qb115Int(v,fallback,min,max){
  var n=(typeof v==="number"&&isFinite(v))?Math.floor(v):fallback;
  return Math.max(min,Math.min(max,n));}
@@ -3153,12 +3159,139 @@ function cleanExamRange(x,fallbackGrade){
  if(!QB115_SUBJECTS.some(function(k){return out.subjects[k].included;}))
   out.subjects.cn.included=true;
  return out;}
+function qb115ExamRangeStorage(){
+ try{return (typeof localStorage!=="undefined")?localStorage:null;}
+ catch(e){return null;}}
+function qb115ParseExamRangeStore(raw,fallbackGrade){
+ if(typeof raw!=="string"||!raw)return null;
+ var data=null;
+ try{data=JSON.parse(raw);}catch(e){return null;}
+ if(!data||typeof data!=="object"||Array.isArray(data))return null;
+ var src=(data.examRange&&typeof data.examRange==="object")
+  ?data.examRange:data; /* 容忍裸 examRange 形狀 */
+ if(!src||typeof src!=="object"||Array.isArray(src))return null;
+ return{range:cleanExamRange(src,fallbackGrade),
+  updatedAt:(typeof data.updatedAt==="number"&&isFinite(data.updatedAt))
+   ?data.updatedAt:0};}
+function qb115WriteExamRangeStore(range){
+ var clean=cleanExamRange(range,progress?progress.grade:3);
+ examRangeState=clean;
+ if(progress)progress.examRange=clean;
+ examRangeUpdatedAt=Math.max(Date.now(),examRangeUpdatedAt+1);
+ var raw=JSON.stringify({v:1,updatedAt:examRangeUpdatedAt,examRange:clean});
+ var store=qb115ExamRangeStorage();
+ if(!store){examRangeStateRaw=null;examRangePersistedJson=null;return false;}
+ try{
+  store.setItem(EXAM_RANGE_KEY,raw);
+  examRangeStateRaw=raw;examRangePersistedJson=JSON.stringify(clean);
+  examRangeExternalPending=false;
+  return true;
+ }catch(e){
+  /* 寫入失敗仍保留記憶體權威值，本次操作 UI 立即生效；下次變更再重試。 */
+  examRangeStateRaw=null;examRangePersistedJson=null;return false;}}
+function qb115AdoptExamRangeStore(raw){
+ var parsed=qb115ParseExamRangeStore(raw,progress?progress.grade:3);
+ if(!parsed)return false;
+ examRangeState=parsed.range;examRangeStateRaw=raw;
+ examRangePersistedJson=JSON.stringify(parsed.range);
+ examRangeUpdatedAt=Math.max(examRangeUpdatedAt,parsed.updatedAt);
+ examRangeExternalPending=false;
+ if(progress)progress.examRange=examRangeState;
+ return true;}
+function qb115ApplyExamRangeAfterLoad(saveData){
+ /* loadProgress 專用：獨立 key 優先；沒有時才從 v245 存檔遷移並種子寫入。 */
+ var store=qb115ExamRangeStorage(),raw=null;
+ if(store){try{raw=store.getItem(EXAM_RANGE_KEY);}catch(e){}}
+ if(raw&&qb115AdoptExamRangeStore(raw))return examRangeState;
+ var src=(saveData&&saveData.examRange&&typeof saveData.examRange==="object")
+  ?saveData.examRange:(progress?progress.examRange:null);
+ var clean=cleanExamRange(src,progress?progress.grade:3);
+ qb115WriteExamRangeStore(clean);
+ return examRangeState;}
+function qb115AdoptImportedExamRange(data){
+ /* 匯入存檔明載 examRange 才採用；舊存檔沒有就保留本機目前範圍。 */
+ if(!data||!data.examRange||typeof data.examRange!=="object")return false;
+ qb115WriteExamRangeStore(cleanExamRange(data.examRange,
+  [3,4,5,6].indexOf(data.grade)>=0?data.grade:3));
+ return true;}
+function qb115PersistExamRange(force){
+ if(!progress)return false;
+ var current=examRangeState||cleanExamRange(progress.examRange,progress.grade);
+ examRangeState=current;progress.examRange=current;
+ if(!force){
+  /* 非設定頁的附帶變更（例如年級同步）：若別的新版分頁已寫入更新的範圍，
+     採用它，不可用本分頁舊值覆寫（最後操作者勝）。 */
+  var store=qb115ExamRangeStorage(),raw=null;
+  if(store){try{raw=store.getItem(EXAM_RANGE_KEY);}catch(e){}}
+  if(raw&&raw!==examRangeStateRaw){
+   if(typeof phase!=="undefined"&&phase!=="prep"){
+    examRangeExternalPending=true;return false;}
+   if(qb115AdoptExamRangeStore(raw))return true;
+  }
+  if(JSON.stringify(current)===examRangePersistedJson)return true;
+ }
+ return qb115WriteExamRangeStore(current);}
+function qb115SyncExamRangeFromStore(force){
+ var store=qb115ExamRangeStorage(),raw=null;
+ if(store){try{raw=store.getItem(EXAM_RANGE_KEY);}catch(e){}}
+ if(raw&&raw!==examRangeStateRaw){
+  if(!force&&typeof phase!=="undefined"&&phase!=="prep"){
+   examRangeExternalPending=true;return false;}
+  if(qb115AdoptExamRangeStore(raw))return true;
+ }
+ if(!raw&&examRangeState)qb115WriteExamRangeStore(examRangeState);
+ else if(raw&&examRangeState&&!qb115ParseExamRangeStore(raw,progress?progress.grade:3))
+  qb115WriteExamRangeStore(examRangeState); /* 獨立 key 損壞：以目前值修復 */
+ return false;}
+function qb115HandleExternalExamRange(newValue){
+ /* storage 事件可能晚到：以目前 localStorage 實值為準，舊事件不可回滾新操作。 */
+ var store=qb115ExamRangeStorage(),currentRaw=null;
+ if(store){try{currentRaw=store.getItem(EXAM_RANGE_KEY);}catch(e){}}
+ if(currentRaw===examRangeStateRaw&&newValue===examRangeStateRaw)return;
+ if(typeof phase!=="undefined"&&phase!=="prep"){
+  examRangeExternalPending=true;
+  if(typeof toast==="function")
+   toast("📚 考試範圍已在另一個分頁更新，這場打完回佈陣會同步。");
+  return;}
+ qb115SyncExamRangeFromStore(true);
+ qb115InvalidateExamSession();
+ if(typeof qb115AfterProgressLoad==="function")qb115AfterProgressLoad();
+ if(typeof renderGradeModal==="function")renderGradeModal();
+ if(typeof renderHome==="function")renderHome();
+ if(typeof renderUnitCard==="function")renderUnitCard();
+ if(typeof renderExamCard==="function")renderExamCard();}
+function qb115CanonicalSaveForCompare(x){
+ if(Array.isArray(x))return x.map(qb115CanonicalSaveForCompare);
+ if(!x||typeof x!=="object")return x;
+ var out={};
+ Object.keys(x).sort().forEach(function(k){
+  if(k==="examRange"||k==="qb"||k==="rangeSig")return;
+  if(k.indexOf("qb115|")===0)return;
+  out[k]=qb115CanonicalSaveForCompare(x[k]);});
+ return out;}
+function qb115SaveDiffOnlyExamRange(raw,current){
+ /* 舊版分頁把新版存檔清洗回寫時，只會少 examRange 等新版 metadata。
+    若其餘進度完全相同，不要再同步/回寫，避免新舊分頁乒乓互寫。 */
+ try{
+  var stored=JSON.parse(raw);
+  if(!stored||typeof stored!=="object"||!current)return false;
+  return JSON.stringify(qb115CanonicalSaveForCompare(stored))
+   ===JSON.stringify(qb115CanonicalSaveForCompare(
+     JSON.parse(JSON.stringify(current))));
+ }catch(e){return false;}}
 function examRangeSettings(){
- if(!progress)return defaultExamRange(3);
- progress.examRange=cleanExamRange(progress.examRange,progress.grade);
- return progress.examRange;}
+ if(!progress)return examRangeState||defaultExamRange(3);
+ if(!qb115ExamRangeStorage()){
+  progress.examRange=cleanExamRange(progress.examRange,progress.grade);
+  examRangeState=progress.examRange;return examRangeState;}
+ qb115SyncExamRangeFromStore(false);
+ if(!examRangeState){
+  examRangeState=cleanExamRange(progress.examRange,progress.grade);
+  qb115WriteExamRangeStore(examRangeState);}
+ progress.examRange=examRangeState;
+ return examRangeState;}
 function examRangeEnabled(){
- return !!(progress&&progress.examRange&&progress.examRange.enabled===true);}
+ return !!(progress&&examRangeSettings().enabled===true);}
 function examRangeConfig(subj){return examRangeSettings().subjects[subj];}
 function examRangeIncludedSubjects(){
  var er=examRangeSettings();
@@ -3379,8 +3512,12 @@ function qb115InvalidateExamSession(){
   return;}
  if(ses.rangeSig!==examRangeSignature())progress.examSession=null;}
 function qb115SettingsChanged(){
+ /* 先把使用者操作寫入獨立 key；之後 saveProgress 就算觸發外部進度同步，
+    loadProgress 也會從獨立 key 還原本次設定，不會整包回滾。 */
+ qb115PersistExamRange(true);
  qb115InvalidateExamSession();
  saveProgress();
+ qb115InvalidateExamSession(); /* 外部進度同步後再對新範圍失效舊接續 */
  if(typeof renderHome==="function")renderHome();
  if(typeof renderUnitCard==="function")renderUnitCard();
  if(typeof renderExamCard==="function")renderExamCard();
@@ -3398,7 +3535,7 @@ function renderExamRangeCard(){
    if(c.fromSeq>max){c.fromSeq=max;clamped=true;}
    if(c.toSeq>max){c.toSeq=max;clamped=true;}
    if(c.fromSeq>c.toSeq){var t=c.fromSeq;c.fromSeq=c.toSeq;c.toSeq=t;clamped=true;}}});
- if(clamped)saveProgress();
+ if(clamped){saveProgress();er=examRangeSettings();} /* save 內持久化夾值；若同步外部進度，改用同步後範圍重繪 */
  var tabs=document.querySelectorAll("#gradeModal .mobiletabs button");
  if(tabs.length>1)tabs[1].textContent="📚 考試範圍・"+(er.enabled?"開":"關");
  var total=qb115MixedCounts();
@@ -5943,6 +6080,12 @@ function initProgress(){
 }
 var externalSavePending=false,externalToasted=false,syncingExternal=false; /* v235 多分頁 */
 function noteExternalSave(){ /* v235 別的分頁寫了新存檔:prep 同步,戰鬥中延後不打斷 */
+ var storedRaw=null;
+ try{storedRaw=localStorage.getItem(SAVE_KEY);}catch(e0){}
+ if(storedRaw&&storedRaw!==lastGoodSaveRaw
+  &&typeof qb115SaveDiffOnlyExamRange==="function"
+  &&qb115SaveDiffOnlyExamRange(storedRaw,progress)){
+  lastGoodSaveRaw=storedRaw;return;} /* v246 舊分頁只洗掉考試範圍:不回寫、不打斷 */
  if(phase==="prep"){syncFromExternalTab();return;}
  externalSavePending=true;
  if(!externalToasted){externalToasted=true;
@@ -5976,18 +6119,25 @@ function syncFromExternalTab(){ /* v235 同步別的分頁的最新進度並重�
  externalToasted=false;
  if(typeof toast==="function")toast("🔄 另一個分頁更新了進度，這裡已同步最新進度。");}
 window.addEventListener("storage",function(e){ /* v235 跨分頁存檔通知 */
- if(!e||e.key!==SAVE_KEY)return;
+ if(!e)return;
+ if(typeof EXAM_RANGE_KEY!=="undefined"&&e.key===EXAM_RANGE_KEY){
+  if(typeof qb115HandleExternalExamRange==="function")
+   qb115HandleExternalExamRange(e.newValue);
+  return;}
+ if(e.key!==SAVE_KEY)return;
  if(e.newValue===lastGoodSaveRaw)return; /* 與本分頁基準相同,無事 */
  noteExternalSave();});
 var deferSaveDepth=0; /* v237 全隊發放先在記憶體完成,最後只存一次,防中途當機/跨分頁重複領 */
 function saveProgress(force){ /* v235 force=loadProgress 回寫清洗版,剛讀完存檔不守衛 */
  try{
+  if(typeof qb115PersistExamRange==="function")qb115PersistExamRange(false);
   if(deferSaveDepth>0&&!force)return true; /* v237 延後存檔中 */
   if(!force&&lastGoodSaveRaw!==null){
    var stored=null;try{stored=localStorage.getItem(SAVE_KEY);}catch(e0){}
    if(stored!==lastGoodSaveRaw){noteExternalSave();return false;} /* v235 拒絕舊分頁整包回滾 */
   }
   if(progress.levels)progress.levels.current=currentLevel;
+  if(typeof examRangeSettings==="function")progress.examRange=examRangeSettings();
   progress.team=team.slice();
   HEROES.forEach(function(h){
    progress.prep[h.id]={pos:prep[h.id].pos.slice(),skill:prep[h.id].skill};});
@@ -6028,7 +6178,9 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
  initProgress();loadProgressOk=false;
  try{
   var raw=recoveryRaw!==undefined?recoveryRaw:localStorage.getItem(SAVE_KEY);
-  if(!raw){lastGoodSaveRaw=null;loadProgressOk=true;return;} /* v235 基準歸零,重置後可存 */
+  if(!raw){lastGoodSaveRaw=null;loadProgressOk=true;
+   if(typeof qb115ApplyExamRangeAfterLoad==="function")qb115ApplyExamRangeAfterLoad(null);
+   return;} /* v235 基準歸零,重置後可存；v246 無主存檔仍保留獨立考試範圍 */
   var d=null;
   try{d=JSON.parse(raw);}catch(e0){d=null;}
   if(!d||typeof d!=="object"||!d.heroes||typeof d.heroes!=="object"){
@@ -6042,6 +6194,7 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
     saveNotice="🛟 主存檔好像損壞了，已用備份回復你的進度，可以繼續玩！";
    }else{
     lastGoodSaveRaw=null; /* v221 */
+    if(typeof qb115ApplyExamRangeAfterLoad==="function")qb115ApplyExamRangeAfterLoad(null);
     saveNotice="🛟 舊存檔損壞無法讀取，已從頭開始（試玩版仍全開放）。";
     setTimeout(function(){if(saveNotice)toast(saveNotice);},1600);
     return;
@@ -6535,7 +6688,13 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
     var missing=(progress.heroes[h.id].lv-1)-claimed-pending;
     for(var i=0;i<missing;i++)progress.pendingBuffs.push(h.id);
    });})();
-  saveProgress(true);loadProgressOk=true; /* v235 force:清洗回寫/備份回復必須能寫 */
+  if(typeof qb115ApplyExamRangeAfterLoad==="function")
+   qb115ApplyExamRangeAfterLoad(d); /* v246 獨立 key 優先，舊分頁回寫洗不掉 */
+  if(recoveryRaw===undefined&&typeof qb115SaveDiffOnlyExamRange==="function"
+   &&qb115SaveDiffOnlyExamRange(raw,progress)){
+   lastGoodSaveRaw=raw; /* 只差考試範圍 metadata 時不回寫，防新舊分頁乒乓 */
+  }else saveProgress(true); /* v235 force:清洗回寫/備份回復必須能寫 */
+  loadProgressOk=true;
  }catch(e){
   /* v221 清洗途中任何未預期錯誤：先隔離原文，再嘗試備份回復一次，
      不可靜默重置（舊版下次存檔還會把損壞原文寫進備份槽毀掉好備份） */
@@ -6556,6 +6715,7 @@ function loadProgress(recoveryRaw){ /* v221 recoveryRaw:備份回復時傳入備
    return;
   }
   initProgress();lastGoodSaveRaw=null;
+  if(typeof qb115ApplyExamRangeAfterLoad==="function")qb115ApplyExamRangeAfterLoad(null);
   saveNotice="🛟 舊存檔損壞無法讀取，已從頭開始（試玩版仍全開放）。";
   setTimeout(function(){if(saveNotice)toast(saveNotice);},1600);
  }
@@ -8360,10 +8520,11 @@ function doResetProgress(){
  var keepCoop=progress?progress.coop:null;
  var keepAudio=progress?progress.audio:null;
  var keepA11y=progress?progress.a11y:null;
- var keepExamRange=progress?cleanExamRange(progress.examRange,keepGrade):null;
+ var keepExamRange=examRangeSettings();
  initProgress();progress.grade=keepGrade;progress.difficulty=keepDiff;
  progress.coop=keepCoop;if(keepAudio)progress.audio=keepAudio;
- if(keepExamRange)progress.examRange=keepExamRange;
+ progress.examRange=keepExamRange;
+ qb115PersistExamRange(true); /* v246 重置保留考試範圍，獨立 key 不刪 */
  if(keepA11y)progress.a11y=keepA11y;applyA11y();ensurePassport();saveProgress();renderWrongBadge();renderTitleChip();
  qb115AfterProgressLoad();renderGradeModal();renderUnitCard();renderExamCard();
  selectedId="cn";currentLevel=0;battleExp={};battleLevelUps=[];battleMasteryUps=[];
@@ -8397,6 +8558,7 @@ function b64urlDecode(str){
 function makeSaveCode(){
  saveProgress();
  var data=JSON.parse(lastGoodSaveRaw||JSON.stringify(progress));
+ data.examRange=examRangeSettings(); /* v246 匯出帶目前獨立考試範圍 */
  var payload=JSON.stringify({app:"subjectHeroSave",v:1,exportedAt:Date.now(),data:data});
  var body=b64urlEncode(payload);
  return SAVE_CODE_PREFIX+body+"."+saveChecksum(body);
@@ -8557,6 +8719,8 @@ function applyImportedSave(data,okText){
  catch(e){}
  try{
   localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  if(typeof qb115AdoptImportedExamRange==="function")
+   qb115AdoptImportedExamRange(data);
   localStorage.removeItem(SAVE_BACKUP_KEY);
  }catch(e2){
   setSaveMsg("⚠️ 這台裝置的存檔空間好像滿了，還原沒有成功，目前進度沒有被改動。請清出一些瀏覽器空間再試。",false);
@@ -11458,6 +11622,17 @@ function setPhaseUI(){
 }
 function resetToPrep(){
  if(externalSavePending&&!syncingExternal){syncFromExternalTab();return;} /* v235 回佈陣同步別的分頁進度 */
+ if(typeof examRangeExternalPending!=="undefined"&&examRangeExternalPending
+  &&typeof qb115HandleExternalExamRange==="function"){
+  examRangeExternalPending=false;
+  /* phase 尚未切回 prep，先強制同步獨立範圍再照常回佈陣重繪 */
+  if(typeof qb115SyncExamRangeFromStore==="function")qb115SyncExamRangeFromStore(true);
+  if(typeof qb115InvalidateExamSession==="function")qb115InvalidateExamSession();
+  if(typeof qb115AfterProgressLoad==="function")qb115AfterProgressLoad();
+  if(typeof renderGradeModal==="function")renderGradeModal();
+  if(typeof renderHome==="function")renderHome();
+  if(typeof renderUnitCard==="function")renderUnitCard();
+  if(typeof renderExamCard==="function")renderExamCard();}
  battleSeq++; /* v230 離場失效:上一場延遲 banner 不跨頁誤報 */
  var bb0=$("banner"),bo0=$("bossBanner");if(bb0)bb0.classList.remove("show");if(bo0)bo0.classList.remove("show"); /* v230 清 banner 動畫殘留 */
  phase="prep";paused=false;endTimer=-1;endResult=null;skillGate=0;closeCutin();closeLinkCutin();resetLink();
