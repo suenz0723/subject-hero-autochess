@@ -3098,6 +3098,93 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  #reportBody .rewardnote{flex:none;font-size:11px;line-height:1.35;padding:4px 7px}
  #reportBody .claimbtn{min-height:32px;font-size:12px}
 }
+
+/* v250 手機直立第四輪（393x793）：編隊/裝備/學院基地/報告建議與弱點 */
+@media(max-width:640px){
+ /* ---- 1 編隊：換下鈕縮字、羈絆名完整 ---- */
+ #teamColSide>.sect:first-child{flex:1.08}
+ #teamColSide>.sect:not(:first-child){flex:1.12}
+ .herorow{min-width:0;padding:2px 1px}
+ .herorow .face{width:26px;height:26px}
+ .herorow .hn{font-size:11.5px;line-height:1.2}
+ .herorow .hn small{font-size:9.5px;line-height:1.2}
+ .herorow .act{font-size:10px;letter-spacing:-.5px;padding:2px 0;min-height:24px;
+  border-width:1.5px;white-space:nowrap;overflow:visible}
+ #bondList{grid-template-rows:repeat(3,minmax(0,1fr))}
+ .bondrow{grid-template-columns:20px minmax(0,1fr);padding:3px 6px;gap:5px}
+ .bondrow .bic{width:20px;height:20px;font-size:13px}
+ .bondrow .bondtag{display:none}
+ .bondrow b{font-size:11.5px;line-height:1.25;white-space:normal;overflow:visible;
+  text-overflow:clip}
+ .bondrow b small{display:block;font-size:10px;line-height:1.25}
+ .bondrow small{font-size:10px;line-height:1.3}
+ .bondrow:nth-child(5){grid-column:1/-1}
+ #bondHeroLine{flex:none;font-size:11px;line-height:1.35;padding:4px 7px}
+
+ /* ---- 2 裝備英雄頁籤：固定區緊湊、槽位三列不重疊 ---- */
+ #pageGear .pagebody{gap:4px}
+ #pageGear .pagebody>.sect{flex:none;padding:5px 7px}
+ #pageGear .matchips{gap:4px}
+ #pageGear .matchip{font-size:11px;padding:2px 7px}
+ #pageGear .geartabs{flex:none}
+ #pageGear .geartabs button{min-height:36px;font-size:13.5px;padding:4px 3px}
+ #pageGear .gearsect-hero{gap:4px;padding:5px 7px}
+ #pageGear .gearsect-hero>h3{flex:none;font-size:13px;margin:0;line-height:1.3}
+ #pageGear .gearheroes{gap:3px}
+ #pageGear .gearhero{padding:3px 1px;font-size:11px;line-height:1.25}
+ #pageGear .gearhero small{display:inline;font-size:9.5px;margin-left:2px}
+ .gearherostats{font-size:11px;line-height:1.35;padding:3px 7px}
+ #gearBestBtn{min-height:32px;font-size:13px}
+ #pageGear .gearslots{grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,.72fr);
+  gap:4px}
+ .gearslot{min-height:0!important;height:auto;padding:4px 6px}
+ .gearslot:last-child{min-height:0!important}
+ .gearslot h4{font-size:11.5px;margin:0 0 2px}
+ .gearempty{min-height:0;padding:2px;font-size:11.5px}
+ .gearslot .gearcard{padding:3px 6px}
+ .gearslot .ghead{font-size:12px;line-height:1.25}
+ .gearslot .gstats{font-size:10.5px;line-height:1.3}
+ .gearslot .gmeta{font-size:10px;line-height:1.3}
+ .gearslot .gbtns{margin-top:3px;gap:4px}
+ .gearslot .gbtns button{min-height:26px;font-size:11px;padding:2px 7px}
+
+ /* ---- 3 任務/學院基地：裝飾品全露、戰績完整 ---- */
+ #collectColSide>.sect:first-child{flex:1.38}
+ #collectColSide>.sect:not(:first-child){flex:.92}
+ #baseCard{display:flex;flex-direction:column;min-height:0;flex:1}
+ .basepreview{height:40px;margin:3px 0}
+ .basepreview .bitem{font-size:22px}
+ #baseCard>div[style]{font-size:12px!important;line-height:1.3}
+ .basethemes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:3px 0}
+ .themebtn{font-size:10.5px;padding:4px 1px;min-height:30px;text-align:center;
+  white-space:nowrap;overflow:visible}
+ .basedecors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:3px 0}
+ .decorbtn{font-size:11px;padding:3px 5px;min-height:0;line-height:1.25}
+ .decorbtn small{font-size:9.5px;line-height:1.25}
+ .basenote{display:none}
+ #reportHistory .reportrow{flex:none;height:auto;padding:5px 7px;margin-bottom:4px;
+  align-content:center;overflow:visible}
+ #reportHistory .rmain{font-size:12px;line-height:1.35;overflow:visible}
+ #reportHistory .rmain small{display:block;font-size:11px;line-height:1.35;margin-left:0}
+ #reportHistory .rfaces{margin-top:2px}
+ #reportHistory .rfaces .pface{width:18px;height:18px}
+ #reportHistory>.reportpager{flex:none}
+ .dailyrow{overflow:visible}
+ .dailyrow small{overflow:visible}
+
+ /* ---- 4 家長報告建議與弱點：堆疊自適應不重疊 ---- */
+ #reportBody{gap:0}
+ #reportBody .rewardsect{flex:none;width:100%;align-self:stretch;box-sizing:border-box;
+  overflow:visible}
+ #reportBody .reprow{flex:none;height:auto;min-height:0;overflow:visible;
+  grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #reportBody .reprow>span:nth-child(2){grid-column:1/-1;min-width:0}
+ #reportBody .reprow>span:last-child{text-align:right;white-space:nowrap}
+ #reportBody .reprow b{white-space:normal;overflow:visible;text-overflow:clip}
+ #reportBody .reprow small{display:block;line-height:1.3}
+ #reportBody .unitpracticebtn{font-size:12px;padding:5px 10px;min-height:34px;
+  white-space:nowrap;margin-top:2px}
+}
 </style>
 </head>
 <body>
@@ -14859,7 +14946,7 @@ function renderReport(){
   .filter(function(x){return SUBJ[x.subj]&&[3,4,5,6].indexOf(x.grade)>=0&&x.asked>=2
    &&unitQuestionCount(x.grade,x.subj,x.unit)>0;}) /* v242 排除舊存檔污染鍵 */
   .sort(function(a,c){return (a.firstRight/a.asked)-(c.firstRight/c.asked)||c.asked-a.asked;})
-  .slice(0,6);
+  .slice(0,window.innerWidth<=640?3:6); /* v250 手機一屏前 3 項 */
  var secUnit='<div class="rewardsect"><h3>🎯 單元弱點與專項練習</h3>'
   +(ustats.length?ustats.map(function(x){
      var rr=Math.round(x.firstRight/x.asked*100);
@@ -14879,7 +14966,7 @@ function renderReport(){
  (progress.wrongBook||[]).forEach(function(w){
   var key2=(w.grade||3)+"|"+w.subj+"|"+(unitOf(w.unit)||"未分類");
   units[key2]=(units[key2]||0)+1;});
- var unitList=Object.keys(units).sort(function(a,c){return units[c]-units[a];}).slice(0,6);
+ var unitList=Object.keys(units).sort(function(a,c){return units[c]-units[a];}).slice(0,window.innerWidth<=640?3:6); /* v250 */
  var secWrong='<div class="rewardsect"><h3>📒 錯題單元分佈（待複習）</h3>'
   +(unitList.length?unitList.map(function(k){
      var pp=k.split("|"),g2=+pp[0],s2=pp[1],u2=pp.slice(2).join("|");
