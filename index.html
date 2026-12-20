@@ -3538,6 +3538,38 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  #endModal .expchips{padding-top:5px}
  #endModal #endRewards>.rewardsect:first-child{padding-top:9px}
 }
+
+/* v256 手機答題彈窗（393x793）：48dvh固定、選項自然高約52px不拉伸、解說完整不裁、遮罩透戰鬥 */
+@media(max-width:640px){
+ #qModal.open{background:rgba(58,40,28,.22)}
+ #qModal .qbox,#qModal.answered .qbox{height:48dvh;max-height:48dvh;padding:7px 11px}
+ #qModal .chant .portrait{width:40px;height:38px}
+ #qModal .chant .who{font-size:13.5px}
+ #qModal .qtag{font-size:11px;padding:1px 9px}
+ #qModal .qscene{font-size:19px;padding:1px 5px;margin:2px 0 0}
+ #qModal .qtext{font-size:15.5px;line-height:1.35;margin:3px 0 5px}
+ #qModal .qhow{font-size:12px;margin:0 0 4px}
+ /* 選項自然高：不再 flex 拉伸填滿（原 105px 內部大空白） */
+ #qModal .opts{flex:none;grid-auto-rows:auto;align-content:start;gap:6px}
+ #qModal .opt{height:auto;min-height:52px;padding:7px 8px;font-size:14.5px;
+  display:flex;align-items:center}
+ #qModal .opts.tf .opt{min-height:52px;padding:8px 6px}
+ #qModal .opts.order{flex:none;align-content:start}
+ #qModal .opts.match{flex:none;display:block}
+ #qModal .matchgrid{flex:none;grid-auto-rows:auto;align-content:start}
+ #qModal .matchgrid .opt{height:auto;min-height:40px}
+ #qModal .chipbtn{min-height:42px}
+ /* 解說區吃剩餘高度；超長時區內捲動完整可讀，不被框底裁掉 */
+ #qModal .qfeed{flex:1;min-height:0;overflow-y:auto;margin-top:5px;
+  font-size:13px;line-height:1.45;scrollbar-width:none}
+ #qModal .qfeed::-webkit-scrollbar{display:none}
+ #qModal .qfeed .explain{font-size:12.5px;line-height:1.45;padding:5px 8px;margin-top:4px}
+ #qModal.answered .opts{flex:none;grid-auto-rows:auto}
+ #qModal.answered .opt{height:auto;min-height:44px}
+ #qModal.answered .qfeed{flex:1;min-height:0;overflow-y:auto}
+ #qModal .qbtns{flex:none;margin-top:auto;padding:6px 0 0}
+ #qModal .qbtns button{min-height:44px}
+}
 </style>
 </head>
 <body>
