@@ -3185,6 +3185,54 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  #reportBody .unitpracticebtn{font-size:12px;padding:5px 10px;min-height:34px;
   white-space:nowrap;margin-top:2px}
 }
+
+/* v251 手機直立第五輪（393x793）：基地場景/主題鈕/護照歷史/裝備底部留白 */
+@media(max-width:640px){
+ /* ---- 1+2 學院基地：場景條加高裝飾完整、主題鈕 3 欄換行不溢出 ---- */
+ #collectColSide>.sect:first-child{flex:1.5}
+ #collectColSide>.sect:not(:first-child){flex:.8}
+ #baseCard{gap:3px}
+ .basepreview{flex:none;height:60px;min-height:0;margin:3px 0}
+ .basepreview .bitem{font-size:19px;line-height:1}
+ .basepreview .bbanner{top:4px;font-size:11px;line-height:1.3;
+  padding:2px 10px;max-width:94%}
+ .basepreview .bground{height:14px}
+ #baseCard>div[style]{font-size:11.5px!important;line-height:1.3}
+ .basethemes{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0}
+ .themebtn{min-width:0;min-height:28px;font-size:10.5px;line-height:1.3;
+  padding:3px 2px;text-align:center;white-space:normal;overflow:visible;
+  overflow-wrap:anywhere;word-break:break-all}
+ .basedecors{gap:4px;margin:2px 0}
+ .decorbtn{min-width:0;font-size:11px;line-height:1.3;padding:3px 3px;
+  white-space:normal;overflow-wrap:anywhere}
+ /* 基地多佔高度，歷史戰報同步緊湊不被底切 */
+ #reportHistory .reportrow{padding:4px 6px;margin-bottom:3px}
+ #reportHistory .rmain{line-height:1.3}
+ #reportHistory .rmain small{line-height:1.3}
+ #reportHistory .rfaces{margin-top:1px}
+ #reportHistory .rfaces .pface{width:16px;height:16px}
+ #reportHistory>.reportpager button{min-height:32px}
+
+ /* ---- 3 今日任務/學習護照：護照多分高度、歷史紀錄全寬緊湊 ---- */
+ #collectColMain>.sect{padding:5px 7px}
+ #collectColMain>.sect:has(#dailyList){flex:.78}
+ #collectColMain>.sect:has(#passportCard){flex:1.22}
+ .dailyrow{padding:3px 6px;margin-bottom:3px}
+ .dailyrow .claimbtn{min-height:32px}
+ .passportcard{padding:5px 7px;gap:4px}
+ .passportcard>b{font-size:13.5px;line-height:1.3}
+ .passrow{padding:3px 6px;margin-bottom:0;gap:6px}
+ .passrow b{font-size:11.5px;line-height:1.3}
+ .passbar{height:6px}
+ .stamp{width:38px;height:38px;font-size:10px;line-height:1.25}
+ .passportcard .passhist{grid-column:1/-1;font-size:10.5px;line-height:1.45}
+
+ /* ---- 4 裝備英雄頁籤：項鍊卡下緣留白不貼底 ---- */
+ #pageGear .pagebody{padding-bottom:6px}
+ #pageGear .gearsect-hero{padding-bottom:10px}
+ #pageGear .gearslots{margin-bottom:2px}
+ .gearslot:last-child .gearcard{padding-bottom:6px}
+}
 </style>
 </head>
 <body>
