@@ -3570,6 +3570,160 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  #qModal .qbtns{flex:none;margin-top:auto;padding:6px 0 0}
  #qModal .qbtns button{min-height:44px}
 }
+
+/* v257 手機直立全面修正（393x793）：編隊詳情/裝備/報告一屏＋各頁截斷 */
+@media(max-width:640px){
+ /* 1 編隊英雄詳情：整欄高度預算，必殺/被動均分不重疊、立繪正常 */
+ #teamColMain{height:100%;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+ #teamColMain .herohead{flex:none;padding:7px 10px;gap:10px}
+ #teamColMain .portrait{width:72px;height:72px;flex:none;object-fit:contain}
+ #teamColMain .herohead .nm{font-size:20px;line-height:1.25;white-space:normal;overflow:visible}
+ #teamColMain .expwrap,#teamColMain .statgrid,#teamColMain .masteryline{flex:none;padding:4px 9px;margin:0}
+ #teamColMain .statgrid{gap:4px}
+ #teamColMain .statgrid div{padding:2px 1px}
+ #teamColMain .statgrid b{font-size:14px;line-height:1.2}
+ #teamColMain .statgrid span{font-size:9.5px}
+ #teamColMain .masteryline{font-size:11.5px;line-height:1.35}
+ #teamColMain>.sect{flex:1;min-height:0;display:flex;flex-direction:column;padding:5px 7px;overflow:hidden}
+ #teamColMain>.sect:has(#skillList){flex:1.35}
+ #teamColMain>.sect h3{flex:none;font-size:14px;margin:0 0 4px;line-height:1.3}
+ #skillList{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);gap:5px;overflow:hidden}
+ #passiveList{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);gap:5px;overflow:hidden}
+ #teamColMain .skillbtn,#teamColMain .passivebtn{height:100%;min-height:0;margin:0;
+  padding:5px 6px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+ #teamColMain .skillbtn b,#teamColMain .passivebtn b{font-size:12.5px;line-height:1.3;
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+ #teamColMain .skillbtn small,#teamColMain .passivebtn small{font-size:10.5px;line-height:1.35;
+  white-space:normal;overflow:visible;overflow-wrap:anywhere}
+
+ /* 2 裝備英雄裝備：固定區再壓、五槽三列等高全露 */
+ #pageGear .pagebody{gap:4px;padding-bottom:4px}
+ #pageGear .pagebody>.sect:first-child{padding:4px 7px}
+ #pageGear .geartabs button{min-height:34px;font-size:13px}
+ #pageGear .gearsect-hero{gap:3px;padding:5px 7px 6px}
+ #pageGear .gearsect-hero>h3{font-size:12.5px}
+ #pageGear .gearhero{padding:2px 1px;font-size:10.5px;line-height:1.2}
+ #pageGear .gearhero small{font-size:9px}
+ .gearherostats{font-size:10.5px;line-height:1.3;padding:3px 7px}
+ #gearBestBtn{min-height:30px;font-size:12.5px;margin-top:2px}
+ #pageGear .gearslots{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+ .gearslot{height:100%;min-height:0!important;padding:4px 6px;overflow:hidden;
+  display:flex;flex-direction:column}
+ .gearslot h4{flex:none;font-size:11.5px;margin:0 0 2px;line-height:1.25}
+ .gearslot .gearcard{flex:1;min-height:0;padding:3px 6px;overflow:hidden;
+  display:flex;flex-direction:column}
+ .gearslot .ghead{flex:none;font-size:12px;line-height:1.25;white-space:normal;overflow:visible}
+ .gearslot .gstats{font-size:10.5px;line-height:1.3;white-space:normal;overflow:visible}
+ .gearslot .gmeta{font-size:9.5px;line-height:1.3;white-space:normal;overflow:visible}
+ .gearslot .gbtns{flex:none;margin-top:auto;padding-top:3px;gap:4px}
+ .gearslot .gbtns button{min-height:25px;font-size:11px;padding:2px 6px;white-space:nowrap}
+ .gearempty{flex:1;min-height:0;display:grid;place-items:center;font-size:11.5px}
+
+ /* 3 家長報告：總覽/題型/建議三頁各自高度預算一屏 */
+ #reportModal .qbox{padding:7px 8px;overflow:hidden}
+ #reportModal .maphead{margin-bottom:2px}
+ #reportModal .maphead h2{font-size:19px}
+ #reportModal .filterrow{margin:2px 0;gap:4px}
+ #reportModal .filterrow .fbtn{min-height:30px;font-size:11px;padding:3px 1px;white-space:nowrap}
+ #reportModal .repexport{padding:4px 7px;margin:2px 0;gap:3px 7px}
+ #reportModal .repexport b{font-size:12.5px}
+ #reportModal .repexport small{font-size:10.5px}
+ #reportModal .repexportbtns .claimbtn{min-height:30px;font-size:11.5px;padding:3px 2px;white-space:nowrap}
+ #reportModal .teamtabs{margin:2px 0!important;gap:5px}
+ #reportModal .teamtabs button{min-height:33px;font-size:13px;padding:4px 3px}
+ #reportBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+ #reportBody .repgrid{flex:none;gap:4px;margin:0}
+ #reportBody .repgrid div{padding:2px 1px}
+ #reportBody .repgrid div b{font-size:13px;line-height:1.2}
+ #reportBody .repgrid div span{font-size:9.5px}
+ #reportBody .rewardsect{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;
+  padding:5px 7px;margin:0;overflow:hidden;box-sizing:border-box}
+ #reportBody .rewardsect h3{flex:none;font-size:13px;margin:0 0 3px;line-height:1.3}
+ #reportBody .reprow{flex:1;min-height:0;height:auto;margin-bottom:3px;padding:2px 6px;gap:5px;
+  grid-template-columns:44px minmax(0,1fr) 40px;align-content:center;overflow:hidden}
+ #reportBody .reprow b{font-size:12px;line-height:1.25;white-space:nowrap;word-break:keep-all}
+ #reportBody .reprow small{font-size:9.5px;line-height:1.3;display:block}
+ #reportBody .reprow .dbar{height:6px;margin-top:2px}
+ #reportBody .rewardnote{flex:none;font-size:10.5px;line-height:1.35;padding:3px 6px;margin:0}
+ /* 建議與弱點列：名稱+按鈕同列、說明整列，列高均分不截斷 */
+ #reportBody .reprow:has(.unitpracticebtn){grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;align-content:center}
+ #reportBody .reprow:has(.unitpracticebtn)>span:nth-child(2){grid-column:1/-1;min-width:0}
+ #reportBody .reprow:has(.unitpracticebtn) b{white-space:normal;overflow:visible}
+ #reportBody .unitpracticebtn{min-height:30px;font-size:11.5px;padding:3px 9px;white-space:nowrap;margin:0}
+
+ /* 封面圖不壓細橫條 */
+ #coverGate{justify-content:flex-start;padding:14px 10px 12px;gap:10px;overflow:hidden}
+ #gateCover{flex:none;width:100%;height:38dvh;max-height:38dvh;object-fit:cover;object-position:center}
+ .gatecard{flex:none;width:100%;padding:12px 14px}
+ .gatecard h1{font-size:22px;margin:0 0 8px}
+ .gaterow button{min-height:46px;font-size:14px;padding:6px 2px;white-space:nowrap}
+
+ /* 佈陣祝福按鈕文字完整 */
+ #prepPanel #relicRow .cbtn{font-size:13.5px;line-height:1.35;padding:7px 3px;
+  white-space:normal;overflow:visible;overflow-wrap:anywhere}
+ #prepPanel #relicRow .cbtn small{display:block;font-size:11px;line-height:1.35;
+  white-space:normal;overflow:visible}
+
+ /* 答題答對態：彈窗52dvh固定，解說/經驗行完整不擠出 */
+ #qModal .qbox,#qModal.answered .qbox{height:52dvh;max-height:52dvh}
+ #qModal .opt{min-height:48px}
+ #qModal.answered .opt{min-height:38px;padding:5px 8px}
+ #qModal .qfeed{flex:1;min-height:0;overflow-y:auto;font-size:12.5px;line-height:1.45}
+ #qModal .qfeed .explain{font-size:12px;line-height:1.45}
+ #qModal .qbtns button{min-height:42px}
+
+ /* 結算掉寶三選一：按鈕自然高、第二行完整 */
+ #endModal #endLeftRewards .cbtn{flex:none;height:auto;min-height:46px;
+  white-space:normal;overflow:visible;line-height:1.35;padding:6px 8px}
+ #endModal #endLeftRewards>.rewardsect.gearsect{overflow:hidden;gap:5px}
+ #endModal .endleft .reportcard{padding:5px 7px}
+ #endModal .endleft .endstars{font-size:19px}
+
+ /* 錯題本：篩選3x2等寬、題目換行、不用大空白撐高 */
+ #wrongFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:5px 0}
+ #wrongFilters .fbtn{min-width:0;min-height:36px;font-size:12.5px;padding:4px 2px;
+  white-space:nowrap;word-break:keep-all}
+ #wrongBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;
+  justify-content:flex-start;overflow:hidden}
+ #wrongBody .wrongcard{flex:none;min-height:0}
+ #wrongBody .wrongcard.open{flex:1;min-height:0}
+ #wrongBody .wq1{white-space:normal;overflow:visible;text-overflow:clip;
+  line-height:1.4;overflow-wrap:anywhere}
+ #wrongBody .emptybox{flex:none;padding:22px 14px}
+
+ /* 圖鑑：2欄x2列、立繪不壓扁、夥伴效果完整 */
+ #dexBody .dexgrid{grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+ #dexBody .dexcard{min-height:0;height:100%;padding:5px 6px;overflow:hidden;
+  display:flex;flex-direction:column}
+ #dexBody .dexcard .dportrait{flex:1;min-height:64px;height:auto!important;overflow:hidden}
+ #dexBody .dexcard .dportrait img{width:100%;height:100%;object-fit:contain;object-position:center}
+ #dexBody .dexcard .bosssprite{width:100%;height:100%;background-size:contain;
+  background-position:center;background-repeat:no-repeat}
+ #dexBody .dexcard .dname{flex:none;font-size:12.5px;line-height:1.3;margin-top:3px;
+  white-space:normal;overflow:visible}
+ #dexBody .dexcard .chip{font-size:10px;padding:1px 5px;line-height:1.35;white-space:normal}
+ #dexBody .dexcard .ddesc,#dexBody .dexcard .dlist{flex:none;font-size:10.5px;line-height:1.35;
+  white-space:normal;overflow:visible;overflow-wrap:anywhere}
+ #dexBody .dexcard .wearbtn{min-height:30px;font-size:11.5px;padding:3px 9px;white-space:nowrap}
+
+ /* 地圖子地圖：標題氣泡靠右不壓返回鈕、不換行 */
+ .mapback{left:8px;top:8px;font-size:13px;padding:6px 10px;white-space:nowrap;z-index:3}
+ .mapregiontitle{left:auto;right:8px;top:8px;transform:none;max-width:46vw;
+  font-size:17px;line-height:1.3;padding:5px 14px;white-space:nowrap;overflow:hidden}
+ #mapBody .node .nm{max-width:22vw;font-size:11px;line-height:1.25;white-space:normal}
+ .mapnode{padding:5px 7px;max-width:26vw}
+
+ /* 背包篩選4x2等寬，分解鈕不換行不變高 */
+ .gearfilterrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:6px}
+ .gearfilter{min-width:0;min-height:36px;font-size:11.5px;padding:4px 1px;
+  white-space:nowrap;word-break:keep-all;letter-spacing:-.4px;line-height:1.25}
+ .gearfilter .gearic{width:15px;height:15px;vertical-align:-3px}
+ #gearFuseBtn,#gearCleanBtn{min-height:36px;font-size:11.5px;padding:4px 1px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
