@@ -3984,6 +3984,153 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
   background-size:700% 100%!important;background-repeat:no-repeat!important;
   background-position:0 50%!important}
 }
+
+/* v260 手機直立最終層（393x793）：壓過 v247-v259，逐項高度預算，桌機不動 */
+@media(max-width:640px){
+ /* 1 編隊卡：頭像26+名字14+科目職業11+上場鈕22+gap/ padding <=92列高，科目行不被鈕壓 */
+ #teamList .herorow{display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+  padding:3px 1px!important;gap:1px!important;box-sizing:border-box!important}
+ #teamList .herorow .face{width:26px!important;height:26px!important;flex:none!important}
+ #teamList .herorow .hn{flex:none!important;width:100%!important;min-height:0!important;
+  font-size:11px!important;line-height:1.25!important;letter-spacing:-.5px!important;
+  text-align:center!important;white-space:nowrap!important;overflow:visible!important}
+ #teamList .herorow .hn small{display:block!important;font-size:9px!important;
+  line-height:1.25!important;letter-spacing:-.3px!important;white-space:nowrap!important;
+  overflow:visible!important}
+ #teamList .herorow .act{flex:none!important;width:100%!important;min-height:22px!important;
+  margin-top:auto!important;font-size:10px!important;line-height:1.2!important;
+  padding:2px 0!important;white-space:nowrap!important;overflow:visible!important}
+ /* 戰鬥底欄名牌：名字+Lv完整，副標手機戰鬥隱藏省高 */
+ body.in-battle .rcard{overflow:hidden!important;padding:5px 1px 6px!important;min-width:0!important}
+ body.in-battle .rcard .face{width:36px!important;height:36px!important}
+ body.in-battle .rcard .nm{font-size:10.5px!important;letter-spacing:-.5px!important;
+  line-height:1.25!important;white-space:nowrap!important;overflow:visible!important;
+  text-overflow:clip!important;text-align:center!important}
+ body.in-battle .rcard .sub{display:none!important}
+ body[data-view="prep"] .rcard .nm{font-size:10.5px!important;letter-spacing:-.5px!important;
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+
+ /* 2 詳情必殺卡：2欄x3列均分，說明9.5px兩行完整不底切 */
+ #teamColMain>.sect:has(#skillList),#teamColMain>.sect:has(#passiveList){
+  flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+ #skillList,#passiveList{display:grid!important;flex:1 1 0!important;min-height:0!important;
+  height:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:5px!important;
+  align-content:stretch!important;overflow:hidden!important}
+ #teamColMain .skillbtn,#teamColMain .passivebtn{height:100%!important;min-height:0!important;
+  overflow:hidden!important;padding:4px 6px!important;box-sizing:border-box!important;
+  align-items:center!important}
+ #teamColMain .skillbtn .ic,#teamColMain .passivebtn .ic{
+  width:26px!important;height:26px!important;font-size:15px!important;flex:none!important}
+ #teamColMain .skillbtn b,#teamColMain .passivebtn b{font-size:11.5px!important;
+  line-height:1.28!important;white-space:normal!important;overflow:visible!important}
+ #teamColMain .skillbtn small,#teamColMain .passivebtn small{display:block!important;
+  font-size:9.5px!important;line-height:1.28!important;white-space:normal!important;
+  overflow:visible!important;overflow-wrap:anywhere!important}
+
+ /* 3 家長報告：舊雙頁籤手機隱藏（與子頁籤狀態打架），子頁籤/篩選列等寬不超框 */
+ #reportModal .qbox>.teamtabs{display:none!important}
+ #reportModal .filterrow{display:grid!important;width:100%!important;box-sizing:border-box!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+ #reportModal .filterrow .fbtn{min-width:0!important;width:100%!important;
+  font-size:11px!important;letter-spacing:-.3px!important;padding:3px 1px!important;
+  white-space:nowrap!important;overflow:visible!important;box-sizing:border-box!important}
+ #reportBody .repsubtabs{display:grid!important;width:100%!important;box-sizing:border-box!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+ #reportBody .repsubtabs button{min-width:0!important;width:100%!important;
+  font-size:12px!important;letter-spacing:-.3px!important;padding:4px 1px!important;
+  white-space:nowrap!important;overflow:visible!important;box-sizing:border-box!important}
+ /* 總覽 repgrid 均分剩餘高，學習段位卡文字換行不右切 */
+ #reportBody[data-rsub="0"]>.repgrid{display:grid!important;flex:1 1 0!important;
+  min-height:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important}
+ #reportBody .repgrid>div{min-width:0!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  padding:3px 4px!important;box-sizing:border-box!important}
+ #reportBody .repgrid div b{font-size:12.5px!important;line-height:1.3!important;
+  white-space:normal!important;overflow-wrap:anywhere!important}
+ #reportBody .repgrid div span{font-size:9.5px!important;line-height:1.35!important;
+  white-space:normal!important;overflow-wrap:anywhere!important}
+
+ /* 4 祝福/相剋：手機面板只留祝福+提示+相剋三區均分，其餘區不擠高 */
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.sect{
+  display:none!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.sect:has(#relicRow),
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.sect:has(#tipList),
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.sect:has(#counterBox){
+  display:flex!important;flex-direction:column!important;min-height:0!important;
+  overflow:hidden!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.sect:has(#relicRow){
+  flex:1.15 1 0!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.sect:has(#tipList){
+  flex:1 1 0!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.sect:has(#counterBox){
+  flex:.85 1 0!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .herohead,
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .expwrap,
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .statgrid,
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .masteryline,
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #guideCard{
+  display:none!important}
+ #prepPanel .prepsect{flex:1 1 0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #prepPanel .prepsect summary{flex:none!important}
+ #prepPanel #relicRow{flex:1 1 0!important;min-height:0!important;height:auto!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important}
+ #prepPanel #relicRow .cbtn{height:100%!important;min-height:0!important;
+  overflow:hidden!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+  font-size:13px!important;line-height:1.35!important;padding:5px 2px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important}
+ #prepPanel #relicRow .cbtn small{display:block!important;font-size:10.5px!important;
+  line-height:1.32!important;white-space:normal!important;overflow:visible!important}
+ #prepPanel #relicNote{flex:none!important;font-size:11.5px!important;line-height:1.35!important}
+ #prepPanel #tipList{flex:1 1 0!important;min-height:0!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;
+  font-size:12px!important;line-height:1.45!important;padding:6px 9px!important}
+ #prepPanel .counter{flex:1 1 0!important;min-height:0!important;overflow:hidden!important;
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:center!important;align-content:center!important;gap:5px!important;
+  font-size:12.5px!important;line-height:1.6!important;padding:6px!important}
+ #prepPanel .counter small{flex:1 1 100%!important;line-height:1.4!important}
+
+ /* 5 戰鬥底說明條換行不右切不貼底；toast限高限寬不遮名牌超框 */
+ #weatherHud{left:6px!important;right:6px!important;bottom:6px!important;
+  max-width:none!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;font-size:11px!important;line-height:1.35!important;
+  padding:4px 10px!important;border-radius:14px!important;box-sizing:border-box!important}
+ #toast{left:50%!important;max-width:88vw!important;max-height:64px!important;
+  overflow:hidden!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  font-size:12px!important;line-height:1.35!important;padding:6px 12px!important;
+  bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  box-sizing:border-box!important}
+
+ /* 6 結算掉寶：內容區讓高給底部鈕列，本週/素材行完整，統計標籤不破碎 */
+ #endModal .endbox{display:flex!important;flex-direction:column!important;
+  height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+  box-sizing:border-box!important;padding-bottom:8px!important}
+ #endModal .endcols{flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+ #endModal .endleft,#endModal .endright{min-height:0!important;overflow:hidden!important}
+ #endModal #endLeftRewards{flex:1 1 0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;gap:4px!important;overflow:hidden!important}
+ #endModal #endLeftRewards>.rewardsect{flex:none!important;margin:0!important}
+ #endModal #endLeftRewards>.rewardsect.gearsect{flex:1 1 0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #endModal #endLeftRewards .rewardnote{flex:none!important;white-space:normal!important;
+  overflow:visible!important;font-size:11.5px!important;line-height:1.35!important}
+ #endModal #endLeftRewards .geardrop{flex:none!important}
+ #endModal .endleft .reportstats{display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+ #endModal .endleft .reportstats>div{min-width:0!important;padding:3px 2px!important}
+ #endModal .endleft .reportstats b{font-size:13px!important;line-height:1.25!important;
+  white-space:nowrap!important}
+ #endModal .endleft .reportstats span{font-size:10px!important;line-height:1.3!important;
+  white-space:nowrap!important;word-break:keep-all!important}
+ #endModal .endbox .qbtns{flex:none!important;position:static!important;margin-top:6px!important}
+}
 </style>
 </head>
 <body>
@@ -7324,8 +7471,10 @@ function renderGear(){
       +(gearBagPage>=bagPages-1?" disabled":"")+'>下一頁 ▶</button></div>':"")
     :'<div class="gearempty">'+(gearFilter==="up"
       ?"目前沒有可直接換上、比"+hero.name+"身上更強的裝備（項鍊與其他英雄裝備中的不列入）。打魔王關或合成裝備，就有機會變強！"
-      :"背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！"
-      +"魔王關和第一次通關必掉一件。")+"</div>")
+      :gearFilter==="all"
+      ?"背包是空的。打贏一場戰鬥，就有機會掉裝備和素材！"
+      +"魔王關和第一次通關必掉一件。"
+      :"此分類沒有裝備")+"</div>")
   +"</div>";
  box.setAttribute("data-gtab",gearTab);
  Array.prototype.forEach.call(box.querySelectorAll("[data-gear-tab]"),
@@ -19471,7 +19620,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
  }
  var gb=document.getElementById("gearBody");
  if(gb){new MutationObserver(gearTabs).observe(gb,{childList:true});gearTabs();}
- var repBusy=false;
+ var repBusy=false,repSub="0";
  function repTabs(){
   var body=document.getElementById("reportBody");if(!body||repBusy)return;
   var secs=Array.prototype.filter.call(body.children,function(el){
@@ -19480,7 +19629,8 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   if(body.querySelector(".repsubtabs"))return;
   repBusy=true;
   secs.forEach(function(el,i){el.dataset.rsec=String(i);});
-  body.dataset.rsub="0";
+  if(+repSub>=secs.length)repSub="0";
+  body.dataset.rsub=repSub;
   var labels=secs.map(function(el,i){
    if(el.classList.contains("repgrid"))return "📊 總覽";
    var h=el.querySelector("h3"),t=h?h.textContent:"";
@@ -19491,7 +19641,9 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
    if(t.indexOf("錯題單元")>=0)return "📒 錯題單元";
    return t.replace(/^[^\u4e00-\u9fffA-Za-z]+/,"").slice(0,6)||("第"+(i+1)+"區");});
   var b=bar("repsubtabs",labels.map(function(t,i){return [String(i),t];}),
-   function(v){body.dataset.rsub=v;});
+   function(v){repSub=v;body.dataset.rsub=v;});
+  Array.prototype.forEach.call(b.children,function(x,i){
+   x.classList.toggle("on",String(i)===repSub);});
   body.insertBefore(b,body.firstChild);
   repBusy=false;
  }
