@@ -4311,6 +4311,50 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  /* 4 底部長資訊條（天氣/夥伴）手機隱藏，不再框外半行 */
  #weatherHud{display:none!important}
 }
+
+/* v263 手機答題最長回饋（393x793）：題目兩行+連擊+集滿五星+知識卡3行時
+   解析被必殺鈕遮、經驗行看不到。預算793：彈窗上緣40+高58dvh(460)=下緣500，
+   戰鬥底欄完整露出；答前答後同為58dvh不跳動。
+   內部(答後)：padding12+chant18+標籤18+題文兩行42+正確選項34+按鈕42+gaps~18
+   =184，解說區其餘~276；最長回饋(成功2行+連攜3行+知識卡3行+解析3行+經驗2行
+   ~240)一屏可見，超出時解說區內捲動，經驗行 sticky 釘底固定可見不被必殺鈕遮。 */
+@media(max-width:640px){
+ #qModal.open{place-items:start center!important;padding:40px 0 0!important;
+  box-sizing:border-box!important}
+ #qModal .qbox,#qModal.answered .qbox{height:58dvh!important;
+  max-height:58dvh!important;width:94vw!important;padding:7px 10px!important;
+  box-sizing:border-box!important;overflow:hidden!important}
+ #qModal .qgrid{display:flex!important;flex-direction:column!important;
+  height:100%!important;min-height:0!important;gap:3px!important}
+ #qModal .chant{flex:none!important}
+ #qModal .qgrid>div:last-child{flex:1 1 0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #qModal .qtag{flex:none!important}
+ #qModal .qscene{flex:none!important}
+ #qModal.answered .qscene{display:none!important}
+ #qModal .qtext{flex:none!important;font-size:15.5px!important;
+  line-height:1.35!important;margin:3px 0 5px!important}
+ #qModal .opts{flex:none!important}
+ #qModal .opt{min-height:44px!important}
+ #qModal.answered .opt{min-height:34px!important;padding:5px 8px!important}
+ /* 解說區：吃全部剩餘高、區內捲動（隱藏捲軸），不被按鈕列覆蓋 */
+ #qModal .qfeed{flex:1 1 0!important;min-height:0!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+  scrollbar-width:none!important;font-size:12px!important;line-height:1.4!important;
+  margin-top:4px!important;padding:0 2px 4px!important;box-sizing:border-box!important}
+ #qModal .qfeed::-webkit-scrollbar{display:none!important}
+ #qModal .qfeed .explain{font-size:11.5px!important;line-height:1.4!important;
+  padding:4px 7px!important;margin-top:3px!important}
+ /* 經驗行（答後 qfeed 最後一個 .explain）sticky 釘在解說區底部：
+    回饋再長也固定可見，捲動時解析從其下方通過，不被必殺鈕遮 */
+ #qModal.answered .qfeed .explain:last-child{position:sticky!important;
+  bottom:0!important;z-index:2!important;background:#fff3cf!important;
+  border:2px solid var(--line)!important;border-radius:10px!important;
+  box-shadow:0 -6px 10px rgba(58,40,28,.18)!important;margin-top:4px!important}
+ #qModal .qbtns{flex:none!important;position:static!important;
+  margin-top:5px!important;padding:0!important}
+ #qModal .qbtns button{min-height:42px!important}
+}
 </style>
 </head>
 <body>
