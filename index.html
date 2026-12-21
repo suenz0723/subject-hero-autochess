@@ -4246,6 +4246,71 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
   margin-top:6px!important;padding:0!important}
  #qModal .qbtns button{min-height:44px!important}
 }
+
+/* v262 手機直立最終層（393x793）：祝福相剋/答題長回饋/結算戰報/底條/名牌，桌機不動 */
+@media(max-width:640px){
+ /* 1 祝福頁：標題列間距收緊、頂部資訊壓縮，展開區高度預算完整不截斷 */
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel{gap:3px!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .prepquick button{
+  min-height:38px!important;font-size:13.5px!important;padding:4px 2px!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .lvinfo{
+  padding:5px 9px!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .lvinfo b{
+  font-size:15px!important;line-height:1.3!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .lvinfo .meta,
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel .lvinfo .bossnote{
+  font-size:11.5px!important;line-height:1.35!important;margin-top:1px!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #bondHint,
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel #teamPower{
+  font-size:11.5px!important;line-height:1.35!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel>.cbtn{
+  min-height:36px!important;font-size:12.5px!important;padding:4px 6px!important}
+ #prepPanel>.sect{padding:4px 8px!important;margin:0!important}
+ #prepPanel .prepsect summary{font-size:14px!important;line-height:1.25!important;
+  padding:1px 0!important;margin:0!important}
+ #prepPanel #tipList{font-size:12.5px!important;line-height:1.45!important;
+  padding:5px 8px!important;gap:2px!important}
+ #prepPanel .counter{font-size:12.5px!important;line-height:1.5!important;
+  gap:4px!important;padding:6px 4px!important;align-content:center!important;
+  overflow:visible!important}
+ #prepPanel .counter .c{padding:0 7px!important;line-height:1.55!important;
+  white-space:nowrap!important}
+ #prepPanel .counter small{font-size:11.5px!important;line-height:1.35!important;
+  margin-top:2px!important}
+ #prepPanel #relicRow .cbtn{font-size:12.5px!important;padding:4px 2px!important}
+ #prepPanel #relicNote{font-size:11px!important;line-height:1.3!important;margin-top:2px!important}
+
+ /* 2 答題長回饋：解說區捲動吃剩餘高、縮字，經驗行完整不被必殺鈕壓 */
+ #qModal .opt{min-height:42px!important}
+ #qModal.answered .opt{min-height:36px!important}
+ #qModal .qfeed{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
+  font-size:12px!important;line-height:1.4!important;margin-top:4px!important;
+  padding:0 2px 10px!important;box-sizing:border-box!important}
+ #qModal .qfeed .explain{font-size:11.5px!important;line-height:1.4!important;
+  padding:4px 7px!important;margin-top:3px!important}
+ #qModal .qbtns{flex:none!important;margin-top:4px!important}
+ #qModal .qbtns button{min-height:42px!important}
+
+ /* 3 結算戰報：統計格3欄x2列標籤換行不壓鄰格、MVP兩行完整 */
+ #endModal .endleft .reportstats{grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:3px!important;margin-top:3px!important}
+ #endModal .endleft .reportstats>div{min-width:0!important;padding:2px 1px!important;
+  overflow:hidden!important;box-sizing:border-box!important}
+ #endModal .endleft .reportstats b{font-size:12.5px!important;line-height:1.2!important;
+  white-space:nowrap!important}
+ #endModal .endleft .reportstats span{display:block!important;font-size:9.5px!important;
+  line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  word-break:keep-all!important}
+ #endModal .endleft .reportmvp{font-size:11px!important;line-height:1.35!important;
+  padding:3px 6px!important;margin-top:3px!important;white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+ #endModal #endLeftRewards .endstars{font-size:15px!important}
+ #endModal .endleft .reportbtns .claimbtn{min-height:22px!important;font-size:11px!important}
+
+ /* 4 底部長資訊條（天氣/夥伴）手機隱藏，不再框外半行 */
+ #weatherHud{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -12785,7 +12850,7 @@ function drawNamePlates(sorted){
  function overlapArea(x,y,w,h){
   var area=0;
   for(var i=0;i<placed.length;i++){
-   var pad=window.innerWidth<=640?12:2;
+   var pad=window.innerWidth<=640?16:2;
    var ox=(placed[i].w+w)/2+pad-Math.abs(placed[i].x-x);
    var oy=(placed[i].h+h)/2+pad-Math.abs(placed[i].y-y);
    if(ox>0&&oy>0)area+=ox*oy*(placed[i].wt||3);
@@ -12808,17 +12873,17 @@ function drawNamePlates(sorted){
    :u.mirrorHero?"🪞 "+u.name+" Lv."+heroLevel(u.mirrorHero.id)
    :(u.boss?"👑 "+u.name:(u.elite?"⭐ ":"")+u.name);
   var mobPlate=window.innerWidth<=640;
-  ctx.font="900 "+(mobPlate?19:15)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  var w=ctx.measureText(nm).width+(mobPlate?20:16),h=mobPlate?26:21,baseY=py+40;
+  ctx.font="900 "+(mobPlate?16.5:15)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  var w=ctx.measureText(nm).width+(mobPlate?16:16),h=mobPlate?23:21,baseY=py+40;
   /* 只往下錯開或左右挪，永不往上壓血條/身體；手機群聚時列距/欄距加大避重疊 */
   var best=null,bestScore=Infinity;
   (mobPlate?[0,1,2,3,4,5]:[0,1,2,3]).forEach(function(row){
-   (mobPlate?[0,0.65,-0.65,1.05,-1.05,1.45,-1.45]
+   (mobPlate?[0,0.75,-0.75,1.2,-1.2,1.65,-1.65]
     :[0,0.4,-0.4,0.55,-0.55,0.8,-0.8]).forEach(function(col){
-    var dx=col*w,dy=row*(h+(mobPlate?9:2));
+    var dx=col*w,dy=row*(h+(mobPlate?12:2));
     var cx=Math.max(visL+w/2+4,Math.min(visR-w/2-4,px+dx));
     var cy=Math.max(visT+h/2+4,Math.min(visB-h/2-4,baseY+dy));
-    var cost=Math.abs(dy)*(mobPlate?0.9:1.7)+Math.abs(dx)*(mobPlate?0.55:1);
+    var cost=Math.abs(dy)*(mobPlate?0.55:1.7)+Math.abs(dx)*(mobPlate?0.35:1);
     if(u._plateDx===dx&&u._plateDy===dy)cost-=22; /* 遲滯：維持上一幀位置，避免閃爍換位 */
     var score=overlapArea(cx,cy,w,h)+cost;
     if(score<bestScore){bestScore=score;best={x:cx,y:cy,dx:dx,dy:dy};}
