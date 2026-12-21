@@ -4131,6 +4131,121 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
   white-space:nowrap!important;word-break:keep-all!important}
  #endModal .endbox .qbtns{flex:none!important;position:static!important;margin-top:6px!important}
 }
+
+/* v261 手機直立最終層（393x793）：祝福展開/結算掉寶/答題/名牌，桌機不動 */
+@media(max-width:640px){
+ /* 1 佈陣祝福面板：手風琴一次一區，展開區吃全部剩餘高、收合區只留標題列。
+    預算793：頂欄48+頁籤42+快捷/關卡/戰力/一鍵~215+收合標題2x40，展開區~390 */
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle) #prepPanel{
+  gap:5px!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle)
+  #prepPanel>.sect:has(>details[open]){
+  flex:1 1 0!important;min-height:0!important}
+ body[data-view="prep"][data-preptab="panel"]:not(.in-battle)
+  #prepPanel>.sect:has(>details:not([open])){
+  flex:0 0 auto!important;min-height:0!important}
+ #prepPanel>.sect{padding:6px 9px!important}
+ #prepPanel>.sect>.prepsect{height:100%!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #prepPanel .prepsect summary{flex:none!important;font-size:15px!important;
+  line-height:1.35!important;padding:3px 0!important;white-space:nowrap!important;
+  overflow:visible!important}
+ #prepPanel #relicRow,#prepPanel #tipList,#prepPanel .counter{
+  flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+ #prepPanel #tipList{font-size:13px!important;line-height:1.55!important;
+  padding:7px 9px!important;justify-content:space-evenly!important}
+ #prepPanel #tipList div{margin:0!important}
+ #prepPanel .counter{font-size:13.5px!important;line-height:1.7!important;
+  gap:6px!important;padding:8px 6px!important;align-content:center!important}
+ #prepPanel .counter .c{white-space:nowrap!important}
+ #prepPanel .counter small{flex:1 1 100%!important;text-align:center!important;
+  font-size:12px!important;line-height:1.45!important}
+
+ /* 2 結算掉寶頁：戰報再縮、三選一均分、本週/素材固定可見。
+    預算793：padding14+頭像38+標題26+頁籤40+戰報~150+星星~62+
+    掉寶區其餘~330（標題20+三選一均分+本週24+素材24）+底部鈕92 */
+ #endModal .endbox{padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))!important}
+ #endModal #endHeroes{padding-top:8px!important;margin:0!important}
+ #endModal #endHeroes .eface{width:26px!important;height:26px!important}
+ #endModal .endbox .big{font-size:21px!important;line-height:1.15!important}
+ #endModal:not(.examend) .mobiletabs{margin-top:4px!important;gap:6px!important}
+ #endModal:not(.examend) .mobiletabs button{min-height:38px!important;
+  font-size:14.5px!important;padding:5px 2px!important;white-space:nowrap!important}
+ #endModal:not(.examend) .endcols{margin-top:4px!important}
+ #endModal .endleft .reportcard{padding:4px 7px!important;margin-bottom:4px!important}
+ #endModal .endleft .rctitle{font-size:13px!important;line-height:1.3!important}
+ #endModal .endleft .rcdate{display:none!important}
+ #endModal .endleft .rcmode{font-size:11.5px!important;line-height:1.3!important;
+  margin-top:0!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important}
+ #endModal .endleft .reportstats{grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:3px!important;margin-top:3px!important}
+ #endModal .endleft .reportstats>div{padding:2px 0!important}
+ #endModal .endleft .reportstats b{font-size:12px!important;line-height:1.2!important}
+ #endModal .endleft .reportstats span{font-size:9px!important;line-height:1.25!important}
+ #endModal .endleft .reportmvp{font-size:11px!important;line-height:1.32!important;
+  padding:2px 6px!important;margin-top:3px!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important}
+ #endModal .endleft .reportbtns{margin-top:3px!important;gap:5px!important}
+ #endModal .endleft .reportbtns .claimbtn{min-height:24px!important;
+  font-size:11.5px!important;padding:2px 4px!important;white-space:nowrap!important}
+ #endModal #endLeftRewards{gap:4px!important}
+ #endModal #endLeftRewards>.rewardsect{padding:4px 7px!important}
+ #endModal #endLeftRewards .endstars{font-size:17px!important;line-height:1.05!important}
+ #endModal #endLeftRewards>.rewardsect>div{font-size:11.5px!important;
+  line-height:1.3!important}
+ #endModal #endLeftRewards>.rewardsect.gearsect{gap:3px!important;
+  padding:5px 7px!important}
+ #endModal #endLeftRewards>.rewardsect.gearsect>h3{flex:none!important;
+  font-size:13.5px!important;line-height:1.3!important;margin:0!important}
+ /* 三選一按鈕均分剩餘高（inline style 用 !important 壓），第二行完整 */
+ #endModal #endLeftRewards>.rewardsect.gearsect>.cbtn{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:4px 8px!important;font-size:12.5px!important;
+  line-height:1.32!important;display:flex!important;align-items:center!important;
+  flex-wrap:wrap!important;overflow:hidden!important;box-sizing:border-box!important}
+ #endModal #endLeftRewards>.rewardsect.gearsect>.rewardnote{
+  flex:none!important;margin:0!important;padding:3px 7px!important;
+  font-size:11.5px!important;line-height:1.32!important;white-space:normal!important;
+  overflow:visible!important}
+ #endModal #endLeftRewards .geardrop{flex:none!important;margin:0!important;
+  padding:3px 7px!important;font-size:12px!important;line-height:1.32!important}
+ /* 底部鈕：3欄2列，下一關跨2欄不孤字換行 */
+ #endModal .endbox .qbtns{display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
+  margin-top:5px!important;padding:0!important}
+ #endModal .endbox .qbtns button{min-width:0!important;min-height:42px!important;
+  font-size:13px!important;line-height:1.28!important;padding:4px 2px!important;
+  white-space:normal!important;word-break:keep-all!important;overflow:visible!important}
+ #endModal .endbox .qbtns #nextBtn{grid-column:span 2!important;
+  white-space:nowrap!important;font-size:13.5px!important}
+
+ /* 3 答題卡：上移+縮高不壓天氣說明條，解說捲動完整、經驗行不被必殺鈕切。
+    彈窗 52dvh=412，上緣54，下緣466，天氣條(~545起)完整露出 */
+ #qModal.open{place-items:start center!important;
+  padding:54px 0 0!important;box-sizing:border-box!important}
+ #qModal .qbox,#qModal.answered .qbox{height:52dvh!important;
+  max-height:52dvh!important;width:94vw!important;padding:7px 10px!important;
+  box-sizing:border-box!important;overflow:hidden!important}
+ #qModal .qgrid{display:flex!important;flex-direction:column!important;
+  height:100%!important;min-height:0!important;gap:3px!important}
+ #qModal .chant{flex:none!important}
+ #qModal .qgrid>div:last-child{flex:1 1 0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #qModal .opts{flex:none!important}
+ #qModal .opt{min-height:46px!important}
+ #qModal.answered .opt{min-height:38px!important}
+ #qModal .qfeed{flex:1 1 0!important;min-height:0!important;
+  overflow-y:auto!important;scrollbar-width:none!important;
+  padding-bottom:6px!important;margin-top:5px!important;
+  font-size:12.5px!important;line-height:1.45!important}
+ #qModal .qfeed::-webkit-scrollbar{display:none!important}
+ #qModal .qfeed .explain{font-size:12px!important;line-height:1.45!important;
+  padding:5px 8px!important;margin-top:4px!important}
+ #qModal .qbtns{flex:none!important;position:static!important;
+  margin-top:6px!important;padding:0!important}
+ #qModal .qbtns button{min-height:44px!important}
+}
 </style>
 </head>
 <body>
@@ -12670,8 +12785,9 @@ function drawNamePlates(sorted){
  function overlapArea(x,y,w,h){
   var area=0;
   for(var i=0;i<placed.length;i++){
-   var ox=(placed[i].w+w)/2+2-Math.abs(placed[i].x-x);
-   var oy=(placed[i].h+h)/2+2-Math.abs(placed[i].y-y);
+   var pad=window.innerWidth<=640?12:2;
+   var ox=(placed[i].w+w)/2+pad-Math.abs(placed[i].x-x);
+   var oy=(placed[i].h+h)/2+pad-Math.abs(placed[i].y-y);
    if(ox>0&&oy>0)area+=ox*oy*(placed[i].wt||3);
   }
   return area;
@@ -12691,16 +12807,18 @@ function drawNamePlates(sorted){
    :u.side==="hero"?u.hero.name+" Lv."+heroLevel(u.hero.id)
    :u.mirrorHero?"🪞 "+u.name+" Lv."+heroLevel(u.mirrorHero.id)
    :(u.boss?"👑 "+u.name:(u.elite?"⭐ ":"")+u.name);
-  ctx.font="900 15px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  var w=ctx.measureText(nm).width+16,h=21,baseY=py+40;
-  /* 只往下錯開（最多三列）或左右小挪，永不往上壓血條/身體，也不會跑到別人腳下認錯人 */
+  var mobPlate=window.innerWidth<=640;
+  ctx.font="900 "+(mobPlate?19:15)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  var w=ctx.measureText(nm).width+(mobPlate?20:16),h=mobPlate?26:21,baseY=py+40;
+  /* 只往下錯開或左右挪，永不往上壓血條/身體；手機群聚時列距/欄距加大避重疊 */
   var best=null,bestScore=Infinity;
-  [0,1,2,3].forEach(function(row){
-   [0,0.4,-0.4,0.55,-0.55,0.8,-0.8].forEach(function(col){
-    var dx=col*w,dy=row*(h+2);
+  (mobPlate?[0,1,2,3,4,5]:[0,1,2,3]).forEach(function(row){
+   (mobPlate?[0,0.65,-0.65,1.05,-1.05,1.45,-1.45]
+    :[0,0.4,-0.4,0.55,-0.55,0.8,-0.8]).forEach(function(col){
+    var dx=col*w,dy=row*(h+(mobPlate?9:2));
     var cx=Math.max(visL+w/2+4,Math.min(visR-w/2-4,px+dx));
     var cy=Math.max(visT+h/2+4,Math.min(visB-h/2-4,baseY+dy));
-    var cost=Math.abs(dy)*1.7+Math.abs(dx);
+    var cost=Math.abs(dy)*(mobPlate?0.9:1.7)+Math.abs(dx)*(mobPlate?0.55:1);
     if(u._plateDx===dx&&u._plateDy===dy)cost-=22; /* 遲滯：維持上一幀位置，避免閃爍換位 */
     var score=overlapArea(cx,cy,w,h)+cost;
     if(score<bestScore){bestScore=score;best={x:cx,y:cy,dx:dx,dy:dy};}
