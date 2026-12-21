@@ -3804,6 +3804,186 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
   object-fit:contain}
  .gatecard{margin-top:0}
 }
+
+/* v259 手機直立最終層（393x793）：壓過 v247-v258 互相打架的覆寫，逐項高度預算，桌機不動 */
+@media(max-width:640px){
+ /* 1 編隊：名單5欄x3列均分（列高約92px），Lv.10完整；詳情必殺卡不溢出
+    預算793：頂欄48+頁頭44+名單區(標題22+格276)+羈絆區其餘 */
+ #teamList{grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-rows:repeat(3,minmax(0,1fr))!important;flex:1;min-height:0}
+ .herorow{width:100%;min-width:0!important;height:100%;overflow:hidden!important;
+  padding:3px 0!important;gap:1px;box-sizing:border-box}
+ .herorow .face{width:28px;height:28px;flex:none}
+ .herorow .hn{font-size:10.5px!important;letter-spacing:-.6px;line-height:1.25;
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  max-width:100%}
+ .herorow .hn small{font-size:9px!important;letter-spacing:-.3px;white-space:nowrap!important}
+ .herorow .act{width:100%;min-height:24px;font-size:10px!important;letter-spacing:-.5px;
+  padding:2px 0!important;white-space:nowrap!important;overflow:visible!important}
+ /* 詳情：必殺/被動2欄x3列均分剩餘高度，卡內文字wrap不溢出卡外 */
+ #teamColMain>.sect:has(#skillList),#teamColMain>.sect:has(#passiveList){
+  flex:1;min-height:0;overflow:hidden!important}
+ #skillList,#passiveList{flex:1;min-height:0;height:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(3,minmax(0,1fr))!important;align-content:stretch}
+ #teamColMain .skillbtn,#teamColMain .passivebtn{height:100%!important;min-height:0!important;
+  overflow:hidden!important;flex-wrap:nowrap!important;align-items:center;
+  padding:5px 6px!important;box-sizing:border-box}
+ #teamColMain .skillbtn .ic,#teamColMain .passivebtn .ic{
+  width:30px;height:30px;font-size:17px;flex:none}
+ #teamColMain .skillbtn>span:nth-child(2),#teamColMain .passivebtn>span:nth-child(2){
+  flex:1 1 auto;min-width:0!important;overflow:hidden}
+ #teamColMain .skillbtn b,#teamColMain .passivebtn b{font-size:12px!important;
+  line-height:1.3;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:anywhere}
+ #teamColMain .skillbtn small,#teamColMain .passivebtn small{font-size:10px!important;
+  line-height:1.32;white-space:normal!important;overflow:visible!important;
+  overflow-wrap:anywhere}
+ #teamColMain .skillbtn .locktag{flex:none;font-size:9.5px;padding:1px 5px;margin-left:2px}
+
+ /* 2 裝備子頁籤：預算793=頂欄48+頁頭44+素材~58+主頁籤36+英雄區其餘~590
+    英雄區=標題18+英雄格3x31+數值~62+子頁籤38+槽位均分剩餘(~340，2槽各~167) */
+ #pageGear .pagebody{height:100%;min-height:0;overflow:hidden!important}
+ #pageGear .gearsect-hero{flex:1 1 auto;min-height:0!important;height:auto;
+  display:flex;flex-direction:column;overflow:hidden!important}
+ #pageGear .gearheroes{flex:none;grid-template-rows:repeat(3,31px)}
+ #pageGear .gearhero{height:31px;overflow:hidden;white-space:nowrap!important;
+  font-size:11px!important;letter-spacing:-.4px;padding:2px 0!important}
+ #pageGear .gearhero small{font-size:9px!important}
+ #pageGear .gearherostats{flex:none;font-size:10.5px!important;line-height:1.32;
+  padding:3px 7px}
+ #gearBestBtn{min-height:30px!important;margin-top:3px}
+ #pageGear .gearslottabs{flex:none;margin:2px 0}
+ #pageGear .gearslottabs button{min-height:36px!important}
+ #pageGear .gearslots{flex:1 1 auto;min-height:0!important;height:auto;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-auto-rows:minmax(0,1fr);align-content:stretch;overflow:hidden!important}
+ #pageGear .gearslot{height:100%!important;min-height:0!important;
+  overflow:hidden!important;display:flex;flex-direction:column;box-sizing:border-box}
+ #pageGear .gearslot:last-child{grid-column:auto}
+ #pageGear .gearslot .gearcard{flex:1;min-height:0;overflow:hidden!important;
+  display:flex;flex-direction:column}
+ #pageGear .gearslot .gbtns{margin-top:auto!important;flex:none}
+ #pageGear .gearempty{flex:1;min-height:0!important}
+
+ /* 8 背包篩選：4欄等寬，合成/分解各跨2欄字完整；卡片區均分 */
+ #pageGear .gearsect-bag{flex:1 1 auto;min-height:0!important;
+  display:flex;flex-direction:column;overflow:hidden!important}
+ #pageGear .gearfilterrow{flex:none;display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px;width:100%}
+ #pageGear .gearfilter{min-width:0!important;min-height:36px;font-size:11px!important;
+  letter-spacing:-.4px;padding:4px 1px!important;white-space:nowrap!important;
+  overflow:visible!important;line-height:1.25}
+ #pageGear .gearfilter .gearic{width:14px;height:14px;vertical-align:-3px}
+ #gearFuseBtn,#gearCleanBtn{grid-column:span 2;font-size:12px!important;
+  min-height:36px!important;white-space:nowrap!important;overflow:visible!important}
+ #pageGear .geargrid{flex:1;min-height:0;overflow:hidden!important;
+  align-content:start}
+ #pageGear .gearpager{flex:none}
+
+ /* 3 家長報告：預算793=標題40+篩選32+匯出~64+主頁籤35+子頁籤38+內容其餘~560
+    各科5列/題型6列+note 在內容區內均分，社會/看圖題不被切 */
+ #reportModal .qbox{height:100dvh;max-height:100dvh;display:flex;
+  flex-direction:column;overflow:hidden!important;box-sizing:border-box}
+ #reportBody{flex:1;min-height:0;display:flex;flex-direction:column;
+  overflow:hidden!important}
+ #reportBody .repsubtabs{flex:none;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #reportBody .repsubtabs button{min-height:36px;font-size:13px!important;
+  white-space:nowrap!important;overflow:visible!important;padding:4px 2px}
+ #reportBody>.rewardsect{display:none!important}
+ #reportBody[data-rsub="0"]>[data-rsec="0"],
+ #reportBody[data-rsub="1"]>[data-rsec="1"],
+ #reportBody[data-rsub="2"]>[data-rsec="2"]{display:flex!important}
+ #reportBody .rewardsect{flex:1;min-height:0;overflow:hidden!important;
+  flex-direction:column;padding:6px 8px;box-sizing:border-box}
+ #reportBody .rewardsect h3{flex:none}
+ #reportBody .reprow{flex:1 1 0;min-height:0!important;height:auto;margin-bottom:4px;
+  padding:4px 7px;overflow:hidden!important;align-content:center;
+  grid-template-columns:88px minmax(0,1fr) 44px!important}
+ #reportBody .reprow>span{min-width:0}
+ #reportBody .reprow b{font-size:12.5px;line-height:1.3;white-space:nowrap!important;
+  word-break:keep-all}
+ #reportBody .reprow small{font-size:9.5px!important;line-height:1.32;
+  white-space:nowrap!important;word-break:keep-all;overflow:visible!important}
+ #reportBody .rewardnote{flex:none;font-size:10.5px;line-height:1.4}
+ #reportBody .reprow:has(.unitpracticebtn){
+  grid-template-columns:minmax(0,1fr) auto!important;min-height:0!important}
+ #reportBody .reprow:has(.unitpracticebtn) b{white-space:normal!important}
+ #reportBody .reprow:has(.unitpracticebtn) small{white-space:normal!important}
+ #reportBody[data-rsub="0"]>.repgrid{display:grid!important;flex:none;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ /* 總覽子頁：repgrid 在上、各科區在下均分（rsec0=repgrid 時第二區另行顯示） */
+ #reportBody .repgrid div{padding:3px 2px;overflow:hidden}
+ #reportBody .repgrid div b{font-size:12.5px;white-space:nowrap}
+ #reportBody .repgrid div span{font-size:9px;white-space:nowrap}
+
+ /* 4 祝福：按鈕列均分剩餘高度，下半不裁 */
+ #prepPanel{min-height:0;height:100%;overflow:hidden}
+ #prepPanel>.sect{flex:1;min-height:0;overflow:hidden!important}
+ #prepPanel #relicRow{flex:1;min-height:0;height:auto;
+  grid-template-rows:minmax(0,1fr)!important;align-items:stretch}
+ #prepPanel #relicRow .cbtn{height:100%!important;min-height:0!important;
+  overflow:hidden!important;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;box-sizing:border-box;
+  font-size:14px;line-height:1.4;padding:6px 3px}
+ #prepPanel #relicRow .cbtn small{font-size:11.5px;line-height:1.35}
+
+ /* 5 答題：彈窗56dvh固定（444px），內部預算=
+    立繪40+標籤20+題文~46+選項2x48+解說捲動其餘+按鈕46，提示鈕完整 */
+ #qModal .qbox,#qModal.answered .qbox{height:56dvh!important;max-height:56dvh!important;
+  overflow:hidden!important;box-sizing:border-box}
+ #qModal .qgrid{height:100%;min-height:0}
+ #qModal .qgrid>div:last-child{flex:1;min-height:0;display:flex;
+  flex-direction:column;overflow:hidden}
+ #qModal .opts{flex:none}
+ #qModal .opt{min-height:48px!important}
+ #qModal.answered .opt{min-height:40px!important}
+ #qModal .qfeed{flex:1 1 auto;min-height:0!important;overflow-y:auto!important;
+  scrollbar-width:none;padding-bottom:2px}
+ #qModal .qfeed::-webkit-scrollbar{display:none}
+ #qModal .qbtns{flex:none!important;position:static!important;margin-top:6px;
+  padding:0!important;display:flex!important;gap:7px;background:transparent}
+ #qModal .qbtns button{flex:1 1 0;min-width:0;min-height:46px!important;
+  white-space:nowrap!important;overflow:visible!important}
+
+ /* 6 結算：預算793=頭像列(26+彈跳11+padding)~46+標題28+頁籤44+內容其餘+底部鈕~96
+    掉寶頁戰報縮小讓高，本週/素材行完整；頭像不頂切 */
+ #endModal .endbox{height:100dvh;max-height:100dvh;overflow:hidden!important;
+  padding-top:12px;box-sizing:border-box}
+ #endModal #endHeroes{flex:none;padding-top:12px!important;margin:0 0 2px;
+  overflow:visible}
+ #endModal #endHeroes .eface{width:30px;height:30px}
+ #endModal .endbox .big{flex:none;font-size:24px!important;line-height:1.2}
+ #endModal .endcols{flex:1;min-height:0;overflow:hidden!important}
+ #endModal .endleft,#endModal .endright{flex:1;min-height:0;
+  overflow:hidden!important;display:flex;flex-direction:column}
+ #endModal #endReportCard{flex:none}
+ #endModal .endleft .reportcard{padding:5px 8px;margin-bottom:4px}
+ #endModal .endleft .reportstats{margin-top:3px}
+ #endModal .endleft .reportmvp{margin-top:3px;padding:2px 7px}
+ #endModal .endleft .reportbtns{margin-top:3px}
+ #endModal .endleft .reportbtns .claimbtn{min-height:26px}
+ #endModal #endLeftRewards{flex:1;min-height:0;display:flex;
+  flex-direction:column;gap:4px;overflow:hidden}
+ #endModal #endLeftRewards>.rewardsect{flex:none;margin:0;padding:4px 8px}
+ #endModal #endLeftRewards>.rewardsect.gearsect{flex:1;min-height:0;
+  display:flex;flex-direction:column;overflow:hidden!important}
+ #endModal #endLeftRewards .endstars{font-size:19px;line-height:1.05}
+ #endModal #endLeftRewards .rewardnote{flex:none;font-size:11.5px!important;
+  line-height:1.35;padding:3px 7px;margin-top:3px!important;
+  white-space:normal;overflow:visible}
+ #endModal #endLeftRewards .geardrop{flex:none;padding:3px 7px;margin-top:3px}
+ #endModal #endLeftRewards .cbtn{flex:none;min-height:40px!important}
+ #endModal .endbox .qbtns{flex:none!important;position:static!important}
+
+ /* 7 魔王/小怪圖：精靈圖表2800x300=7幀400x300，單幀4:3顯示不整條重複 */
+ #dexBody .dexcard .dportrait{overflow:hidden}
+ #dexBody .dexcard .bosssprite{width:100%!important;height:auto!important;
+  aspect-ratio:4/3;max-height:100%;margin:auto;
+  background-size:700% 100%!important;background-repeat:no-repeat!important;
+  background-position:0 50%!important}
+}
 </style>
 </head>
 <body>
@@ -19303,8 +19483,13 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   body.dataset.rsub="0";
   var labels=secs.map(function(el,i){
    if(el.classList.contains("repgrid"))return "📊 總覽";
-   var h=el.querySelector("h3");
-   return h?h.textContent.replace(/^[^\u4e00-\u9fffA-Za-z]+/,"").slice(0,7):("第"+(i+1)+"區");});
+   var h=el.querySelector("h3"),t=h?h.textContent:"";
+   if(t.indexOf("各科")>=0)return "📈 各科熟練";
+   if(t.indexOf("弱科")>=0)return "💡 弱科建議";
+   if(t.indexOf("題型")>=0)return "🧩 題型表現";
+   if(t.indexOf("單元弱點")>=0)return "🎯 單元弱點";
+   if(t.indexOf("錯題單元")>=0)return "📒 錯題單元";
+   return t.replace(/^[^\u4e00-\u9fffA-Za-z]+/,"").slice(0,6)||("第"+(i+1)+"區");});
   var b=bar("repsubtabs",labels.map(function(t,i){return [String(i),t];}),
    function(v){body.dataset.rsub=v;});
   body.insertBefore(b,body.firstChild);
