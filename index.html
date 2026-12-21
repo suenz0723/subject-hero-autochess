@@ -3724,6 +3724,86 @@ body.a11y-font2 #qModal .qfeed .explain{font-size:18.5px}
  .gearfilter .gearic{width:15px;height:15px;vertical-align:-3px}
  #gearFuseBtn,#gearCleanBtn{min-height:36px;font-size:11.5px;padding:4px 1px;white-space:nowrap}
 }
+
+/* v258 手機直立（393x793）：擠不下拆子頁籤，不硬壓截斷 */
+@media(max-width:640px){
+ .mobiletabs.subtabs{display:grid;flex:none;gap:6px;margin:4px 0}
+ .mobiletabs.subtabs button{min-height:38px;font-size:14px;padding:6px 2px;white-space:nowrap}
+ /* 1 編隊詳情：必殺/被動子頁籤，卡片2欄自然高文字完整 */
+ #teamColMain .teamsubtabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #teamColMain[data-tsub="skill"]>.sect:has(#passiveList){display:none!important}
+ #teamColMain[data-tsub="passive"]>.sect:has(#skillList){display:none!important}
+ #teamColMain>.sect:has(#skillList),#teamColMain>.sect:has(#passiveList){flex:1;min-height:0}
+ #skillList,#passiveList{grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:auto;align-content:start;overflow:hidden}
+ #teamColMain .skillbtn,#teamColMain .passivebtn{height:auto;min-height:72px;
+  justify-content:flex-start;overflow:visible}
+ #teamColMain .skillbtn .ic,#teamColMain .passivebtn .ic{flex:none}
+ #teamColMain .skillbtn>span,#teamColMain .passivebtn>span{min-width:0}
+ /* 2 裝備槽子頁籤：武器防具/戒指項鍊，槽位自然高 */
+ #pageGear .gearslottabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #gearBody[data-slotab="wa"] .gearslot[data-group="rn"],
+ #gearBody[data-slotab="rn"] .gearslot[data-group="wa"]{display:none!important}
+ #pageGear .gearslots{grid-template-columns:minmax(0,1fr);grid-template-rows:none;
+  grid-auto-rows:auto;align-content:start;gap:6px}
+ .gearslot{height:auto;min-height:96px;overflow:visible}
+ .gearslot .gearcard{flex:none;overflow:visible}
+ .gearempty{min-height:56px}
+ /* 3 家長報告：各區子頁籤，列高自然不壓縮 */
+ #reportBody .repsubtabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #reportBody .repsubtabs button{font-size:12.5px;min-height:36px}
+ #reportBody>.repgrid,#reportBody>.rewardsect{display:none!important}
+ #reportBody[data-rsub="0"]>[data-rsec="0"],
+ #reportBody[data-rsub="1"]>[data-rsec="1"],
+ #reportBody[data-rsub="2"]>[data-rsec="2"]{display:block!important}
+ #reportBody .rewardsect{flex:1;min-height:0;overflow:hidden;padding:7px 9px}
+ #reportBody .reprow{flex:none;height:auto;min-height:52px;margin-bottom:6px;
+  padding:6px 8px;grid-template-columns:62px minmax(0,1fr) 46px;overflow:visible}
+ #reportBody .reprow b{white-space:normal;overflow:visible}
+ #reportBody .reprow>span{min-width:0}
+ #reportBody .reprow:has(.unitpracticebtn){grid-template-columns:minmax(0,1fr) auto;
+  min-height:64px}
+ #reportBody .unitpracticebtn{min-height:38px;padding:5px 10px}
+ #reportBody .repgrid{display:none}
+ #reportBody[data-rsub="0"]>.repgrid{display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ /* 4 佈陣祝福卡自然高副標完整 */
+ #prepPanel #relicRow{grid-auto-rows:auto;align-items:stretch}
+ #prepPanel #relicRow .cbtn{height:auto;min-height:62px;overflow:visible}
+ /* 5 答題答對態：解說區捲動完整、不被按鈕遮 */
+ #qModal .qgrid>div:last-child{min-height:0}
+ #qModal .qfeed{flex:1;min-height:0;overflow-y:auto;padding-bottom:4px}
+ #qModal.answered .opt{min-height:36px}
+ #qModal .qbtns{flex:none;position:relative;z-index:2}
+ /* 6 結算：頭像/標題不重疊，內容區讓高給底部鈕 */
+ #endModal #endHeroes{flex:none;position:static;margin:0 0 2px;padding-top:6px}
+ #endModal .endbox .big{flex:none;font-size:30px;line-height:1.2;margin:2px 0}
+ #endModal #endSub{flex:none}
+ #endModal .endcols{flex:1;min-height:0}
+ #endModal #endLeftRewards>.rewardsect.gearsect{overflow:hidden}
+ #endModal #endLeftRewards .rewardnote{flex:none;white-space:normal;overflow:visible}
+ #endModal .endbox .qbtns{flex:none}
+ /* 7 錯題本題幹寬欄不直排 */
+ #wrongBody .wrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
+  align-items:center;gap:6px;width:100%;text-align:left}
+ #wrongBody .wrow .chip{white-space:nowrap;flex:none}
+ #wrongBody .wq1{min-width:0;white-space:normal;overflow-wrap:anywhere;
+  word-break:normal;line-height:1.4}
+ /* 8 圖鑑卡高均分、圖片完整 */
+ #dexBody .dexgrid{grid-auto-rows:minmax(168px,1fr);align-content:stretch}
+ #dexBody .dexcard{height:100%;min-height:168px}
+ #dexBody .dexcard .dportrait{flex:none;height:104px!important;min-height:104px}
+ #dexBody .dexcard .dportrait img{object-fit:contain}
+ #dexBody .dexcard .bosssprite{background-size:contain;background-position:center}
+ /* 9 背包篩選等寬grid不溢出 */
+ .gearfilterrow{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+ .gearfilter{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ /* 10 封面圖完整不裁、上下填滿 */
+ #coverGate{justify-content:center;gap:14px}
+ #gateCover{width:100%;height:auto;max-height:none;aspect-ratio:1792/816;
+  object-fit:contain}
+ .gatecard{margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -19168,6 +19248,70 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
    if(typeof sfx==="function")sfx("click");});
   bar.appendChild(b);});
  cs.insertBefore(bar,cs.firstChild);
+})();
+</script>
+
+<script>
+/* v258 手機子頁籤：編隊必殺/被動、裝備槽、家長報告各區（桌機CSS隱藏列，dataset不影響桌機） */
+(function(){
+ function bar(cls,pairs,onPick){
+  var b=document.createElement("div");b.className="mobiletabs subtabs "+cls;
+  pairs.forEach(function(pr,i){
+   var btn=document.createElement("button");btn.type="button";btn.textContent=pr[1];
+   if(i===0)btn.className="on";
+   btn.addEventListener("click",function(){
+    Array.prototype.forEach.call(b.children,function(x){x.classList.remove("on");});
+    btn.classList.add("on");onPick(pr[0],i);
+    if(typeof sfx==="function")sfx("click");});
+   b.appendChild(btn);});
+  return b;
+ }
+ var tm=document.getElementById("teamColMain");
+ if(tm&&document.getElementById("skillList")){
+  tm.dataset.tsub="skill";
+  var skillSect=document.getElementById("skillList").closest(".sect");
+  tm.insertBefore(bar("teamsubtabs",[["skill","🔥 必殺技"],["passive","✨ 被動技能"]],
+   function(v){tm.dataset.tsub=v;}),skillSect);
+ }
+ var gearSlotTab="wa",gearBusy=false;
+ function gearTabs(){
+  var box=document.getElementById("gearBody");if(!box||gearBusy)return;
+  var slots=box.querySelector(".gearslots");if(!slots)return;
+  Array.prototype.forEach.call(slots.children,function(el,i){
+   el.dataset.group=i<2?"wa":"rn";});
+  box.dataset.slotab=gearSlotTab;
+  if(box.querySelector(".gearslottabs"))return;
+  gearBusy=true;
+  var b=bar("gearslottabs",[["wa","⚔ 武器・防具"],["rn","💍 戒指・項鍊"]],
+   function(v){gearSlotTab=v;box.dataset.slotab=v;});
+  Array.prototype.forEach.call(b.children,function(x,i){
+   x.classList.toggle("on",(i===0)===(gearSlotTab==="wa"));});
+  slots.parentNode.insertBefore(b,slots);
+  gearBusy=false;
+ }
+ var gb=document.getElementById("gearBody");
+ if(gb){new MutationObserver(gearTabs).observe(gb,{childList:true});gearTabs();}
+ var repBusy=false;
+ function repTabs(){
+  var body=document.getElementById("reportBody");if(!body||repBusy)return;
+  var secs=Array.prototype.filter.call(body.children,function(el){
+   return el.classList.contains("repgrid")||el.classList.contains("rewardsect");});
+  if(secs.length<2)return;
+  if(body.querySelector(".repsubtabs"))return;
+  repBusy=true;
+  secs.forEach(function(el,i){el.dataset.rsec=String(i);});
+  body.dataset.rsub="0";
+  var labels=secs.map(function(el,i){
+   if(el.classList.contains("repgrid"))return "📊 總覽";
+   var h=el.querySelector("h3");
+   return h?h.textContent.replace(/^[^\u4e00-\u9fffA-Za-z]+/,"").slice(0,7):("第"+(i+1)+"區");});
+  var b=bar("repsubtabs",labels.map(function(t,i){return [String(i),t];}),
+   function(v){body.dataset.rsub=v;});
+  body.insertBefore(b,body.firstChild);
+  repBusy=false;
+ }
+ var rb=document.getElementById("reportBody");
+ if(rb){new MutationObserver(repTabs).observe(rb,{childList:true});repTabs();}
 })();
 </script>
 </body>
